@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortplay_resume_action">继续播放</string>
+    <string name="shortplay_resume_cover_description">影片封面</string>
+</resources>

@@ -1,0 +1,112 @@
+{
+  "directory_samples": [
+    {
+      "code": 0,
+      "series_fields": [
+        "categories",
+        "copyright",
+        "cover",
+        "duration",
+        "episode_cnt",
+        "play_cnt",
+        "rec_text",
+        "score",
+        "series_id",
+        "sub_title",
+        "title",
+        "vid",
+        "video_desc"
+      ],
+      "directory_fields": [
+        "book_info",
+        "lists"
+      ],
+      "episode_fields": [
+        "item_id",
+        "title",
+        "version"
+      ],
+      "episode_count": 60,
+      "title_unique_count": 60,
+      "max_title_length": 4,
+      "status_fields": {}
+    },
+    {
+      "code": 0,
+      "series_fields": [
+        "categories",
+        "copyright",
+        "cover",
+        "duration",
+        "episode_cnt",
+        "play_cnt",
+        "rec_text",
+        "score",
+        "series_id",
+        "sub_title",
+        "title",
+        "vid",
+        "video_desc"
+      ],
+      "directory_fields": [
+        "book_info",
+        "lists"
+      ],
+      "episode_fields": [
+        "item_id",
+        "title",
+        "version"
+      ],
+      "episode_count": 90,
+      "title_unique_count": 90,
+      "max_title_length": 4,
+      "status_fields": {}
+    }
+  ],
+  "metadata_samples": [
+    {
+      "book_info_fields": [
+        "abstract",
+        "author",
+        "book_id",
+        "book_name",
+        "category",
+        "pure_category_tags",
+        "read_cnt_text",
+        "roles",
+        "score",
+        "serial_count",
+        "status",
+        "tags",
+        "thumb_url"
+      ],
+      "status": {
+        "serial_count": "60",
+        "status": "2"
+      },
+      "episode_titles_are_numbers": true
+    },
+    {
+      "book_info_fields": [
+        "abstract",
+        "author",
+        "book_id",
+        "book_name",
+        "category",
+        "pure_category_tags",
+        "read_cnt_text",
+        "roles",
+        "score",
+        "serial_count",
+        "status",
+        "tags",
+        "thumb_url"
+      ],
+      "status": {
+        "serial_count": "81",
+        "status": "2"
+      },
+      "episode_titles_are_numbers": true
+    }
+  ]
+}

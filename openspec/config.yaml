@@ -1,0 +1,32 @@
+schema: spec-driven
+
+context: |
+  Danbo（蛋播）是单仓库、跨平台 Flutter 影视聚合应用，覆盖 Android、iOS、macOS、Windows 和 Linux。
+  Flutter 版本以 .fvmrc 为唯一真源，当前为 3.44.9；项目命令统一优先使用 fvm flutter / fvm dart。
+  应用入口为 lib/main.dart；lib/app_session.dart 的 AppSession 负责全局初始化和状态。
+  架构使用 GetX，功能位于 lib/app/modules/<feature>/，共享业务位于 lib/app/services/，数据模型位于 lib/app/data/。
+  网络使用 Dio，认证和云端业务数据使用 Supabase，本地持久化包含 GetStorage、Hive HTTP cache 和下载文件。
+  视频存在标准 video_player、FVP 和 MediaKit 多后端，另有短剧、直播、PiP、DLNA、后台音频与下载链路。
+  播放器生命周期、异步竞态、本地/云端数据兼容、插件升级和跨平台构建属于高风险区域。
+  用户可见内容和 OpenSpec 文档使用简体中文；技术标识、API、路径和命令可保留英文。
+  根目录 AGENTS.md 是完整工程规范。创建或修改任何变更前，必须以真实代码、测试、当前活动变更和 AGENTS.md 为依据。
+  小修复不创建 OpenSpec 提案，直接定位、修改和验证。新能力、破坏性 API/schema 或存储变更、跨模块架构调整、重大性能或安全工作才使用 OpenSpec。
+  工作区可能包含用户未提交修改，必须保留并避免扩大变更范围。
+
+rules:
+  proposal:
+    - 使用简体中文，明确问题、用户价值、影响范围和不做什么
+    - 列出新增与修改的 capability，避免把实现细节写成需求
+    - 标明是否影响播放器、持久化、Supabase、依赖或平台工程
+  specs:
+    - 每条需求至少包含一个可验证的正常场景，并按风险补充失败、边界或迁移场景
+    - 涉及跨平台行为时明确受影响的平台和一致性要求
+    - 涉及用户数据时明确旧数据读取、迁移、回滚和游客/登录态行为
+  design:
+    - 引用真实代码路径和现有状态所有者，说明备选方案、取舍和回滚方式
+    - 播放器或异步流程必须描述所有权、竞态防护、清理顺序和异常路径
+    - 外部依赖或 Supabase 变更必须说明版本、schema、兼容性和验证环境
+  tasks:
+    - 任务按依赖顺序拆分，每项应能在一次工作会话内完成并独立验证
+    - 必须包含目标测试、静态检查、差异检查和受影响平台的构建或设备验证
+    - 不得把假数据、临时调试代码或未确认的后端能力列为完成方案

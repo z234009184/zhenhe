@@ -1,0 +1,15 @@
+{
+  "java.configuration.updateBuildConfiguration": "interactive",
+  "chatgpt.openOnStartup": false,
+  "dart.flutterSdkPath": ".fvm/versions/3.44.9",
+  "dart.env": {
+    "http_proxy": "",
+    "https_proxy": "",
+    "all_proxy": "",
+    "HTTP_PROXY": "",
+    "HTTPS_PROXY": "",
+    "ALL_PROXY": "",
+    "no_proxy": "*",
+    "NO_PROXY": "*"
+  }
+}

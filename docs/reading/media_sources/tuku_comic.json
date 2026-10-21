@@ -1,0 +1,31 @@
+{
+  "bookSourceName": "图库漫画",
+  "bookSourceGroup": "漫画",
+  "bookSourceType": 2,
+  "bookSourceUrl": "https://www.tuku.cc/",
+  "header": {
+    "User-Agent": "Mozilla/5.0",
+    "Referer": "https://www.tuku.cc/"
+  },
+  "searchUrl": "https://www.tuku.cc/search?title={{key}}",
+  "ruleSearch": {
+    "bookList": ".swiper-card-item",
+    "bookUrl": ".swiper-card-item-img@href",
+    "name": ".swiper-card-item-img@title",
+    "coverUrl": ".swiper-card-item-img img@src"
+  },
+  "ruleBookInfo": {
+    "name": "h1@text",
+    "author": ".manga-info-wrap p.mb-8 a@text",
+    "coverUrl": ".manga-cover img@src",
+    "intro": ".manga-info-wrap .multi-ellipsis@text"
+  },
+  "ruleToc": {
+    "chapterList": ".manga-chapter-wrap .manga-chapter-item",
+    "chapterName": ".i-b@text",
+    "chapterUrl": "@href"
+  },
+  "ruleContent": {
+    "content": ".content img@data-original"
+  }
+}

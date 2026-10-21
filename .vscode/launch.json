@@ -1,0 +1,58 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "danbo（移动端短剧验证）",
+            "type": "dart",
+            "request": "launch",
+            "program": "lib/main.dart",
+            "flutterMode": "debug",
+            "toolArgs": ["--dart-define=SHORTPLAY_VALIDATION=true"]
+        },
+        {
+            "name": "danbo (Flutter macOS)",
+            "type": "dart",
+            "request": "launch",
+            "program": "lib/main.dart",
+            "deviceId": "macos",
+            "toolArgs": ["--no-start-paused"]
+        },
+        {
+            "name": "Flutter",
+            "type": "dart",
+            "request": "launch",
+            "program": "lib/main.dart"
+        },
+        {
+            "name": "danbo",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "danbo (profile mode)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "danbo (release mode)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        },
+        {
+            "name": "danbo (Flutter)",
+            "program": "lib/main.dart",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "danbo (Flutter 张国梁的iPhone 17 (wireless))",
+            "program": "lib/main.dart",
+            "deviceId": "00008150-000C1CD00246401C",
+            "request": "launch",
+            "type": "dart",
+            "toolArgs": ["--dart-define=SHORTPLAY_VALIDATION=true"]
+        }
+    ]
+}

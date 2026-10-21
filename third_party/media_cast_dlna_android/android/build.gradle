@@ -1,0 +1,96 @@
+group = "br.com.felnanuke2.media_cast_dlna"
+version = "1.0-SNAPSHOT"
+
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withReader('UTF-8') { reader ->
+        localProperties.load(reader)
+    }
+}
+
+def flutterRoot = localProperties.getProperty('flutter.sdk')
+if (flutterRoot == null) {
+    throw new GradleException("Flutter SDK not found. Define location with flutter.sdk in the local.properties file.")
+}
+
+buildscript {
+    ext.kotlin_version = "2.1.0"
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath("com.android.tools.build:gradle:8.7.3")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version")
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: "com.android.library"
+apply plugin: "kotlin-android"
+
+android {
+    namespace = "br.com.felnanuke2.media_cast_dlna"
+
+    compileSdk = 35
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_11
+    }
+
+    sourceSets {
+        main.java.srcDirs += "src/main/kotlin"
+        test.java.srcDirs += "src/test/kotlin"
+    }
+
+    defaultConfig {
+        // Danbo 的平台基线为 API 24；本插件使用的 jUPnP API 不要求 26。
+        minSdk = 24
+        consumerProguardFiles "consumer-rules.pro"
+    }
+
+    dependencies {
+        implementation("org.jupnp:org.jupnp.android:3.0.3")
+        implementation("org.jupnp:org.jupnp.support:3.0.3")
+        // 9.4.20+ 的部分未使用类包含 Android 26 才支持的
+        // MethodHandle.invoke 字节码；9.4.14 保持 Jetty 9.4 API 且兼容 minSdk 24。
+        implementation("org.eclipse.jetty:jetty-server:9.4.14.v20181114")
+        implementation("org.eclipse.jetty:jetty-servlet:9.4.14.v20181114")
+        implementation("org.eclipse.jetty:jetty-client:9.4.14.v20181114")
+        implementation("org.eclipse.jetty:jetty-http:9.4.14.v20181114")
+        implementation("org.eclipse.jetty:jetty-io:9.4.14.v20181114")
+        implementation("org.eclipse.jetty:jetty-util:9.4.14.v20181114")
+        
+        // Kotlin Coroutines
+        implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+        implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
+
+        testImplementation("org.jetbrains.kotlin:kotlin-test")
+        testImplementation("org.mockito:mockito-core:5.0.0")
+    }
+
+    testOptions {
+        unitTests.all {
+            useJUnitPlatform()
+
+            testLogging {
+               events "passed", "skipped", "failed", "standardOut", "standardError"
+               outputs.upToDateWhen {false}
+               showStandardStreams = true
+            }
+        }
+    }
+}

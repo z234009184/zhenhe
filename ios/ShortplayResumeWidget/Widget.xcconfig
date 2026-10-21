@@ -1,0 +1,3 @@
+// 只读取 Flutter 版本信息，不继承主应用的 Pods 或 Flutter 链接参数。
+#include "../Flutter/Generated.xcconfig"
+#include "../AppIdentity.xcconfig"

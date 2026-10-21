@@ -1,0 +1,19 @@
+name: media_cast_dlna
+description: Danbo reviewed Android-only fork of media_cast_dlna 0.3.1.
+version: 0.3.1+danbo.1
+publish_to: none
+
+environment:
+  sdk: ^3.9.2
+  flutter: '>=3.35.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: br.com.felnanuke2.media_cast_dlna
+        pluginClass: MediaCastDlnaPlugin

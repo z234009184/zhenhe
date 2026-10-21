@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(danbo_shortplay_bridge LANGUAGES CXX)
+add_library(danbo_shortplay_bridge SHARED native_bridge.cpp)
+target_compile_features(danbo_shortplay_bridge PRIVATE cxx_std_17)
+target_link_libraries(danbo_shortplay_bridge PRIVATE dl)
+target_link_options(danbo_shortplay_bridge PRIVATE "-Wl,-z,max-page-size=16384")

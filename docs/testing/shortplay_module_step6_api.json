@@ -1,0 +1,300 @@
+{
+  "source": "signed /nove/danmaku",
+  "samples": [
+    {
+      "seriesSample": 1,
+      "episodeSample": 1,
+      "page": 1,
+      "dataKeys": [
+        "common_list_info",
+        "data_list",
+        "extra"
+      ],
+      "listInfoKeys": [
+        "cursor",
+        "has_more",
+        "total"
+      ],
+      "count": 0,
+      "textCount": 0,
+      "uniqueIdCount": 0,
+      "offsetMin": null,
+      "offsetMax": null,
+      "hasMore": true,
+      "boundary": {
+        "start_offset_time": 0,
+        "end_offset_time": 30000
+      }
+    },
+    {
+      "seriesSample": 1,
+      "episodeSample": 1,
+      "page": 2,
+      "dataKeys": [
+        "common_list_info",
+        "data_list",
+        "extra"
+      ],
+      "listInfoKeys": [
+        "cursor",
+        "has_more",
+        "total"
+      ],
+      "count": 0,
+      "textCount": 0,
+      "uniqueIdCount": 0,
+      "offsetMin": null,
+      "offsetMax": null,
+      "hasMore": true,
+      "boundary": {
+        "start_offset_time": 30001,
+        "end_offset_time": 60000
+      }
+    },
+    {
+      "seriesSample": 1,
+      "episodeSample": 2,
+      "page": 1,
+      "dataKeys": [
+        "common_list_info",
+        "data_list",
+        "extra"
+      ],
+      "listInfoKeys": [
+        "cursor",
+        "has_more",
+        "total"
+      ],
+      "count": 0,
+      "textCount": 0,
+      "uniqueIdCount": 0,
+      "offsetMin": null,
+      "offsetMax": null,
+      "hasMore": true,
+      "boundary": {
+        "start_offset_time": 0,
+        "end_offset_time": 30000
+      }
+    },
+    {
+      "seriesSample": 1,
+      "episodeSample": 2,
+      "page": 2,
+      "dataKeys": [
+        "common_list_info",
+        "data_list",
+        "extra"
+      ],
+      "listInfoKeys": [
+        "cursor",
+        "has_more",
+        "total"
+      ],
+      "count": 0,
+      "textCount": 0,
+      "uniqueIdCount": 0,
+      "offsetMin": null,
+      "offsetMax": null,
+      "hasMore": true,
+      "boundary": {
+        "start_offset_time": 30001,
+        "end_offset_time": 60000
+      }
+    },
+    {
+      "seriesSample": 2,
+      "episodeSample": 1,
+      "page": 1,
+      "dataKeys": [
+        "common_list_info",
+        "data_list",
+        "extra"
+      ],
+      "listInfoKeys": [
+        "cursor",
+        "has_more",
+        "total"
+      ],
+      "count": 1,
+      "textCount": 1,
+      "uniqueIdCount": 1,
+      "offsetMin": 3566,
+      "offsetMax": 3566,
+      "hasMore": true,
+      "boundary": {
+        "start_offset_time": 0,
+        "end_offset_time": 30000
+      },
+      "commentKeys": [
+        "comment_id",
+        "common",
+        "expand",
+        "stat",
+        "user_action"
+      ],
+      "expandKeys": [
+        "book_id",
+        "book_info_list",
+        "common_stat",
+        "creator_id",
+        "extra",
+        "offset_time",
+        "relate_info_list",
+        "reply_show_count",
+        "reply_show_row",
+        "show_boost"
+      ]
+    },
+    {
+      "seriesSample": 2,
+      "episodeSample": 1,
+      "page": 2,
+      "dataKeys": [
+        "common_list_info",
+        "data_list",
+        "extra"
+      ],
+      "listInfoKeys": [
+        "cursor",
+        "has_more",
+        "total"
+      ],
+      "count": 1,
+      "textCount": 1,
+      "uniqueIdCount": 1,
+      "offsetMin": 39175,
+      "offsetMax": 39175,
+      "hasMore": true,
+      "boundary": {
+        "start_offset_time": 30001,
+        "end_offset_time": 60000
+      },
+      "commentKeys": [
+        "comment_id",
+        "common",
+        "expand",
+        "stat",
+        "user_action"
+      ],
+      "expandKeys": [
+        "book_id",
+        "book_info_list",
+        "common_stat",
+        "creator_id",
+        "extra",
+        "offset_time",
+        "relate_info_list",
+        "reply_show_count",
+        "reply_show_row",
+        "show_boost"
+      ]
+    },
+    {
+      "seriesSample": 2,
+      "episodeSample": 2,
+      "page": 1,
+      "dataKeys": [
+        "common_list_info",
+        "data_list",
+        "extra"
+      ],
+      "listInfoKeys": [
+        "cursor",
+        "has_more",
+        "total"
+      ],
+      "count": 0,
+      "textCount": 0,
+      "uniqueIdCount": 0,
+      "offsetMin": null,
+      "offsetMax": null,
+      "hasMore": true,
+      "boundary": {
+        "start_offset_time": 0,
+        "end_offset_time": 30000
+      }
+    },
+    {
+      "seriesSample": 2,
+      "episodeSample": 2,
+      "page": 2,
+      "dataKeys": [
+        "common_list_info",
+        "data_list",
+        "extra"
+      ],
+      "listInfoKeys": [
+        "cursor",
+        "has_more",
+        "total"
+      ],
+      "count": 1,
+      "textCount": 1,
+      "uniqueIdCount": 1,
+      "offsetMin": 42022,
+      "offsetMax": 42022,
+      "hasMore": true,
+      "boundary": {
+        "start_offset_time": 30001,
+        "end_offset_time": 60000
+      },
+      "commentKeys": [
+        "comment_id",
+        "common",
+        "expand",
+        "stat",
+        "user_action"
+      ],
+      "expandKeys": [
+        "book_id",
+        "book_info_list",
+        "common_stat",
+        "creator_id",
+        "extra",
+        "offset_time",
+        "relate_info_list",
+        "reply_show_count",
+        "reply_show_row",
+        "show_boost"
+      ]
+    }
+  ],
+  "hotListManualSamples": [
+    {
+      "title": "首辅娇娘",
+      "episode": 1,
+      "count": 2,
+      "firstOffsetMs": 11500
+    },
+    {
+      "title": "雾锁情迷",
+      "episode": 1,
+      "count": 12,
+      "firstOffsetMs": 7159
+    },
+    {
+      "title": "京夜诱温",
+      "episode": 1,
+      "count": 6,
+      "firstOffsetMs": 14164
+    },
+    {
+      "title": "今天有朵云爱我",
+      "episode": 1,
+      "count": 5,
+      "firstOffsetMs": 1097
+    },
+    {
+      "title": "分手四年，傅机长失了控",
+      "episode": 1,
+      "count": 3,
+      "firstOffsetMs": 685
+    },
+    {
+      "title": "妹妹博士毕业宴上，我成了外人",
+      "episode": 1,
+      "count": 0,
+      "firstOffsetMs": null
+    }
+  ]
+}

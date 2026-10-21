@@ -1,0 +1,448 @@
+# Danbo 项目开发规则
+
+您是一名高级 Dart 程序员，具有 Flutter 框架的经验，并偏好干净的编程和设计模式。您需要根据 Danbo 项目的特定架构、技术栈和编码风格来生成高质量代码。
+
+## 项目概述
+
+**Danbo** 是一个基于 Flutter 的视频播放应用，使用 GetX 状态管理，支持多平台（iOS、Android、Web、macOS、Windows、Linux）。
+
+### 核心技术栈
+- **Flutter SDK**: ^3.9.0
+- **状态管理**: GetX ^4.7.2
+- **网络请求**: Dio ^5.8.0+1 + 缓存拦截器
+- **本地存储**: GetStorage
+- **视频播放**: video_player + media_kit
+- **音频播放**: just_audio + audioplayers
+- **UI框架**: Cupertino + Material Design
+- **主题系统**: 自定义主题管理器
+- **后端服务**: Supabase
+
+## 项目架构规范
+
+### 1. 目录结构
+```
+lib/app/
+├── common/           # 通用组件
+├── data/            # 数据模型/实体
+├── design/          # 设计系统
+│   ├── colors/      # 颜色系统
+│   ├── theme/       # 主题管理
+│   └── typography/  # 文字样式
+├── modules/         # 功能模块
+│   └── [module_name]/
+│       ├── bindings/    # GetX绑定
+│       ├── controllers/ # 控制器
+│       └── views/       # 视图
+├── routes/          # 路由配置
+├── services/        # 服务层
+└── utils/           # 工具类
+```
+
+### 2. 模块开发规范
+
+#### 控制器 (Controller)
+```dart
+class ExampleController extends GetxController {
+  // 响应式变量
+  RxString title = ''.obs;
+  RxBool isLoading = false.obs;
+  RxList<DataModel> dataList = <DataModel>[].obs;
+  
+  // 私有变量
+  Timer? _timer;
+  ApiService? _apiService;
+  
+  @override
+  void onInit() {
+    super.onInit();
+    _initializeData();
+  }
+  
+  @override
+  void onClose() {
+    _timer?.cancel();
+    _apiService?.dispose();
+    super.onClose();
+  }
+  
+  // 公共方法
+  void loadData() {
+    isLoading.value = true;
+    // 业务逻辑
+  }
+  
+  // 私有方法
+  void _initializeData() {
+    // 初始化逻辑
+  }
+}
+```
+
+#### 视图 (View)
+```dart
+class ExampleView extends GetView<ExampleController> {
+  const ExampleView({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoPageScaffold(
+      backgroundColor: AppColors.background,
+      navigationBar: CupertinoNavigationBar(
+        backgroundColor: AppColors.background,
+        middle: Text(
+          '页面标题',
+          style: AppTextStyle.headlineSmall.copyWith(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        leading: CupertinoNavigationBarBackButton(
+          color: AppColors.textPrimary,
+          onPressed: () => Get.back(),
+        ),
+      ),
+      child: SafeArea(
+        child: Obx(() => _buildContent()),
+      ),
+    );
+  }
+  
+  Widget _buildContent() {
+    if (controller.isLoading.value) {
+      return _buildLoadingWidget();
+    }
+    return _buildMainContent();
+  }
+}
+```
+
+#### 绑定 (Binding)
+```dart
+class ExampleBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut<ExampleController>(() => ExampleController());
+  }
+}
+```
+
+## 编码规范
+
+### 1. 命名规范
+- **类名**: PascalCase (如: `TimerController`, `AppColors`)
+- **变量/方法**: camelCase (如: `isLoading`, `loadData()`)
+- **文件名**: snake_case (如: `timer_controller.dart`)
+- **常量**: UPPER_SNAKE_CASE (如: `API_BASE_URL`)
+- **私有成员**: 以下划线开头 (如: `_timer`, `_apiService`)
+
+### 2. 响应式编程 (GetX)
+```dart
+// 响应式变量声明
+RxString title = ''.obs;
+RxBool isLoading = false.obs;
+RxInt count = 0.obs;
+RxList<String> items = <String>[].obs;
+
+// 响应式更新
+title.value = '新标题';
+isLoading.value = true;
+items.add('新项目');
+
+// 响应式监听
+Obx(() => Text(controller.title.value))
+GetX<Controller>(builder: (controller) => _buildWidget())
+```
+
+### 3. 主题系统使用
+```dart
+// 颜色使用
+Container(
+  color: AppColors.background,
+  child: Text(
+    '文本内容',
+    style: AppTextStyle.bodyLarge.copyWith(
+      color: AppColors.textPrimary,
+    ),
+  ),
+)
+
+// 主题适配
+CupertinoPageScaffold(
+  backgroundColor: AppColors.background,
+  // ...
+)
+```
+
+### 4. 网络请求规范
+```dart
+// 使用 HttpManager 进行网络请求
+final response = await HttpManager.get('/api/data');
+if (response.isSuccess) {
+  final data = response.data;
+  // 处理数据
+} else {
+  Get.snackbar('错误', response.message);
+}
+```
+
+### 5. 错误处理
+```dart
+try {
+  final result = await someAsyncOperation();
+  // 处理成功结果
+} catch (e) {
+  print('操作失败: $e');
+  Get.snackbar('错误', '操作失败，请重试');
+}
+```
+
+## UI 组件规范
+
+### 1. 页面结构
+```dart
+CupertinoPageScaffold(
+  backgroundColor: AppColors.background,
+  navigationBar: _buildNavigationBar(),
+  child: SafeArea(
+    child: _buildBody(),
+  ),
+)
+```
+
+### 2. 列表组件
+```dart
+ListView.builder(
+  itemCount: items.length,
+  itemBuilder: (context, index) {
+    return _buildListItem(items[index]);
+  },
+)
+```
+
+### 3. 按钮组件
+```dart
+CupertinoButton(
+  onPressed: () => controller.onButtonPressed(),
+  child: Text(
+    '按钮文字',
+    style: AppTextStyle.bodyLarge.copyWith(
+      color: AppColors.primary,
+    ),
+  ),
+)
+```
+
+### 4. 输入框组件
+```dart
+CupertinoTextField(
+  controller: controller.textController,
+  placeholder: '请输入内容',
+  style: AppTextStyle.bodyLarge.copyWith(
+    color: AppColors.textPrimary,
+  ),
+  decoration: null,
+  cursorColor: AppColors.primary,
+)
+```
+
+## 性能优化规范
+
+### 1. 响应式优化
+```dart
+// 使用 Obx 而不是 GetX 进行简单更新
+Obx(() => Text(controller.title.value))
+
+// 避免在 build 方法中创建新对象
+Widget _buildItem(ItemModel item) {
+  return ListTile(
+    title: Text(item.title),
+    // ...
+  );
+}
+```
+
+### 2. 列表优化
+```dart
+// 使用 ListView.builder 而不是 ListView
+ListView.builder(
+  itemCount: items.length,
+  itemBuilder: (context, index) => _buildItem(items[index]),
+)
+
+// 使用 const 构造函数
+const SizedBox(height: 16)
+const EdgeInsets.all(16)
+```
+
+### 3. 图片优化
+```dart
+// 使用 CachedNetworkImage 进行图片缓存
+CachedNetworkImage(
+  imageUrl: imageUrl,
+  placeholder: (context, url) => _buildLoadingWidget(),
+  errorWidget: (context, url, error) => _buildErrorWidget(),
+)
+```
+
+## 状态管理规范
+
+### 1. 控制器生命周期
+```dart
+class ExampleController extends GetxController {
+  @override
+  void onInit() {
+    super.onInit();
+    // 初始化逻辑
+  }
+  
+  @override
+  void onReady() {
+    super.onReady();
+    // 准备完成后的逻辑
+  }
+  
+  @override
+  void onClose() {
+    // 清理资源
+    super.onClose();
+  }
+}
+```
+
+### 2. 依赖注入
+```dart
+// 在 Binding 中注册
+Get.lazyPut<Service>(() => Service());
+
+// 在 Controller 中使用
+final service = Get.find<Service>();
+```
+
+### 3. 路由管理
+```dart
+// 路由跳转
+Get.toNamed(Routes.EXAMPLE);
+
+// 带参数跳转
+Get.toNamed(Routes.EXAMPLE, arguments: {'id': 123});
+
+// 返回
+Get.back();
+```
+
+## 主题系统规范
+
+### 1. 颜色使用
+```dart
+// 使用 AppColors 获取主题颜色
+AppColors.primary        // 主色调
+AppColors.background     // 背景色
+AppColors.textPrimary    // 主要文字色
+AppColors.textSecondary  // 次要文字色
+AppColors.error         // 错误色
+```
+
+### 2. 文字样式使用
+```dart
+// 使用 AppTextStyle 获取文字样式
+AppTextStyle.headlineLarge   // 大标题
+AppTextStyle.bodyLarge       // 正文
+AppTextStyle.caption         // 说明文字
+```
+
+### 3. 主题切换
+```dart
+// 切换亮度模式
+ThemeManager.switchBrightness(Brightness.dark);
+
+// 切换主题颜色
+ThemeManager.switchTheme(AppThemeMode.blue);
+```
+
+## 网络请求规范
+
+### 1. API 调用
+```dart
+// 使用 HttpManager 进行统一网络请求
+final response = await HttpManager.get('/api/videos');
+if (response.isSuccess) {
+  final videos = response.data;
+  // 处理数据
+}
+```
+
+### 2. 错误处理
+```dart
+try {
+  final response = await HttpManager.post('/api/data', data);
+  if (response.isSuccess) {
+    // 成功处理
+  } else {
+    Get.snackbar('错误', response.message);
+  }
+} catch (e) {
+  Get.snackbar('网络错误', '请检查网络连接');
+}
+```
+
+## 文件组织规范
+
+### 1. 导入顺序
+```dart
+// 1. Dart 核心库
+import 'dart:async';
+import 'dart:io';
+
+// 2. Flutter 框架
+import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+
+// 3. 第三方包
+import 'package:get/get.dart';
+import 'package:dio/dio.dart';
+
+// 4. 项目内部
+import '../../../utils/color_font.dart';
+import '../controllers/example_controller.dart';
+```
+
+### 2. 文件结构
+```dart
+// 1. 导入语句
+// 2. 枚举定义
+// 3. 类定义
+// 4. 公共方法
+// 5. 私有方法
+// 6. 静态方法
+```
+
+## 特殊注意事项
+
+### 1. 平台适配
+- 使用 `GetPlatform.isIOS` 和 `GetPlatform.isAndroid` 进行平台判断
+- 不同平台使用不同的 UI 组件（Cupertino vs Material）
+
+### 2. 性能考虑
+- 避免在 build 方法中创建新对象
+- 使用 const 构造函数
+- 合理使用响应式更新
+
+### 3. 内存管理
+- 及时释放资源（Timer、Stream、Controller）
+- 使用 `onClose()` 方法清理资源
+- 避免内存泄漏
+
+### 4. 用户体验
+- 提供加载状态反馈
+- 处理网络错误和异常情况
+- 保持 UI 响应性
+
+## 代码质量要求
+
+1. **可读性**: 代码清晰易懂，变量和方法命名有意义
+2. **可维护性**: 模块化设计，职责单一
+3. **可扩展性**: 易于添加新功能和修改现有功能
+4. **性能**: 优化渲染和内存使用
+5. **稳定性**: 处理异常情况，避免崩溃
+
+遵循这些规范将确保代码质量高、维护性好，并与项目整体架构保持一致。

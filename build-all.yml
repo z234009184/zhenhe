@@ -1,0 +1,320 @@
+name: Flutter Multi-Platform Build & Release
+
+on:
+  push:
+    tags:
+      - 'v*'  # 匹配以v开头的tag（如v1.0.0）
+  workflow_dispatch:  # 允许手动触发
+
+env:
+  FLUTTER_VERSION: "3.44.9"
+  APP_NAME: "danbo"
+
+jobs:
+  build-windows:
+    name: Build Windows
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Windows app
+        run: flutter build windows --release
+
+      - name: Upload Windows Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: build/windows/x64/runner/Release/**
+          retention-days: 30
+
+  build-macos:
+    name: Build macOS Universal (ARM64 + Intel)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Setup Keychain
+        run: |
+          security create-keychain -p "1234567890123456" build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p "1234567890123456" build.keychain
+          security set-keychain-settings -lut 3600 build.keychain
+
+      - name: Import Certificates
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE_BASE64 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          echo "$MACOS_CERTIFICATE" | base64 --decode > macos_certificate.p12
+          security import macos_certificate.p12 -P "$MACOS_CERTIFICATE_PASSWORD" -k build.keychain -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -k "1234567890123456" build.keychain
+
+      - name: Build macOS Universal App
+        run: |
+          # 构建通用二进制文件（包含 ARM64 和 Intel 架构）
+          flutter build macos --release
+          cd build/macos/Build/Products/Release
+          
+          # 列出目录内容以调试
+          echo "Contents of Release directory:"
+          ls -la
+          
+          # 检查应用文件是否存在
+          if [ ! -d "$APP_NAME.app" ]; then
+            echo "Error: $APP_NAME.app not found!"
+            echo "Available files:"
+            ls -la
+            exit 1
+          fi
+          
+          # 检查架构支持
+          echo "检查应用支持的架构:"
+          file "$APP_NAME.app/Contents/MacOS/$APP_NAME" || echo "无法检查架构"
+          
+          # 尝试签名
+          codesign --deep --force --timestamp --options=runtime -s "Developer ID Application" "$APP_NAME.app" || \
+          codesign --deep --force --timestamp --options=runtime -s "3rd Party Mac Developer Application" "$APP_NAME.app" || \
+          echo "Warning: Code signing failed, but continuing with unsigned app"
+
+      - name: Create Universal DMG
+        run: |
+          cd build/macos/Build/Products/Release
+          
+          # 再次检查应用文件
+          echo "Contents before creating DMG:"
+          ls -la
+          
+          # 检查应用文件是否存在
+          if [ ! -d "$APP_NAME.app" ]; then
+            echo "Error: $APP_NAME.app not found!"
+            exit 1
+          fi
+          
+          hdiutil create -volname "$APP_NAME" \
+            -fs HFS+ \
+            -srcfolder "$APP_NAME.app" \
+            -ov -format UDZO \
+            "$APP_NAME.dmg"
+
+      - name: Upload macOS Universal Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-universal-dmg
+          path: build/macos/Build/Products/Release/${{ env.APP_NAME }}.dmg
+          retention-days: 30
+
+  build-android:
+    name: Build Android
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Decode keystore
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/key.jks
+
+      - name: Build APK
+        run: flutter build apk --release
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+      - name: Upload Android Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
+
+  build-ios:
+    name: Build iOS
+    runs-on: macos-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Setup Keychain
+        run: |
+          security create-keychain -p "1234567890123456" build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p "1234567890123456" build.keychain
+          security set-keychain-settings -lut 3600 build.keychain
+
+      - name: Import Certificates
+        env:
+          IOS_CERTIFICATE: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+        run: |
+          echo "$IOS_CERTIFICATE" | base64 --decode > ios_certificate.p12
+          security import ios_certificate.p12 -P "$IOS_CERTIFICATE_PASSWORD" -k build.keychain -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -k "1234567890123456" build.keychain
+
+      - name: Decode Provisioning Profile
+        run: |
+          echo "${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}" | base64 --decode > ios_profile.mobileprovision
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          cp ios_profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/
+
+      - name: Build iOS App
+        run: |
+          flutter build ios --release --no-codesign
+          
+          # 检查构建输出目录
+          echo "Checking build output directories:"
+          ls -la build/ios/
+          ls -la build/ios/iphoneos/ || echo "iphoneos directory not found"
+          ls -la build/ios/Release-iphoneos/ || echo "Release-iphoneos directory not found"
+          
+          # 动态创建 ExportOptions.plist
+          echo "Creating dynamic ExportOptions.plist..."
+          PROFILE_FILE=$(find ~/Library/MobileDevice/Provisioning\ Profiles -name "*.mobileprovision" | head -1)
+          if [ -z "$PROFILE_FILE" ]; then
+            echo "❌ 未找到描述文件"
+            exit 1
+          fi
+          
+          PROFILE_NAME=$(security cms -D -i "$PROFILE_FILE" | plutil -extract Name raw -)
+          TEAM_ID=$(security cms -D -i "$PROFILE_FILE" | plutil -extract TeamIdentifier.0 raw -)
+          BUNDLE_ID=$(security cms -D -i "$PROFILE_FILE" | plutil -extract Entitlements.application-identifier raw - | sed 's/.*\.//')
+          
+          echo "📋 描述文件信息:"
+          echo "  - 名称: $PROFILE_NAME"
+          echo "  - Team ID: $TEAM_ID"
+          echo "  - Bundle ID: $BUNDLE_ID"
+          
+          # 创建 ExportOptions.plist
+          cat > ios/ExportOptions.plist << EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+          	<key>method</key>
+          	<string>app-store</string>
+          	<key>teamID</key>
+          	<string>$TEAM_ID</string>
+          	<key>provisioningProfiles</key>
+          	<dict>
+          		<key>$BUNDLE_ID</key>
+          		<string>$PROFILE_NAME</string>
+          	</dict>
+          	<key>uploadBitcode</key>
+          	<false/>
+          	<key>uploadSymbols</key>
+          	<true/>
+          	<key>compileBitcode</key>
+          	<false/>
+          	<key>stripSwiftSymbols</key>
+          	<true/>
+          	<key>thinning</key>
+          	<string>&lt;none&gt;</string>
+          </dict>
+          </plist>
+          EOF
+          
+          # 使用正确的路径进行归档
+          cd ios
+          xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release -destination generic/platform=iOS -archivePath ../build/ios/Runner.xcarchive archive
+          
+          # 检查归档是否成功
+          if [ ! -d "../build/ios/Runner.xcarchive" ]; then
+            echo "Archive failed!"
+            exit 1
+          fi
+          
+          # 尝试导出 IPA
+          echo "尝试使用 xcodebuild 导出 IPA..."
+          if xcodebuild -exportArchive -archivePath ../build/ios/Runner.xcarchive -exportPath ../build/ios/ -exportOptionsPlist ExportOptions.plist; then
+            echo "✅ xcodebuild 导出成功"
+          else
+            echo "❌ xcodebuild 导出失败，尝试手动创建 IPA..."
+            
+            # 手动创建 IPA 包
+            cd ../build/ios
+            mkdir -p Payload
+            
+            # 查找 .app 文件
+            APP_FILE=$(find . -name "*.app" -type d | head -1)
+            if [ -z "$APP_FILE" ]; then
+              echo "❌ 未找到 .app 文件"
+              exit 1
+            fi
+            
+            echo "📱 找到应用文件: $APP_FILE"
+            cp -r "$APP_FILE" Payload/
+            zip -r danbo.ipa Payload/
+            rm -rf Payload
+            
+            echo "✅ 手动创建 IPA 成功"
+          fi
+
+      - name: Upload iOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: build/ios/*.ipa
+          retention-days: 30
+
+  create-release:
+    name: Create Release
+    needs: [build-windows, build-macos, build-android, build-ios]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    
+    steps:
+      - name: Download All Artifacts
+        uses: actions/download-artifact@v4
+
+      - name: Create Release
+        uses: ncipollo/release-action@v2
+        with:
+          tag: ${{ github.ref_name }}
+          name: Release ${{ github.ref_name }}
+          artifacts: "**/*"
+          token: ${{ secrets.GITHUB_TOKEN }}

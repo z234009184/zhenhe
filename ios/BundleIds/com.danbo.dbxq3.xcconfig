@@ -1,0 +1,3 @@
+DANBO_APP_BUNDLE_IDENTIFIER = com.danbo.dbxq3
+// 保留已发布版本的实时活动点击协议，其他三个包名使用各自的独立协议。
+DANBO_RESUME_URL_SCHEME = danbo-shortplay

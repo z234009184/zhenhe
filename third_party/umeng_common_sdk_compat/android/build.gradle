@@ -1,0 +1,25 @@
+group 'com.umeng.umeng_common_sdk'
+version '1.0'
+
+apply plugin: 'com.android.library'
+
+android {
+    compileSdkVersion 35
+
+    namespace = "com.umeng.umeng_common_sdk"
+    defaultConfig {
+        minSdkVersion 24
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lintOptions {
+        disable 'InvalidPackage'
+    }
+}
+
+dependencies {
+    api 'com.umeng.umsdk:common:9.3.8'
+    api 'com.umeng.umsdk:asms:1.2.2'
+}

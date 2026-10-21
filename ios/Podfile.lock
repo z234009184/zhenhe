@@ -1,0 +1,64 @@
+PODS:
+  - danbo_shortplay_native (0.0.1):
+    - Flutter
+  - Flutter (1.0.0)
+  - flutter_to_airplay (2.1.0):
+    - Flutter
+  - flutter_tts (0.0.1):
+    - Flutter
+  - media_kit_libs_ios_video (1.0.4):
+    - Flutter
+  - media_kit_video (0.0.1):
+    - Flutter
+  - UMCommon (7.5.6):
+    - UMDevice
+  - UMDevice (3.4.0)
+  - umeng_common_sdk (0.0.1):
+    - Flutter
+    - UMCommon
+    - UMDevice
+
+DEPENDENCIES:
+  - danbo_shortplay_native (from `.symlinks/plugins/danbo_shortplay_native/ios`)
+  - Flutter (from `Flutter`)
+  - flutter_to_airplay (from `.symlinks/plugins/flutter_to_airplay/ios`)
+  - flutter_tts (from `.symlinks/plugins/flutter_tts/ios`)
+  - media_kit_libs_ios_video (from `.symlinks/plugins/media_kit_libs_ios_video/ios`)
+  - media_kit_video (from `.symlinks/plugins/media_kit_video/ios`)
+  - umeng_common_sdk (from `.symlinks/plugins/umeng_common_sdk/ios`)
+
+SPEC REPOS:
+  trunk:
+    - UMCommon
+    - UMDevice
+
+EXTERNAL SOURCES:
+  danbo_shortplay_native:
+    :path: ".symlinks/plugins/danbo_shortplay_native/ios"
+  Flutter:
+    :path: Flutter
+  flutter_to_airplay:
+    :path: ".symlinks/plugins/flutter_to_airplay/ios"
+  flutter_tts:
+    :path: ".symlinks/plugins/flutter_tts/ios"
+  media_kit_libs_ios_video:
+    :path: ".symlinks/plugins/media_kit_libs_ios_video/ios"
+  media_kit_video:
+    :path: ".symlinks/plugins/media_kit_video/ios"
+  umeng_common_sdk:
+    :path: ".symlinks/plugins/umeng_common_sdk/ios"
+
+SPEC CHECKSUMS:
+  danbo_shortplay_native: edfba4483f4e67915268841da94fc11bccfd1c9e
+  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
+  flutter_to_airplay: 5a8733b3649da38035661a778abcaad7aab3a9af
+  flutter_tts: 35ac3c7d42412733e795ea96ad2d7e05d0a75113
+  media_kit_libs_ios_video: 5a18affdb97d1f5d466dc79988b13eff6c5e2854
+  media_kit_video: 1746e198cb697d1ffb734b1d05ec429d1fcd1474
+  UMCommon: 298dd359c0314e5a6d81bb9ffe5e4299a063a683
+  UMDevice: dcdf7ec167387837559d149fbc7d793d984faf82
+  umeng_common_sdk: f4d67402c0648913fcfae10e615772dfdad9703d
+
+PODFILE CHECKSUM: 576f6c29d3e9e0d5f2857c26665f4726894d63a3
+
+COCOAPODS: 1.17.0

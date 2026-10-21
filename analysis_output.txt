@@ -1,0 +1,709 @@
+Analyzing danbo...                                              
+
+   info • The file name 'InputFormatter.dart' isn't a lower_case_with_underscores identifier • lib/app/common/InputFormatter.dart:1:1 • file_names
+   info • Don't invoke 'print' in production code • lib/app/common/cached_network_image_widget.dart:165:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/common/custom_tab_indicator.dart:65:5 • avoid_print
+   info • The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/common/ios26_dialog.dart:1:8 • unnecessary_import
+   info • The type name 'iOS26DialogAction' isn't an UpperCamelCase identifier • lib/app/common/ios26_dialog.dart:9:7 • camel_case_types
+   info • The type name 'iOS26Dialog' isn't an UpperCamelCase identifier • lib/app/common/ios26_dialog.dart:37:7 • camel_case_types
+   info • The type name '_iOS26DialogState' isn't an UpperCamelCase identifier • lib/app/common/ios26_dialog.dart:74:7 • camel_case_types
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/ios26_dialog.dart:138:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/ios26_dialog.dart:139:36 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/ios26_dialog.dart:143:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/ios26_dialog.dart:144:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/ios26_dialog.dart:149:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/ios26_dialog.dart:177:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/ios26_dialog.dart:178:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/ios26_dialog.dart:214:28 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/ios26_dialog.dart:215:27 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/ios26_dialog.dart:227:32 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/ios26_dialog.dart:228:32 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/ios26_dialog.dart:306:32 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/ios26_dialog.dart:307:31 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/ios26_dialog.dart:332:30 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/ios26_dialog.dart:333:29 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/ios26_dialog.dart:374:32 • deprecated_member_use
+warning • Unused import: 'package:get/get.dart' • lib/app/common/liquid_glass_bottom_nav_bar.dart:6:8 • unused_import
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/liquid_glass_bottom_nav_bar.dart:134:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/liquid_glass_bottom_nav_bar.dart:135:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/liquid_glass_bottom_nav_bar.dart:189:52 • deprecated_member_use
+   info • The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/cupertino.dart' • lib/app/common/liquid_glass_widget.dart:1:8 • unnecessary_import
+   info • The import of 'package:flutter/foundation.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/cupertino.dart' • lib/app/common/liquid_glass_widget.dart:5:8 • unnecessary_import
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/liquid_glass_widget.dart:95:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/liquid_glass_widget.dart:98:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/liquid_glass_widget.dart:105:39 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/liquid_glass_widget.dart:247:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/liquid_glass_widget.dart:251:31 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/liquid_glass_widget.dart:310:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/liquid_glass_widget.dart:311:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/liquid_glass_widget.dart:315:31 • deprecated_member_use
+   info • 'activeColor' is deprecated and shouldn't be used. Use activeTrackColor instead. This feature was deprecated after v3.24.0-0.2.pre • lib/app/common/liquid_glass_widget.dart:377:7 • deprecated_member_use
+warning • Unused import: 'package:danbo/app/common/douban_review_bottom_sheet.dart' • lib/app/common/movie_content_widget.dart:4:8 • unused_import
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget.dart:27:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget.dart:30:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget.dart:42:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget.dart:89:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget.dart:92:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget.dart:104:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget_enhanced.dart:61:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget_enhanced.dart:64:50 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget_enhanced.dart:76:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget_enhanced.dart:120:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget_enhanced.dart:123:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget_enhanced.dart:144:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget_enhanced.dart:147:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget_enhanced.dart:188:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget_enhanced.dart:191:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget_enhanced.dart:203:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget_enhanced.dart:303:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget_enhanced.dart:361:39 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget_enhanced.dart:364:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/movie_content_widget_enhanced.dart:373:42 • deprecated_member_use
+   info • Constructors in '@immutable' classes should be declared as 'const' • lib/app/common/tabbar_indicator.dart:11:3 • prefer_const_constructors_in_immutables
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/tv_focus_widget.dart:66:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/tv_focus_widget.dart:162:36 • deprecated_member_use
+   info • Statements in an if should be enclosed in a block • lib/app/common/video_player/dlna_controller.dart:424:25 • curly_braces_in_flow_control_structures
+warning • Unused import: 'package:danbo/app/utils/extension.dart' • lib/app/common/video_player/player_controller.dart:6:8 • unused_import
+   info • The private field _danmakuItems could be 'final' • lib/app/common/video_player/player_controller.dart:234:26 • prefer_final_fields
+   info • Unnecessary braces in a string interpolation • lib/app/common/video_player/player_controller.dart:904:24 • unnecessary_brace_in_string_interps
+   info • Unnecessary braces in a string interpolation • lib/app/common/video_player/player_controller.dart:914:32 • unnecessary_brace_in_string_interps
+   info • Unnecessary braces in a string interpolation • lib/app/common/video_player/player_controller.dart:959:15 • unnecessary_brace_in_string_interps
+   info • Unnecessary braces in a string interpolation • lib/app/common/video_player/player_controller.dart:964:17 • unnecessary_brace_in_string_interps
+   info • Unnecessary braces in a string interpolation • lib/app/common/video_player/player_controller.dart:966:17 • unnecessary_brace_in_string_interps
+   info • Unnecessary braces in a string interpolation • lib/app/common/video_player/player_controller.dart:966:28 • unnecessary_brace_in_string_interps
+   info • Statements in an if should be enclosed in a block • lib/app/common/video_player/player_controller.dart:1308:7 • curly_braces_in_flow_control_structures
+   info • The import of 'package:flutter/foundation.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/cupertino.dart' • lib/app/common/video_player/player_widget.dart:10:8 • unnecessary_import
+   info • 'activeColor' is deprecated and shouldn't be used. Use activeThumbColor instead. This feature was deprecated after v3.31.0-2.0.pre • lib/app/common/video_player/player_widget.dart:1319:17 • deprecated_member_use
+   info • Unnecessary braces in a string interpolation • lib/app/common/video_player/player_widget.dart:1476:15 • unnecessary_brace_in_string_interps
+   info • Unnecessary braces in a string interpolation • lib/app/common/video_player/player_widget.dart:1481:17 • unnecessary_brace_in_string_interps
+   info • Unnecessary braces in a string interpolation • lib/app/common/video_player/player_widget.dart:1483:17 • unnecessary_brace_in_string_interps
+   info • Unnecessary braces in a string interpolation • lib/app/common/video_player/player_widget.dart:1483:28 • unnecessary_brace_in_string_interps
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/video_player/player_widget.dart:1874:64 • deprecated_member_use
+   info • The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/common/widgets/liquid_glass_tab_bar.dart:1:8 • unnecessary_import
+warning • Unused import: 'package:get/get.dart' • lib/app/common/widgets/liquid_glass_tab_bar.dart:6:8 • unused_import
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/widgets/liquid_glass_tab_bar.dart:60:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/widgets/liquid_glass_tab_bar.dart:61:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/widgets/liquid_glass_tab_bar.dart:94:42 • deprecated_member_use
+   info • The imported package 'photo_view' isn't a dependency of the importing package • lib/app/common/widgets/photo_gallery.dart:12:8 • depend_on_referenced_packages
+   info • The imported package 'photo_view' isn't a dependency of the importing package • lib/app/common/widgets/photo_gallery.dart:13:8 • depend_on_referenced_packages
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/widgets/photo_gallery.dart:38:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/widgets/photo_gallery.dart:86:35 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/widgets/photo_gallery.dart:100:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/widgets/photo_gallery.dart:111:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/common/widgets/photo_gallery.dart:246:43 • deprecated_member_use
+   info • The imported package 'hive_ce' isn't a dependency of the importing package • lib/app/data/chat_message_entity.dart:3:8 • depend_on_referenced_packages
+   info • Use an initializing formal to assign a parameter to a field • lib/app/data/chat_message_entity.dart:47:5 • prefer_initializing_formals
+   info • Unnecessary 'this.' qualifier • lib/app/data/chat_message_entity.dart:48:5 • unnecessary_this
+   info • Use an initializing formal to assign a parameter to a field • lib/app/data/chat_message_entity.dart:49:5 • prefer_initializing_formals
+   info • Use an initializing formal to assign a parameter to a field • lib/app/data/chat_message_entity.dart:50:5 • prefer_initializing_formals
+   info • Unnecessary 'this.' qualifier • lib/app/data/chat_message_entity.dart:51:5 • unnecessary_this
+   info • Unnecessary 'this.' qualifier • lib/app/data/chat_message_entity.dart:52:5 • unnecessary_this
+   info • Unnecessary 'this.' qualifier • lib/app/data/chat_message_entity.dart:53:5 • unnecessary_this
+   info • Unnecessary 'this.' qualifier • lib/app/data/chat_message_entity.dart:54:5 • unnecessary_this
+warning • Unused import: '../../app_session.dart' • lib/app/data/movie_detail_entity.dart:6:8 • unused_import
+   info • The variable name 'jx_url' isn't a lowerCamelCase identifier • lib/app/data/video_source_entity.dart:10:10 • non_constant_identifier_names
+   info • The variable name 'json_parse' isn't a lowerCamelCase identifier • lib/app/data/video_source_entity.dart:11:11 • non_constant_identifier_names
+warning • Unused import: 'package:danbo/app/data/movie_detail_entity.dart' • lib/app/data/watch_history_entity.dart:1:8 • unused_import
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/app_colors.dart:39:10 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/app_colors.dart:40:10 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/app_colors.dart:45:13 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/app_colors.dart:46:13 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/color_font.dart:41:10 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/color_font.dart:42:10 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/color_font.dart:47:13 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/color_font.dart:48:13 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/color_font.dart:53:10 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/color_font.dart:54:10 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/color_font.dart:55:10 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/color_font.dart:59:10 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/color_font.dart:60:10 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/color_font.dart:61:10 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/color_font.dart:65:18 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/color_font.dart:66:18 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/design/colors/color_font.dart:67:18 • deprecated_member_use
+   info • The import of 'package:flutter/services.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/cupertino.dart' • lib/app/design/theme/theme.dart:4:8 • unnecessary_import
+   info • 'year2023' is deprecated and shouldn't be used. Set this flag to false to opt into the 2024 progress indicator appearance. Defaults to true. In the future, this flag will default to false. Use ProgressIndicatorThemeData to customize individual properties. This feature was deprecated after v3.27.0-0.2.pre • lib/app/design/theme/theme.dart:113:9 • deprecated_member_use
+   info • Parameter 'key' could be a super parameter • lib/app/modules/about/views/about_view.dart:10:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:64:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:95:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:96:42 • deprecated_member_use
+warning • The declaration '_buildAppInfo' isn't referenced • lib/app/modules/about/views/about_view.dart:108:10 • unused_element
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:120:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:121:39 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:128:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:133:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:149:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:157:50 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:195:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:198:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:238:33 • deprecated_member_use
+   info • Unnecessary use of 'toList' in a spread • lib/app/modules/about/views/about_view.dart:313:14 • unnecessary_to_list_in_spreads
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:332:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:333:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:340:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:350:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:392:31 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/about/views/about_view.dart:393:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/controllers/account_security_controller.dart:34:30 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/controllers/account_security_controller.dart:35:29 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/controllers/account_security_controller.dart:46:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/controllers/account_security_controller.dart:47:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/controllers/account_security_controller.dart:124:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/controllers/account_security_controller.dart:125:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/controllers/account_security_controller.dart:136:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/controllers/account_security_controller.dart:137:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/controllers/account_security_controller.dart:151:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/controllers/account_security_controller.dart:152:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/controllers/account_security_controller.dart:163:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/controllers/account_security_controller.dart:164:38 • deprecated_member_use
+   info • The prefix 'AppTextStyle' isn't a lower_case_with_underscores identifier • lib/app/modules/account_security/views/account_security_view.dart:1:61 • library_prefixes
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/views/account_security_view.dart:65:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/views/account_security_view.dart:106:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/views/account_security_view.dart:142:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/views/account_security_view.dart:177:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/views/account_security_view.dart:198:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/account_security/views/account_security_view.dart:200:53 • deprecated_member_use
+   info • Don't invoke 'print' in production code • lib/app/modules/analytics/controllers/analytics_controller.dart:53:7 • avoid_print
+   info • Unnecessary override • lib/app/modules/analytics/controllers/analytics_controller.dart:69:8 • unnecessary_overrides
+   info • Parameter 'key' could be a super parameter • lib/app/modules/analytics/views/analytics_view.dart:11:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:83:36 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:139:49 • deprecated_member_use
+   info • Unnecessary use of 'toList' in a spread • lib/app/modules/analytics/views/analytics_view.dart:172:18 • unnecessary_to_list_in_spreads
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:210:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:246:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:291:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:301:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:336:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:367:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:374:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:428:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:440:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:492:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:538:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:539:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:549:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:829:64 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:909:55 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:972:61 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:991:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:992:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:1076:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/analytics/views/analytics_view.dart:1086:34 • deprecated_member_use
+   info • Unnecessary use of 'toList' in a spread • lib/app/modules/analytics/views/analytics_view.dart:1129:16 • unnecessary_to_list_in_spreads
+   info • The prefix 'AppTextStyle' isn't a lower_case_with_underscores identifier • lib/app/modules/app_lock/views/app_lock_view.dart:2:61 • library_prefixes
+warning • The declaration '_buildDots' isn't referenced • lib/app/modules/app_lock/views/app_lock_view.dart:81:10 • unused_element
+   info • The import of 'package:flutter/services.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/auth/views/forgot_password_page.dart:2:8 • unnecessary_import
+   info • Parameter 'key' could be a super parameter • lib/app/modules/auth/views/forgot_password_page.dart:14:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/auth/views/forgot_password_page.dart:31:35 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/auth/views/forgot_password_page.dart:103:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/auth/views/forgot_password_page.dart:180:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/auth/views/forgot_password_page.dart:240:38 • deprecated_member_use
+   info • Parameter 'key' could be a super parameter • lib/app/modules/auth/views/login_page.dart:10:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/auth/views/login_page.dart:27:35 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/auth/views/login_page.dart:85:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/auth/views/login_page.dart:106:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/auth/views/login_page.dart:132:41 • deprecated_member_use
+   info • Parameter 'key' could be a super parameter • lib/app/modules/auth/views/register_page.dart:12:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/auth/views/register_page.dart:29:35 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/auth/views/register_page.dart:91:41 • deprecated_member_use
+   info • Parameter 'key' could be a super parameter • lib/app/modules/auth/widgets/auth_button.dart:15:9 • use_super_parameters
+   info • Parameter 'key' could be a super parameter • lib/app/modules/auth/widgets/auth_text_field.dart:20:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/auth/widgets/auth_text_field.dart:57:39 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/auth/widgets/auth_text_field.dart:62:40 • deprecated_member_use
+   info • Parameter 'key' could be a super parameter • lib/app/modules/auth/widgets/password_strength_indicator.dart:11:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/auth/widgets/password_strength_indicator.dart:92:54 • deprecated_member_use
+   info • Parameter 'key' could be a super parameter • lib/app/modules/auth/widgets/step_indicator.dart:10:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/auth/widgets/step_indicator.dart:93:41 • deprecated_member_use
+   info • Unnecessary override • lib/app/modules/cd_key/controllers/cd_key_controller.dart:16:8 • unnecessary_overrides
+   info • Unnecessary override • lib/app/modules/cd_key/controllers/cd_key_controller.dart:21:8 • unnecessary_overrides
+   info • Unnecessary override • lib/app/modules/cd_key/controllers/cd_key_controller.dart:26:8 • unnecessary_overrides
+   info • Don't invoke 'print' in production code • lib/app/modules/cd_key/controllers/cd_key_controller.dart:50:9 • avoid_print
+   info • The member 'refresh' overrides an inherited member but isn't annotated with '@override' • lib/app/modules/celebrity_detail/controllers/celebrity_detail_controller.dart:74:16 • annotate_overrides
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/celebrity_detail/views/celebrity_detail_view.dart:156:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/celebrity_detail/views/celebrity_detail_view.dart:182:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/celebrity_detail/views/celebrity_detail_view.dart:183:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/celebrity_detail/views/celebrity_detail_view.dart:227:42 • deprecated_member_use
+   info • Unnecessary use of 'toList' in a spread • lib/app/modules/celebrity_detail/views/celebrity_detail_view.dart:320:14 • unnecessary_to_list_in_spreads
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/celebrity_detail/views/celebrity_detail_view.dart:366:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/celebrity_detail/views/celebrity_detail_view.dart:399:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/celebrity_detail/views/celebrity_detail_view.dart:483:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/celebrity_detail/views/celebrity_detail_view.dart:625:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/celebrity_detail/views/celebrity_detail_view.dart:698:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/celebrity_detail/views/celebrity_detail_view.dart:703:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/celebrity_detail/views/celebrity_detail_view.dart:769:35 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/celebrity_detail/views/celebrity_detail_view.dart:787:38 • deprecated_member_use
+   info • The import of 'package:flutter/services.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/danmaku/views/danmaku_view.dart:3:8 • unnecessary_import
+   info • Parameter 'key' could be a super parameter • lib/app/modules/danmaku/views/danmaku_view.dart:11:9 • use_super_parameters
+   info • Unnecessary use of string interpolation • lib/app/modules/danmaku/views/danmaku_view.dart:448:17 • unnecessary_string_interpolations
+   info • Unnecessary override • lib/app/modules/data_center/controllers/data_center_controller.dart:30:8 • unnecessary_overrides
+   info • Unnecessary override • lib/app/modules/data_center/controllers/data_center_controller.dart:35:8 • unnecessary_overrides
+   info • Parameter 'key' could be a super parameter • lib/app/modules/device_support/views/device_support_view.dart:10:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:71:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:72:35 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:90:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:91:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:107:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:108:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:155:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:201:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:208:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:259:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:260:39 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:267:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:276:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:327:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:332:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:333:32 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:358:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:359:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:399:59 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:429:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:471:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:474:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:501:57 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:502:59 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/device_support/views/device_support_view.dart:507:62 • deprecated_member_use
+   info • Parameter 'key' could be a super parameter • lib/app/modules/exception/views/exception_view.dart:9:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/exception/views/exception_view.dart:58:39 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/exception/views/exception_view.dart:69:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/exception/views/exception_view.dart:78:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/exception/views/exception_view.dart:93:51 • deprecated_member_use
+   info • Unnecessary override • lib/app/modules/favorite/controllers/favorite_controller.dart:35:8 • unnecessary_overrides
+   info • Unnecessary override • lib/app/modules/history/controllers/history_controller.dart:12:8 • unnecessary_overrides
+   info • Unnecessary override • lib/app/modules/history/controllers/history_controller.dart:60:8 • unnecessary_overrides
+   info • The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/cupertino.dart' • lib/app/modules/home/views/home_view.dart:1:8 • unnecessary_import
+   info • The import of 'package:flutter/cupertino.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/home/views/home_view.dart:8:8 • unnecessary_import
+   info • The import of 'package:flutter/services.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/cupertino.dart' • lib/app/modules/home/views/home_view.dart:10:8 • unnecessary_import
+   info • Parameter 'key' could be a super parameter • lib/app/modules/home/views/home_view.dart:19:9 • use_super_parameters
+   info • Constructors in '@immutable' classes should be declared as 'const' • lib/app/modules/home/views/optimized_home_recommend_view.dart:131:3 • prefer_const_constructors_in_immutables
+   info • Constructors in '@immutable' classes should be declared as 'const' • lib/app/modules/home/views/optimized_home_recommend_view.dart:214:3 • prefer_const_constructors_in_immutables
+   info • Constructors in '@immutable' classes should be declared as 'const' • lib/app/modules/home/views/optimized_home_recommend_view.dart:275:3 • prefer_const_constructors_in_immutables
+   info • Constructors in '@immutable' classes should be declared as 'const' • lib/app/modules/home/views/optimized_home_recommend_view.dart:495:3 • prefer_const_constructors_in_immutables
+   info • Constructors in '@immutable' classes should be declared as 'const' • lib/app/modules/home/views/optimized_home_recommend_view.dart:578:3 • prefer_const_constructors_in_immutables
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/home/views/optimized_home_recommend_view.dart:823:24 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/home/views/optimized_home_recommend_view.dart:824:24 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/home/views/optimized_home_recommend_view.dart:848:45 • deprecated_member_use
+   info • The import of 'package:flutter/cupertino.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/home/views/search_bar.dart:2:8 • unnecessary_import
+   info • Constructors for public widgets should have a named 'key' parameter • lib/app/modules/home/views/search_bar.dart:9:7 • use_key_in_widget_constructors
+   info • Constructors for public widgets should have a named 'key' parameter • lib/app/modules/home_more/views/home_more_view.dart:14:7 • use_key_in_widget_constructors
+   info • Constructors for public widgets should have a named 'key' parameter • lib/app/modules/home_sift/views/home_sift_view.dart:13:7 • use_key_in_widget_constructors
+   info • The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/live/views/custom_live_resource.dart:1:8 • unnecessary_import
+   info • The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/live/views/live_view.dart:1:8 • unnecessary_import
+   info • Statements in an if should be enclosed in a block • lib/app/modules/live/views/live_view.dart:201:21 • curly_braces_in_flow_control_structures
+warning • The declaration '_buildControlButton' isn't referenced • lib/app/modules/live/views/live_view.dart:472:10 • unused_element
+warning • The declaration '_buildLoadingOverlay' isn't referenced • lib/app/modules/live/views/live_view.dart:904:10 • unused_element
+   info • The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/message/views/message_view.dart:1:8 • unnecessary_import
+warning • Unused import: 'package:avatar_plus/avatar_plus.dart' • lib/app/modules/message/views/message_view.dart:3:8 • unused_import
+   info • The import of 'package:flutter/services.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/message/views/message_view.dart:8:8 • unnecessary_import
+   info • The import of 'package:flutter/rendering.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/message/views/message_view.dart:11:8 • unnecessary_import
+   info • Parameter 'key' could be a super parameter • lib/app/modules/message/views/message_view.dart:18:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/message/views/message_view.dart:110:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/message/views/message_view.dart:112:61 • deprecated_member_use
+warning • Unused import: 'package:danbo/app/utils/toast_util.dart' • lib/app/modules/message/views/user_detail_dialog.dart:5:8 • unused_import
+warning • Unused import: 'package:lottie/lottie.dart' • lib/app/modules/message/views/user_detail_dialog.dart:8:8 • unused_import
+   info • Parameter 'key' could be a super parameter • lib/app/modules/message/views/user_detail_dialog.dart:16:9 • use_super_parameters
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/controllers/music_player_controller.dart:178:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/controllers/music_player_controller.dart:188:9 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/controllers/music_player_controller.dart:226:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/controllers/music_player_controller.dart:283:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/audio_handler.dart:94:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/audio_handler.dart:95:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/audio_handler.dart:105:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_api_service.dart:44:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_api_service.dart:81:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_api_service.dart:114:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_api_service.dart:157:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_api_service.dart:198:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_api_service.dart:237:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_api_service.dart:289:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_api_service.dart:324:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_api_service.dart:370:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_api_service.dart:398:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_api_service.dart:412:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_api_service.dart:529:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_api_service.dart:533:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_audio_service.dart:92:9 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_audio_service.dart:94:9 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_audio_service.dart:97:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_audio_service.dart:156:11 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_audio_service.dart:161:11 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_audio_service.dart:167:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_audio_service.dart:169:7 • avoid_print
+warning • This default clause is covered by the previous cases • lib/app/modules/music_player/services/music_audio_service.dart:237:7 • unreachable_switch_default
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_storage_service.dart:62:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_storage_service.dart:71:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_storage_service.dart:120:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_storage_service.dart:129:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_storage_service.dart:193:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_storage_service.dart:202:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_storage_service.dart:235:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/music_player/services/music_storage_service.dart:244:7 • avoid_print
+   info • Parameter 'key' could be a super parameter • lib/app/modules/music_player/views/mini_player_widget.dart:10:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/mini_player_widget.dart:39:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/mini_player_widget.dart:91:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/mini_player_widget.dart:113:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/mini_player_widget.dart:138:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/mini_player_widget.dart:266:46 • deprecated_member_use
+   info • Parameter 'key' could be a super parameter • lib/app/modules/music_player/views/music_full_player_view.dart:11:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_full_player_view.dart:122:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_full_player_view.dart:135:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_full_player_view.dart:136:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_full_player_view.dart:159:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_full_player_view.dart:203:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_full_player_view.dart:236:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_full_player_view.dart:252:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_full_player_view.dart:275:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_full_player_view.dart:406:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_full_player_view.dart:435:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_full_player_view.dart:519:41 • deprecated_member_use
+   info • Parameter 'key' could be a super parameter • lib/app/modules/music_player/views/music_home_view.dart:15:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_home_view.dart:62:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_home_view.dart:92:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_home_view.dart:144:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_home_view.dart:145:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_home_view.dart:287:35 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_home_view.dart:319:36 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_home_view.dart:320:36 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_home_view.dart:349:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_home_view.dart:363:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_home_view.dart:381:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_home_view.dart:388:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_home_view.dart:391:51 • deprecated_member_use
+   info • Parameter 'key' could be a super parameter • lib/app/modules/music_player/views/music_playlist_view.dart:11:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_playlist_view.dart:17:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_playlist_view.dart:60:55 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_playlist_view.dart:150:35 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_playlist_view.dart:155:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_playlist_view.dart:156:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_playlist_view.dart:223:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_playlist_view.dart:345:22 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_playlist_view.dart:347:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_playlist_view.dart:352:24 • deprecated_member_use
+   info • Parameter 'key' could be a super parameter • lib/app/modules/music_player/views/music_search_view.dart:11:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_search_view.dart:19:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_search_view.dart:55:57 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_search_view.dart:155:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_search_view.dart:160:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_search_view.dart:299:22 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/music_player/views/music_search_view.dart:314:28 • deprecated_member_use
+   info • Parameter 'key' could be a super parameter • lib/app/modules/music_player/widgets/music_image_widget.dart:15:9 • use_super_parameters
+   info • Parameter 'key' could be a super parameter • lib/app/modules/privacy/views/privacy_view.dart:9:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/privacy/views/privacy_view.dart:59:39 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/privacy/views/privacy_view.dart:70:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/privacy/views/privacy_view.dart:79:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/privacy/views/privacy_view.dart:94:51 • deprecated_member_use
+   info • Unnecessary override • lib/app/modules/privacy_security/controllers/privacy_security_controller.dart:9:8 • unnecessary_overrides
+   info • The prefix 'AppTextStyle' isn't a lower_case_with_underscores identifier • lib/app/modules/privacy_security/views/privacy_security_view.dart:2:61 • library_prefixes
+   info • The 'child' argument should be last in widget constructor invocations • lib/app/modules/profile/controllers/profile_controller.dart:171:29 • sort_child_properties_last
+   info • 'Share' is deprecated and shouldn't be used. Use SharePlus instead • lib/app/modules/profile/controllers/profile_controller.dart:608:7 • deprecated_member_use
+   info • 'share' is deprecated and shouldn't be used. Use SharePlus.instance.share() instead • lib/app/modules/profile/controllers/profile_controller.dart:608:13 • deprecated_member_use
+   info • 'Share' is deprecated and shouldn't be used. Use SharePlus instead • lib/app/modules/profile/controllers/profile_controller.dart:635:7 • deprecated_member_use
+   info • 'share' is deprecated and shouldn't be used. Use SharePlus.instance.share() instead • lib/app/modules/profile/controllers/profile_controller.dart:635:13 • deprecated_member_use
+   info • The import of 'package:flutter/cupertino.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/profile/views/profile_update_view.dart:5:8 • unnecessary_import
+   info • Parameter 'key' could be a super parameter • lib/app/modules/profile/views/profile_view.dart:19:9 • use_super_parameters
+   info • Statements in an if should be enclosed in a block • lib/app/modules/profile/views/profile_view.dart:154:33 • curly_braces_in_flow_control_structures
+   info • The import of 'package:flutter/cupertino.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/qrcode/controllers/qrcode_controller.dart:6:8 • unnecessary_import
+   info • Unnecessary override • lib/app/modules/qrcode/controllers/qrcode_controller.dart:166:8 • unnecessary_overrides
+warning • Unused import: 'package:danbo/app/utils/toast_util.dart' • lib/app/modules/qrcode/views/qrcode_view.dart:1:8 • unused_import
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/qrcode/views/qrcode_view.dart:20:39 • deprecated_member_use
+warning • The declaration '_isNameSimilar' isn't referenced • lib/app/modules/search/controllers/search_controller.dart:664:8 • unused_element
+   info • The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/cupertino.dart' • lib/app/modules/search/views/search_view.dart:1:8 • unnecessary_import
+warning • Unused import: '../../../data/voice_intent_entity.dart' • lib/app/modules/search/views/search_view.dart:19:8 • unused_import
+warning • The declaration '_buildSourceItem' isn't referenced • lib/app/modules/search/views/search_view.dart:806:10 • unused_element
+   info • The prefix 'AppTextStyle' isn't a lower_case_with_underscores identifier • lib/app/modules/setting/controllers/setting_controller.dart:3:61 • library_prefixes
+   info • Unnecessary override • lib/app/modules/setting/controllers/setting_controller.dart:27:8 • unnecessary_overrides
+   info • Unnecessary override • lib/app/modules/setting/controllers/setting_controller.dart:32:8 • unnecessary_overrides
+   info • Unnecessary override • lib/app/modules/setting/controllers/setting_controller.dart:37:8 • unnecessary_overrides
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:74:50 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:89:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:90:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:105:50 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:131:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:155:50 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:221:50 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:224:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:264:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:306:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:314:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:383:50 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:409:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:514:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:548:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:564:56 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:586:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/controllers/setting_controller.dart:594:60 • deprecated_member_use
+   info • The prefix 'AppTextStyle' isn't a lower_case_with_underscores identifier • lib/app/modules/setting/views/setting_view.dart:1:61 • library_prefixes
+   info • Don't invoke 'print' in production code • lib/app/modules/setting/views/setting_view.dart:27:11 • avoid_print
+   info • Use a 'SizedBox' to add whitespace to a layout • lib/app/modules/setting/views/setting_view.dart:569:12 • sized_box_for_whitespace
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/setting_view.dart:592:51 • deprecated_member_use
+   info • The prefix 'AppTextStyle' isn't a lower_case_with_underscores identifier • lib/app/modules/setting/views/source_filter_view.dart:8:52 • library_prefixes
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:106:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:127:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:167:31 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:168:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:174:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:177:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:188:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:245:35 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:251:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:277:49 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:278:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:281:55 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:282:55 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:332:50 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:351:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:405:22 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:407:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:436:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/source_filter_view.dart:437:39 • deprecated_member_use
+   info • The prefix 'AppTextStyle' isn't a lower_case_with_underscores identifier • lib/app/modules/setting/views/vod_config_view.dart:8:52 • library_prefixes
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/vod_config_view.dart:39:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/vod_config_view.dart:95:31 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/vod_config_view.dart:96:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/vod_config_view.dart:102:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/vod_config_view.dart:105:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/vod_config_view.dart:119:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/vod_config_view.dart:188:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/vod_config_view.dart:213:51 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/vod_config_view.dart:214:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/vod_config_view.dart:273:60 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/vod_config_view.dart:292:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/vod_config_view.dart:333:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/setting/views/vod_config_view.dart:334:39 • deprecated_member_use
+   info • The import of 'package:flutter/cupertino.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/short_video/views/short_drama_episode_view.dart:6:8 • unnecessary_import
+   info • The import of 'package:flutter/cupertino.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/short_video/views/short_video_view.dart:8:8 • unnecessary_import
+   info • 'clearCache' is deprecated and shouldn't be used. Use InAppWebViewController.clearAllCache instead • lib/app/modules/super_webview/controllers/super_webview_controller.dart:1286:32 • deprecated_member_use
+   info • 'onLoadError' is deprecated and shouldn't be used. Use onReceivedError instead • lib/app/modules/super_webview/views/super_webview_view.dart:179:15 • deprecated_member_use
+   info • 'onLoadHttpError' is deprecated and shouldn't be used. Use onReceivedHttpError instead • lib/app/modules/super_webview/views/super_webview_view.dart:180:15 • deprecated_member_use
+   info • Don't invoke 'print' in production code • lib/app/modules/thanks/controllers/thanks_controller.dart:30:7 • avoid_print
+   info • Unnecessary override • lib/app/modules/thanks/controllers/thanks_controller.dart:36:8 • unnecessary_overrides
+   info • Unnecessary override • lib/app/modules/thanks/controllers/thanks_controller.dart:41:8 • unnecessary_overrides
+   info • The import of 'package:flutter/cupertino.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/thanks/views/thanks_view.dart:4:8 • unnecessary_import
+   info • Don't invoke 'print' in production code • lib/app/modules/time/controllers/time_controller.dart:34:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/time/controllers/time_controller.dart:36:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/time/controllers/time_controller.dart:40:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/time/controllers/time_controller.dart:44:5 • avoid_print
+   info • Parameter 'key' could be a super parameter • lib/app/modules/time/views/fliqio_clock_view.dart:10:9 • use_super_parameters
+warning • The declaration '_formatDate' isn't referenced • lib/app/modules/time/views/fliqio_clock_view.dart:76:10 • unused_element
+   info • Parameter 'key' could be a super parameter • lib/app/modules/time/views/fliqio_clock_view.dart:100:9 • use_super_parameters
+   info • Don't invoke 'print' in production code • lib/app/modules/timer/controllers/timer_controller.dart:199:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/timer/controllers/timer_controller.dart:209:7 • avoid_print
+   info • Parameter 'key' could be a super parameter • lib/app/modules/timer/views/timer_view.dart:10:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/timer/views/timer_view.dart:172:35 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/timer/views/timer_view.dart:309:34 • deprecated_member_use
+   info • The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/tool/views/tool_view.dart:2:8 • unnecessary_import
+   info • The prefix 'AppTextStyle' isn't a lower_case_with_underscores identifier • lib/app/modules/tool/views/tool_view.dart:7:61 • library_prefixes
+   info • Parameter 'key' could be a super parameter • lib/app/modules/unit_converter/views/unit_converter_view.dart:10:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/unit_converter/views/unit_converter_view.dart:373:42 • deprecated_member_use
+warning • The declaration '_searchSingleSource' isn't referenced • lib/app/modules/video_detail/controllers/multi_source_controller.dart:156:16 • unused_element
+warning • The declaration '_getEnabledSources' isn't referenced • lib/app/modules/video_detail/controllers/multi_source_controller.dart:270:27 • unused_element
+   info • Statements in an if should be enclosed in a block • lib/app/modules/video_detail/controllers/multi_source_controller.dart:300:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/app/modules/video_detail/controllers/multi_source_controller.dart:302:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/app/modules/video_detail/controllers/multi_source_controller.dart:337:7 • curly_braces_in_flow_control_structures
+   info • The member 'movieEntity' overrides an inherited member but isn't annotated with '@override' • lib/app/modules/video_detail/controllers/video_detail_controller.dart:21:21 • annotate_overrides
+   info • 'Share' is deprecated and shouldn't be used. Use SharePlus instead • lib/app/modules/video_detail/controllers/video_detail_controller.dart:380:15 • deprecated_member_use
+   info • 'share' is deprecated and shouldn't be used. Use SharePlus.instance.share() instead • lib/app/modules/video_detail/controllers/video_detail_controller.dart:380:21 • deprecated_member_use
+   info • 'Share' is deprecated and shouldn't be used. Use SharePlus instead • lib/app/modules/video_detail/controllers/video_detail_controller.dart:390:15 • deprecated_member_use
+   info • 'share' is deprecated and shouldn't be used. Use SharePlus.instance.share() instead • lib/app/modules/video_detail/controllers/video_detail_controller.dart:390:21 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/controllers/video_detail_controller.dart:758:22 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/controllers/video_detail_controller.dart:760:41 • deprecated_member_use
+   info • Statements in an if should be enclosed in a block • lib/app/modules/video_detail/controllers/video_detail_controller.dart:785:7 • curly_braces_in_flow_control_structures
+   info • The import of 'package:flutter/services.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/video_detail/views/video_detail_view.dart:5:8 • unnecessary_import
+   info • Parameter 'key' could be a super parameter • lib/app/modules/video_detail/views/video_detail_view.dart:11:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:30:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:36:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:42:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:72:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:88:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:91:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:165:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:187:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:225:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:228:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:241:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:275:56 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:337:61 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:343:69 • deprecated_member_use
+warning • Dead code • lib/app/modules/video_detail/views/video_detail_view.dart:364:59 • dead_code
+warning • The left operand can't be null, so the right operand is never executed • lib/app/modules/video_detail/views/video_detail_view.dart:364:62 • dead_null_aware_expression
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:382:67 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:386:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:426:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:429:50 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:441:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_detail/views/video_detail_view.dart:462:55 • deprecated_member_use
+   info • The member 'movieEntity' overrides an inherited member but isn't annotated with '@override' • lib/app/modules/video_intro/controllers/video_intro_controller.dart:19:26 • annotate_overrides
+   info • Don't invoke 'print' in production code • lib/app/modules/video_intro/controllers/video_intro_controller.dart:230:33 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/video_intro/controllers/video_intro_controller.dart:236:33 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/video_intro/controllers/video_intro_controller.dart:240:33 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/modules/video_intro/views/video_intro_view.dart:32:13 • avoid_print
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_intro/views/video_intro_view.dart:90:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_intro/views/video_intro_view.dart:116:37 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_intro/views/video_intro_view.dart:129:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_intro/views/video_intro_view.dart:132:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_intro/views/video_intro_view.dart:155:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_intro/views/video_intro_view.dart:182:56 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_intro/views/video_intro_view.dart:191:68 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_intro/views/video_intro_view.dart:198:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_intro/views/video_intro_view.dart:257:64 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_intro/views/video_intro_view.dart:277:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_intro/views/video_intro_view.dart:318:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_intro/views/video_intro_view.dart:321:52 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/modules/video_intro/views/video_intro_view.dart:333:54 • deprecated_member_use
+   info • Don't invoke 'print' in production code • lib/app/modules/video_intro/views/video_intro_view.dart:386:33 • avoid_print
+warning • Unused import: 'package:flutter/cupertino.dart' • lib/app/modules/webpage/controllers/webpage_controller.dart:2:8 • unused_import
+   info • The import of 'package:flutter/cupertino.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/modules/webpage/views/webpage_view.dart:2:8 • unnecessary_import
+warning • Unused import: 'package:url_launcher/url_launcher.dart' • lib/app/modules/webpage/views/webpage_view.dart:6:8 • unused_import
+warning • Unused import: '../../../design/colors/color_font.dart' • lib/app/modules/webpage/views/webpage_view.dart:10:8 • unused_import
+   info • Parameter 'key' could be a super parameter • lib/app/modules/webpage/views/webpage_view.dart:15:9 • use_super_parameters
+   info • The constant name 'INITIAL' isn't a lowerCamelCase identifier • lib/app/routes/app_pages.dart:85:16 • constant_identifier_names
+   info • The constant name 'HOME' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:6:16 • constant_identifier_names
+   info • The constant name 'HOME_MORE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:7:16 • constant_identifier_names
+   info • The constant name 'HOME_SIFT' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:8:16 • constant_identifier_names
+   info • The constant name 'SEARCH' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:9:16 • constant_identifier_names
+   info • The constant name 'VIDEO_DETAIL' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:10:16 • constant_identifier_names
+   info • The constant name 'PROFILE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:11:16 • constant_identifier_names
+   info • The constant name 'DEVICE_SUPPORT' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:12:16 • constant_identifier_names
+   info • The constant name 'PRIVACY' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:13:16 • constant_identifier_names
+   info • The constant name 'ABOUT' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:14:16 • constant_identifier_names
+   info • The constant name 'EXCEPTION' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:15:16 • constant_identifier_names
+   info • The constant name 'LIVE_DETAIL' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:16:16 • constant_identifier_names
+   info • The constant name 'ROOT' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:17:16 • constant_identifier_names
+   info • The constant name 'TOOL' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:18:16 • constant_identifier_names
+   info • The constant name 'MESSAGE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:19:16 • constant_identifier_names
+   info • The constant name 'ONLINE_USERS' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:20:16 • constant_identifier_names
+   info • The constant name 'SIGN_IN' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:21:16 • constant_identifier_names
+   info • The constant name 'WEBPAGE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:22:16 • constant_identifier_names
+   info • The constant name 'TIME' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:23:16 • constant_identifier_names
+   info • The constant name 'QRCODE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:24:16 • constant_identifier_names
+   info • The constant name 'LOGIN' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:25:16 • constant_identifier_names
+   info • The constant name 'LOGIN_OLD' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:26:16 • constant_identifier_names
+   info • The constant name 'REGISTER' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:27:16 • constant_identifier_names
+   info • The constant name 'VIDEO_INTRO' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:28:16 • constant_identifier_names
+   info • The constant name 'LIVE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:29:16 • constant_identifier_names
+   info • The constant name 'SETTING' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:30:16 • constant_identifier_names
+   info • The constant name 'HISTORY' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:31:16 • constant_identifier_names
+   info • The constant name 'SHORT_VIDEO' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:32:16 • constant_identifier_names
+   info • The constant name 'THANKS' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:33:16 • constant_identifier_names
+   info • The constant name 'DATA_CENTER' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:34:16 • constant_identifier_names
+   info • The constant name 'DOWNLOAD_PAGE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:35:16 • constant_identifier_names
+   info • The constant name 'FAVORITE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:36:16 • constant_identifier_names
+   info • The constant name 'CD_KEY' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:37:16 • constant_identifier_names
+   info • The constant name 'UNIT_CONVERTER' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:38:16 • constant_identifier_names
+   info • The constant name 'TIMER' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:39:16 • constant_identifier_names
+   info • The constant name 'DANMAKU' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:40:16 • constant_identifier_names
+   info • The constant name 'SUPER_WEBVIEW' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:41:16 • constant_identifier_names
+   info • The constant name 'CELEBRITY_DETAIL' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:42:16 • constant_identifier_names
+   info • The constant name 'PRIVACY_SECURITY' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:43:16 • constant_identifier_names
+   info • The constant name 'APP_LOCK' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:44:16 • constant_identifier_names
+   info • The constant name 'ANALYTICS' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:45:16 • constant_identifier_names
+   info • The constant name 'SHORT_DRAMA_EPISODE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:46:16 • constant_identifier_names
+   info • The constant name 'ACCOUNT_SECURITY' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:47:16 • constant_identifier_names
+   info • The constant name 'HOME' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:52:16 • constant_identifier_names
+   info • The constant name 'HOME_MORE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:53:16 • constant_identifier_names
+   info • The constant name 'HOME_SIFT' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:54:16 • constant_identifier_names
+   info • The constant name 'SEARCH' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:55:16 • constant_identifier_names
+   info • The constant name 'VIDEO_DETAIL' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:56:16 • constant_identifier_names
+   info • The constant name 'PROFILE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:57:16 • constant_identifier_names
+   info • The constant name 'DEVICE_SUPPORT' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:58:16 • constant_identifier_names
+   info • The constant name 'PRIVACY' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:59:16 • constant_identifier_names
+   info • The constant name 'ABOUT' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:60:16 • constant_identifier_names
+   info • The constant name 'EXCEPTION' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:61:16 • constant_identifier_names
+   info • The constant name 'LIVE_DETAIL' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:62:16 • constant_identifier_names
+   info • The constant name 'ROOT' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:63:16 • constant_identifier_names
+   info • The constant name 'TOOL' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:64:16 • constant_identifier_names
+   info • The constant name 'MESSAGE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:65:16 • constant_identifier_names
+   info • The constant name 'ONLINE_USERS' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:66:16 • constant_identifier_names
+   info • The constant name 'SIGN_IN' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:67:16 • constant_identifier_names
+   info • The constant name 'WEBPAGE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:68:16 • constant_identifier_names
+   info • The constant name 'TIME' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:69:16 • constant_identifier_names
+   info • The constant name 'QRCODE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:70:16 • constant_identifier_names
+   info • The constant name 'LOGIN' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:71:16 • constant_identifier_names
+   info • The constant name 'LOGIN_OLD' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:72:16 • constant_identifier_names
+   info • The constant name 'REGISTER' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:73:16 • constant_identifier_names
+   info • The constant name 'VIDEO_INTRO' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:74:16 • constant_identifier_names
+   info • The constant name 'LIVE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:75:16 • constant_identifier_names
+   info • The constant name 'SETTING' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:76:16 • constant_identifier_names
+   info • The constant name 'HISTORY' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:77:16 • constant_identifier_names
+   info • The constant name 'SHORT_VIDEO' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:78:16 • constant_identifier_names
+   info • The constant name 'THANKS' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:79:16 • constant_identifier_names
+   info • The constant name 'DATA_CENTER' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:80:16 • constant_identifier_names
+   info • The constant name 'DOWNLOAD_PAGE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:81:16 • constant_identifier_names
+   info • The constant name 'FAVORITE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:82:16 • constant_identifier_names
+   info • The constant name 'CD_KEY' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:83:16 • constant_identifier_names
+   info • The constant name 'UNIT_CONVERTER' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:84:16 • constant_identifier_names
+   info • The constant name 'TIMER' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:85:16 • constant_identifier_names
+   info • The constant name 'DANMAKU' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:86:16 • constant_identifier_names
+   info • The constant name 'SUPER_WEBVIEW' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:87:16 • constant_identifier_names
+   info • The constant name 'CELEBRITY_DETAIL' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:88:16 • constant_identifier_names
+   info • The constant name 'PRIVACY_SECURITY' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:89:16 • constant_identifier_names
+   info • The constant name 'APP_LOCK' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:90:16 • constant_identifier_names
+   info • The constant name 'ANALYTICS' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:91:16 • constant_identifier_names
+   info • The constant name 'SHORT_DRAMA_EPISODE' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:92:16 • constant_identifier_names
+   info • The constant name 'ACCOUNT_SECURITY' isn't a lowerCamelCase identifier • lib/app/routes/app_routes.dart:93:16 • constant_identifier_names
+   info • Unnecessary escape in string literal • lib/app/services/douban_celebrity_service.dart:263:29 • unnecessary_string_escapes
+   info • Unnecessary escape in string literal • lib/app/services/douban_celebrity_service.dart:263:67 • unnecessary_string_escapes
+   info • The import of 'package:dio/dio.dart' is unnecessary because all of the used elements are also provided by the import of 'package:danbo/app/utils/network/http_manager.dart' • lib/app/services/douban_service.dart:2:8 • unnecessary_import
+warning • Unused import: 'package:danbo/generated/json/base/json_convert_content.dart' • lib/app/services/history_service.dart:1:8 • unused_import
+   info • The import of 'package:dio/dio.dart' is unnecessary because all of the used elements are also provided by the import of 'package:danbo/app/utils/network/http_manager.dart' • lib/app/services/music_service.dart:2:8 • unnecessary_import
+   info • Don't invoke 'print' in production code • lib/app/services/music_service.dart:34:7 • avoid_print
+warning • The declaration '_clearStorageCache' isn't referenced • lib/app/utils/cache_util.dart:58:23 • unused_element
+warning • Unused import: 'package:danbo/app/services/douban_photo_service.dart' • lib/app/utils/clear_celebrity_cache.dart:3:8 • unused_import
+   info • Don't invoke 'print' in production code • lib/app/utils/clear_douban_cache.dart:11:3 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/utils/clear_douban_cache.dart:18:3 • avoid_print
+   info • The private field _deviceInfo could be 'final' • lib/app/utils/device_detector.dart:7:27 • prefer_final_fields
+   info • Don't use 'BuildContext's across async gaps • lib/app/utils/device_detector.dart:61:45 • use_build_context_synchronously
+warning • Dead code • lib/app/utils/downloader/download_manager.dart:593:56 • dead_code
+warning • The left operand can't be null, so the right operand is never executed • lib/app/utils/downloader/download_manager.dart:593:59 • dead_null_aware_expression
+warning • Dead code • lib/app/utils/downloader/download_manager.dart:623:44 • dead_code
+warning • The left operand can't be null, so the right operand is never executed • lib/app/utils/downloader/download_manager.dart:623:47 • dead_null_aware_expression
+   info • Unnecessary braces in a string interpolation • lib/app/utils/downloader/download_manager.dart:1120:13 • unnecessary_brace_in_string_interps
+   info • 'DefaultHttpClientAdapter' is deprecated and shouldn't be used. Use IOHttpClientAdapter instead. This will be removed in 6.0.0 • lib/app/utils/downloader/m3u8_downloader.dart:45:32 • deprecated_member_use
+   info • 'onHttpClientCreate' is deprecated and shouldn't be used. Use createHttpClient instead. This will be removed in 6.0.0 • lib/app/utils/downloader/m3u8_downloader.dart:45:58 • deprecated_member_use
+   info • Use 'rethrow' to rethrow a caught exception • lib/app/utils/downloader/m3u8_downloader.dart:366:7 • use_rethrow_when_possible
+   info • 'DefaultHttpClientAdapter' is deprecated and shouldn't be used. Use IOHttpClientAdapter instead. This will be removed in 6.0.0 • lib/app/utils/downloader/mp4_downloader.dart:40:34 • deprecated_member_use
+   info • 'onHttpClientCreate' is deprecated and shouldn't be used. Use createHttpClient instead. This will be removed in 6.0.0 • lib/app/utils/downloader/mp4_downloader.dart:41:12 • deprecated_member_use
+   info • Use a 'SizedBox' to add whitespace to a layout • lib/app/utils/layout_util.dart:190:9 • sized_box_for_whitespace
+   info • The imported package 'http' isn't a dependency of the importing package • lib/app/utils/network/dio_http_client.dart:1:8 • depend_on_referenced_packages
+warning • Unused import: 'dart:math' • lib/app/utils/network/interceptor/request_interceptor.dart:1:8 • unused_import
+   info • Don't invoke 'print' in production code • lib/app/utils/skip_time_manager.dart:39:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/utils/skip_time_manager.dart:40:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/utils/skip_time_manager.dart:41:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/utils/skip_time_manager.dart:51:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/utils/skip_time_manager.dart:52:5 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app/utils/skip_time_manager.dart:53:5 • avoid_print
+   info • Unnecessary braces in a string interpolation • lib/app/utils/skip_time_manager.dart:99:31 • unnecessary_brace_in_string_interps
+   info • Unnecessary braces in a string interpolation • lib/app/utils/skip_time_manager.dart:102:40 • unnecessary_brace_in_string_interps
+   info • Unnecessary braces in a string interpolation • lib/app/utils/skip_time_manager.dart:103:13 • unnecessary_brace_in_string_interps
+   info • Unnecessary braces in a string interpolation • lib/app/utils/skip_time_manager.dart:103:24 • unnecessary_brace_in_string_interps
+warning • Unused import: 'package:get/get.dart' • lib/app/utils/toast_util.dart:4:8 • unused_import
+warning • Unused import: 'package:flutter/widgets.dart' • lib/app/utils/toast_util.dart:5:8 • unused_import
+   info • The import of 'package:flutter/services.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • lib/app/utils/tv_detector.dart:3:8 • unnecessary_import
+   info • The private field _deviceInfo could be 'final' • lib/app/utils/tv_detector.dart:19:27 • prefer_final_fields
+   info • Don't use 'BuildContext's across async gaps • lib/app/utils/tv_detector.dart:39:40 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/app/utils/tv_detector.dart:59:40 • use_build_context_synchronously
+   info • The prefix 'AppTextStyle' isn't a lower_case_with_underscores identifier • lib/app/utils/upgrade_manager.dart:13:46 • library_prefixes
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/utils/upgrade_manager.dart:66:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/utils/upgrade_manager.dart:110:31 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/utils/upgrade_manager.dart:111:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/utils/upgrade_manager.dart:129:63 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/utils/upgrade_manager.dart:136:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/utils/upgrade_manager.dart:165:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/utils/upgrade_manager.dart:260:59 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/app/utils/upgrade_manager.dart:267:40 • deprecated_member_use
+   info • Parameter 'key' could be a super parameter • lib/app/utils/video_extractor_widget.dart:12:9 • use_super_parameters
+   info • 'onLoadError' is deprecated and shouldn't be used. Use onReceivedError instead • lib/app/utils/video_extractor_widget.dart:55:9 • deprecated_member_use
+   info • 'onLoadHttpError' is deprecated and shouldn't be used. Use onReceivedHttpError instead • lib/app/utils/video_extractor_widget.dart:59:9 • deprecated_member_use
+   info • 'printTime' is deprecated and shouldn't be used. Use `dateTimeFormat` with `DateTimeFormat.onlyTimeAndSinceStart` or `DateTimeFormat.none` instead • lib/app_session.dart:68:5 • deprecated_member_use
+   info • Don't invoke 'print' in production code • lib/app_session.dart:543:7 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app_session.dart:607:5 • avoid_print
+   info • The imported package 'meta' isn't a dependency of the importing package • lib/generated/json/base/json_field.dart:7:8 • depend_on_referenced_packages
+warning • Unused import: 'package:danbo/app/utils/extension.dart' • lib/generated/json/movie_detail_entity.g.dart:3:8 • unused_import
+warning • Unused import: '../../app_session.dart' • lib/generated/json/movie_detail_entity.g.dart:5:8 • unused_import
+   info • The variable name 'jx_url' isn't a lowerCamelCase identifier • lib/generated/json/video_source_entity.g.dart:16:17 • non_constant_identifier_names
+   info • The variable name 'json_parse' isn't a lowerCamelCase identifier • lib/generated/json/video_source_entity.g.dart:20:17 • non_constant_identifier_names
+   info • The variable name 'jx_url' isn't a lowerCamelCase identifier • lib/generated/json/video_source_entity.g.dart:80:13 • non_constant_identifier_names
+   info • The variable name 'json_parse' isn't a lowerCamelCase identifier • lib/generated/json/video_source_entity.g.dart:81:13 • non_constant_identifier_names
+warning • Unused import: 'dart:ui' • lib/main.dart:1:8 • unused_import
+
+705 issues found. (ran in 4.5s)

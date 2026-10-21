@@ -1,0 +1,43 @@
+{
+  "bookSourceName": "起点中文网（网页登录候选）",
+  "bookSourceUrl": "https://www.qidian.com",
+  "bookSourceGroup": "文字 · 待验证",
+  "bookSourceType": 0,
+  "searchUrl": "https://www.qidian.com/so/{{key}}.html?page={{page}},{\"webView\":true,\"waitSelector\":\".book-img-text ul li\"}",
+  "searchIntervalMs": 2000,
+  "authPolicy": "optional",
+  "loginUrl": "https://passport.qidian.com/",
+  "enabledCookieJar": true,
+  "authHosts": [
+    "book.qidian.com",
+    "read.qidian.com",
+    "ptlogin.qidian.com",
+    "ptlogin.yuewen.com",
+    "oaptlogin.qidian.com",
+    "oaptlogin.yuewen.com"
+  ],
+  "ruleSearch": {
+    "bookList": ".book-img-text ul li",
+    "name": ".book-info-title a@text||.book-mid-info a@text",
+    "bookUrl": ".book-info-title a@href||.book-mid-info a@href",
+    "author": ".author .name@text",
+    "intro": ".intro@text"
+  },
+  "ruleBookInfo": {
+    "name": "[property=\"og:novel:book_name\"]@content",
+    "author": "[property=\"og:novel:author\"]@content",
+    "intro": ".book-intro p@text"
+  },
+  "requestToc": {
+    "webView": true,
+    "waitSelector": "#allCatalog .catalog-volume ul li a"
+  },
+  "ruleToc": {
+    "chapterList": "#allCatalog .catalog-volume ul li a",
+    "chapterName": "text",
+    "chapterUrl": "href"
+  },
+  "ruleContent": {
+    "content": ".content p@text"
+  }
+}

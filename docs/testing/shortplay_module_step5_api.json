@@ -1,0 +1,29 @@
+{
+  "entries": [
+    {
+      "definition": "360p",
+      "codec": "bytevc1",
+      "keyValid": true
+    },
+    {
+      "definition": "480p",
+      "codec": "bytevc1",
+      "keyValid": true
+    },
+    {
+      "definition": "540p",
+      "codec": "bytevc1",
+      "keyValid": true
+    },
+    {
+      "definition": "720p",
+      "codec": "bytevc1",
+      "keyValid": true
+    },
+    {
+      "definition": "1080p",
+      "codec": "bytevc1",
+      "keyValid": true
+    }
+  ]
+}
