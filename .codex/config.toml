@@ -1,5 +1,7 @@
-[mcp_servers.supabase_self_hosted]
-url = "http://127.0.0.1:8080/mcp"
+# 帧盒文音自托管 Supabase MCP（新服务器 zhenhe-server / 38.76.202.224）。
+# 先运行 scripts/zhenhe_mcp_tunnel.sh 建立 127.0.0.1:8081 -> supabase-studio:3000 隧道。
+[mcp_servers.supabase_zhenhe]
+url = "http://127.0.0.1:8081/api/mcp"
 enabled = true
 required = false
 startup_timeout_sec = 10

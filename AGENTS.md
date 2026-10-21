@@ -1,5 +1,5 @@
 
-# Danbo AI 维护规范
+# 帧盒文音（zhenhe）AI 维护规范
 
 本文件是后续 AI 修改本仓库时的执行约束。目标不是追求一次性大改，而是在保留已有行为、跨平台能力和用户数据的前提下，做范围清晰、可验证、可回滚的增量修改。
 
@@ -63,8 +63,9 @@
 - 搜索或接口异常时不要默认“清缓存”或直接删除缓存目录。先确认请求的 `CachePolicy`、Hive cache store 状态、缓存 key、网络失败回退和包版本；只有证据表明缓存损坏时才做可控恢复。
 - WebView 新版错误回调会包含子资源失败。若产品语义只关心整页加载，必须保留 `request.isForMainFrame == true` 过滤，避免图片/脚本错误误判为页面失败。
 - Supabase 表、RPC、RLS、认证用户和 `profiles` 是同一业务链。修改 VIP/账号逻辑时要核对真实 schema 和脚本；`profiles.id` 必须继续对应 `auth.users.id`。不得凭客户端模型猜数据库约束。
-- 本项目已经在 `.codex/config.toml` 配置项目级 MCP `supabase_self_hosted`，本机入口为 `http://127.0.0.1:8080/mcp`。涉及 Supabase 的 schema、表、迁移、SQL、日志、Advisor、项目 URL、publishable key 或类型生成时，应先检查并优先使用该 MCP 获取真实状态；用户明确要求修改数据库时，可直接通过 MCP 执行已授权范围内的操作，不要仅因新会话缺少历史上下文就让用户手工执行 SQL。
-- 自托管 Supabase 位于 `root@38.76.202.248:22` 的 `/www/dk_project/dk_app/supabase/supabase-project`。MCP 只允许经 SSH 隧道访问，禁止把服务器 `/mcp` 端点直接暴露到公网；隧道不可用时，先检查 `codex mcp list` 和本机 `127.0.0.1:8080`，再使用已有 SSH 密钥重建 `127.0.0.1:8080 -> 服务器 127.0.0.1:8000` 隧道。不得在仓库、命令输出或回复中记录密码、数据库凭据、私钥或 service-role key。
+- 本项目已经在 `.codex/config.toml`（Codex）和 `.mcp.json`（Claude）配置项目级 MCP `supabase_zhenhe`，本机入口为 `http://127.0.0.1:8081/api/mcp`。涉及 Supabase 的 schema、表、迁移、SQL、日志、Advisor、项目 URL、publishable key 或类型生成时，应先检查并优先使用该 MCP 获取真实状态；用户明确要求修改数据库时，可直接通过 MCP 执行已授权范围内的操作，不要仅因新会话缺少历史上下文就让用户手工执行 SQL。
+- 自托管 Supabase 位于 SSH 别名 `zhenhe-server`（`root@38.76.202.224:22`，仅密钥登录）的 `/www/supabase-project`（Docker Compose），对外 API 为 `https://supabase.zhenhewenyin.top`（宝塔 nginx 反代到 `127.0.0.1:8000` 的 Kong）。MCP 只允许经 SSH 隧道访问：Kong 的 `/mcp` 路由保持默认 403，禁止为 MCP 修改 Kong 白名单或 nginx 暴露到公网（反代后 Kong 无法区分公网与隧道来源）；隧道不可用时，先检查 `codex mcp list` 和本机 `127.0.0.1:8081`，再运行 `scripts/zhenhe_mcp_tunnel.sh` 重建 `127.0.0.1:8081 -> supabase-studio 容器 :3000` 隧道。不得在仓库、命令输出或回复中记录密码、数据库凭据、私钥或 service-role key。
+- 旧项目 danbo 的服务器（SSH 别名 `danbo-server`）与数据库与本项目无关，仅在迁移任务中只读导出，禁止对其做任何写操作；本项目不得再使用其地址、密钥或 anon key。
 - Supabase MCP 不扩大任务授权。查看、分析、核对类请求默认只读；只有用户明确要求修改时才执行 `execute_sql` 写操作、`apply_migration` 或其他数据库变更。执行前核对真实 schema、现有迁移和调用方，说明影响并保留回滚方案；删除数据、删表、修改 RLS/权限、认证或凭据等高风险操作必须再次确认精确目标，完成后验证真实数据库结果。
 - 当前 HTTP 层存在兼容性 TLS 处理。安全调整属于高风险变更，必须先梳理所有调用方并走 OpenSpec；普通功能修改不得扩大不安全证书信任范围。
 
@@ -105,7 +106,7 @@
 - 不记录或输出密码、验证码、完整 access/refresh token、Authorization header、Cookie、私有下载地址或用户隐私。日志应包含阶段、对象 ID/数量、错误类型和必要上下文，不打印大响应体或二进制内容。
 - Supabase anon/publishable key 是客户端配置，不等于允许加入 service-role key。任何服务端密钥、签名证书或管理员凭据都不得写入仓库。
 - 不要在无明确授权时修改签名、Bundle ID、包名、entitlements、权限声明、最低系统版本、应用商店审核开关或发布渠道。
-- Danbo 当前采用自行分发，不上架应用商店；应用商店审核不作为功能设计或验收门槛。目标平台运行、安全、用户数据及内容授权仍须验证。
+- 帧盒文音当前采用自行分发，不上架应用商店；应用商店审核不作为功能设计或验收门槛。目标平台运行、安全、用户数据及内容授权仍须验证。
 
 ## 11. 修改与验证流程
 

@@ -1,0 +1,268 @@
+#!/usr/bin/env bash
+# 帧盒文音（zhenhe）Fork 身份验收脚本。
+#
+# 只读检查：确认代码与平台工程已脱离 danbo 的包名、标识、服务器与品牌。
+# 扫描范围为 git 跟踪文件 + 未忽略的未跟踪文件，避免新文件漏检。
+#
+# 用法：
+#   scripts/check_fork_identity.sh                 # 运行全部检查
+#   scripts/check_fork_identity.sh package backend # 只运行指定分类
+#   scripts/check_fork_identity.sh -v ...          # 打印全部命中行（默认每项最多 10 行）
+#
+# 分类与计划任务对应关系（见 docs/plan.md §4）：
+#   package   T7  Dart 包名
+#   platform  T8  Android/iOS/macOS/Windows/Linux/Web 标识与显示名、平台通道名
+#   backend   T9  旧服务器、旧官网、旧 anon key、友盟
+#   branding  T10 用户可见中文品牌名
+#   scripts   T11 打包脚本
+#   residual  全仓残留 danbo 字样（最终收尾门槛）
+#
+# 允许名单：docs/、openspec/（历史记录）、third_party/（内部插件名，暂不改名）、
+# 本脚本自身；以及 `danbo_shortplay_native` 插件名、third_party fork 的 `+danbo.N` 版本后缀。
+
+set -uo pipefail
+
+cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" || exit 2
+
+readonly APP_ID='com.zhenhe.app'
+readonly DISPLAY_NAME='帧盒文音'
+readonly BINARY_NAME='zhenhe'
+readonly SELF='scripts/check_fork_identity.sh'
+# 旧 Supabase anon key 的 SHA-256 指纹（只存指纹，不存原文）。
+readonly OLD_ANON_KEY_SHA256='2cf06aa74f1031fbaf1b8aa9ce3cb4e11b1d604a1b993f4537c41aa0ee8f4717'
+
+VERBOSE=0
+CATEGORIES=()
+for arg in "$@"; do
+  case "$arg" in
+    -v | --verbose) VERBOSE=1 ;;
+    -h | --help)
+      sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    package | platform | backend | branding | scripts | residual) CATEGORIES+=("$arg") ;;
+    *)
+      echo "未知参数：$arg" >&2
+      exit 2
+      ;;
+  esac
+done
+if [ ${#CATEGORIES[@]} -eq 0 ]; then
+  CATEGORIES=(package platform backend branding scripts residual)
+fi
+
+FAILED=0
+PASSED=0
+
+pass() {
+  PASSED=$((PASSED + 1))
+  printf '  \033[32m✓\033[0m %s\n' "$1"
+}
+
+fail() {
+  FAILED=$((FAILED + 1))
+  printf '  \033[31m✗\033[0m %s\n' "$1"
+  if [ -n "${2:-}" ]; then
+    if [ "$VERBOSE" -eq 1 ]; then
+      printf '%s\n' "$2" | sed 's/^/      /'
+    else
+      printf '%s\n' "$2" | head -n 10 | cut -c1-200 | sed 's/^/      /'
+      local total
+      total=$(printf '%s\n' "$2" | wc -l | tr -d ' ')
+      [ "$total" -gt 10 ] && printf '      …共 %s 行（-v 查看全部）\n' "$total"
+    fi
+  fi
+}
+
+# 在扫描范围内搜索正则，去掉允许名单 token 后仍命中的行才算违规。
+# 参数：描述 正则 [-i] -- pathspec...
+scan() {
+  local desc="$1" pattern="$2"
+  shift 2
+  local icase=()
+  if [ "${1:-}" = "-i" ]; then
+    icase=(-i)
+    shift
+  fi
+  [ "${1:-}" = "--" ] && shift
+  local hits
+  hits=$(git grep -n -I --untracked ${icase[@]+"${icase[@]}"} -E "$pattern" -- "$@" \
+    ":(exclude)docs/**" ":(exclude)openspec/**" ":(exclude)third_party/**" ":(exclude)$SELF" 2>/dev/null |
+    PATTERN="$pattern" ICASE="${#icase[@]}" perl -ne '
+      my $line = $_;
+      (my $content = $line) =~ s/^[^:]*:\d+://;
+      $content =~ s/danbo_shortplay_native//gi;
+      $content =~ s/\+danbo\.\d+//gi;
+      my $re = $ENV{ICASE} ? qr/$ENV{PATTERN}/i : qr/$ENV{PATTERN}/;
+      print $line if $content =~ $re;
+    ')
+  if [ -z "$hits" ]; then
+    pass "$desc"
+  else
+    fail "$desc" "$hits"
+  fi
+}
+
+# 文件中每个匹配行都应包含期望值；文件缺失或没有匹配行都算失败。
+expect_lines() {
+  local desc="$1" file="$2" pattern="$3" expected="$4"
+  if [ ! -f "$file" ]; then
+    fail "$desc" "缺少文件：$file"
+    return
+  fi
+  local lines bad
+  lines=$(grep -nE "$pattern" "$file")
+  if [ -z "$lines" ]; then
+    fail "$desc" "$file 中未找到：$pattern"
+    return
+  fi
+  bad=$(printf '%s\n' "$lines" | grep -vF -- "$expected")
+  if [ -z "$bad" ]; then
+    pass "$desc"
+  else
+    fail "$desc" "$(printf '%s\n' "$bad" | sed "s|^|$file:|")（期望包含 $expected）"
+  fi
+}
+
+# Xcode 工程/配置中所有字面量 Bundle ID（非 $(VAR) 引用）都应为 APP_ID 或其子 ID。
+check_bundle_ids() {
+  local desc="$1"
+  shift
+  local lines bad
+  lines=$(git grep -n -I --untracked -E '(PRODUCT_BUNDLE_IDENTIFIER|_BUNDLE_IDENTIFIER)[[:space:]]*=' -- "$@" 2>/dev/null |
+    grep -vE '=[[:space:]]*"?\$\(')
+  if [ -z "$lines" ]; then
+    fail "$desc" "未找到任何字面量 Bundle ID 定义"
+    return
+  fi
+  bad=$(printf '%s\n' "$lines" | grep -vE "=[[:space:]]*\"?${APP_ID//./\\.}(\.[A-Za-z0-9]+)*\"?;?[[:space:]]*$")
+  if [ -z "$bad" ]; then
+    pass "$desc"
+  else
+    fail "$desc" "$bad"
+  fi
+}
+
+check_package() {
+  echo "▶ package（T7 Dart 包名）"
+  expect_lines "pubspec.yaml name 为 $BINARY_NAME" pubspec.yaml '^name:' "name: $BINARY_NAME"
+  scan "Dart 代码不再引用 package:danbo/" 'package:danbo/' -- '*.dart'
+}
+
+check_platform() {
+  echo "▶ platform（T8 平台标识与显示名）"
+  local f
+  # Android
+  expect_lines "Android namespace" android/app/build.gradle.kts '^[[:space:]]*namespace[[:space:]]*=' "\"$APP_ID\""
+  expect_lines "Android applicationId" android/app/build.gradle.kts '^[[:space:]]*applicationId[[:space:]]*=' "\"$APP_ID\""
+  if [ -f "android/app/src/main/kotlin/${APP_ID//.//}/MainActivity.kt" ]; then
+    pass "Kotlin 包目录为 ${APP_ID//.//}"
+  else
+    fail "Kotlin 包目录为 ${APP_ID//.//}" "缺少 android/app/src/main/kotlin/${APP_ID//.//}/MainActivity.kt"
+  fi
+  for f in android/app/src/main/AndroidManifest.xml android/app/src/debug/AndroidManifest.xml android/app/src/profile/AndroidManifest.xml; do
+    [ -f "$f" ] && expect_lines "Android 显示名（${f#android/app/src/}）" "$f" 'android:label=' "android:label=\"$DISPLAY_NAME\""
+  done
+  # iOS
+  check_bundle_ids "iOS 字面量 Bundle ID 均为 $APP_ID(.*)" ios
+  if git grep -q -I --untracked -E "ZHENHE_APP_BUNDLE_IDENTIFIER[[:space:]]*=[[:space:]]*${APP_ID//./\\.}[[:space:]]*$" -- ios; then
+    pass "iOS 定义 ZHENHE_APP_BUNDLE_IDENTIFIER = $APP_ID"
+  else
+    fail "iOS 定义 ZHENHE_APP_BUNDLE_IDENTIFIER = $APP_ID" "ios/ 下未找到该 xcconfig 赋值"
+  fi
+  local variants
+  variants=$(git ls-files -co --exclude-standard ios/BundleIds 2>/dev/null | grep -c '\.xcconfig$')
+  if [ "$variants" -le 1 ]; then
+    pass "iOS 只保留一个包名变体（ios/BundleIds 下 $variants 个）"
+  else
+    fail "iOS 只保留一个包名变体" "ios/BundleIds 下有 $variants 个 xcconfig"
+  fi
+  if grep -A1 '<key>CFBundleDisplayName</key>' ios/Runner/Info.plist 2>/dev/null | grep -qF "<string>$DISPLAY_NAME</string>"; then
+    pass "iOS Info.plist 显示名为 $DISPLAY_NAME"
+  else
+    fail "iOS Info.plist 显示名为 $DISPLAY_NAME" "$(grep -A1 '<key>CFBundleDisplayName</key>' ios/Runner/Info.plist 2>/dev/null)"
+  fi
+  expect_lines "iOS 工程 INFOPLIST_KEY_CFBundleDisplayName" ios/Runner.xcodeproj/project.pbxproj 'INFOPLIST_KEY_CFBundleDisplayName' "\"$DISPLAY_NAME\""
+  # macOS
+  expect_lines "macOS AppInfo PRODUCT_BUNDLE_IDENTIFIER" macos/Runner/Configs/AppInfo.xcconfig '^PRODUCT_BUNDLE_IDENTIFIER' "= $APP_ID"
+  expect_lines "macOS AppInfo PRODUCT_NAME" macos/Runner/Configs/AppInfo.xcconfig '^PRODUCT_NAME' "= $BINARY_NAME"
+  check_bundle_ids "macOS 字面量 Bundle ID 均为 $APP_ID(.*)" macos
+  expect_lines "macOS 工程 INFOPLIST_KEY_CFBundleDisplayName" macos/Runner.xcodeproj/project.pbxproj 'INFOPLIST_KEY_CFBundleDisplayName' "\"$DISPLAY_NAME\""
+  # Windows
+  expect_lines "Windows BINARY_NAME" windows/CMakeLists.txt 'set\(BINARY_NAME' "\"$BINARY_NAME\""
+  expect_lines "Windows ProductName" windows/runner/Runner.rc '"ProductName"' "\"$DISPLAY_NAME\""
+  expect_lines "Windows 窗口标题" windows/runner/main.cpp 'window\.Create\(' "L\"$DISPLAY_NAME\""
+  expect_lines "Windows 安装包 AppName" packaging/windows/setup.iss '^AppName=' "AppName=$DISPLAY_NAME"
+  # Linux
+  expect_lines "Linux BINARY_NAME" linux/CMakeLists.txt 'set\(BINARY_NAME' "\"$BINARY_NAME\""
+  expect_lines "Linux APPLICATION_ID" linux/CMakeLists.txt 'set\(APPLICATION_ID' "\"$APP_ID\""
+  expect_lines "Linux 窗口标题" linux/runner/my_application.cc 'set_title\(' "\"$DISPLAY_NAME\""
+  # Web
+  expect_lines "web/manifest.json name" web/manifest.json '"(short_)?name"' "\"$DISPLAY_NAME\""
+  # 平台目录与通道名不再含 danbo
+  scan "平台工程 / CI / 安装包配置不含 danbo" 'danbo' -i -- android ios macos windows linux web .github packaging
+  scan "Dart 字符串字面量不含 danbo（通道名、文件名等）" "['\"]danbo[/._-]" -i -- lib test integration_test
+}
+
+check_backend() {
+  echo "▶ backend（T9 后端与外部服务）"
+  scan "不含旧服务器 38.76.202.248" '38\.76\.202\.248' -- .
+  scan "不含旧官网 z234009184" 'z234009184' -i -- .
+  local key
+  key=$(perl -0ne "print \$1 if /supabaseAnonKey\s*=\s*'([^']+)'/" lib/app/utils/app_constants.dart 2>/dev/null)
+  if [ -z "$key" ]; then
+    fail "AppConstants.supabaseAnonKey 已配置" "未能从 lib/app/utils/app_constants.dart 读取 supabaseAnonKey"
+  elif [ "$(printf '%s' "$key" | shasum -a 256 | cut -d' ' -f1)" = "$OLD_ANON_KEY_SHA256" ]; then
+    fail "AppConstants.supabaseAnonKey 已更换" "仍是旧 danbo anon key"
+  else
+    pass "AppConstants.supabaseAnonKey 已更换"
+  fi
+  scan "不再使用友盟（umeng）" 'umeng' -i -- lib test pubspec.yaml android ios macos
+  if [ -e third_party/umeng_common_sdk_compat ]; then
+    fail "已移除 third_party/umeng_common_sdk_compat" "目录仍存在"
+  else
+    pass "已移除 third_party/umeng_common_sdk_compat"
+  fi
+}
+
+check_branding() {
+  echo "▶ branding（T10 用户可见品牌名）"
+  scan "不含旧品牌名「蛋播」「蛋蛋不语」" '蛋播|蛋蛋不语' -- lib test integration_test android ios macos windows linux web packaging assets
+}
+
+check_scripts() {
+  echo "▶ scripts（T11 打包脚本）"
+  local paths
+  paths=$(git ls-files -co --exclude-standard scripts | grep -i 'danbo')
+  if [ -z "$paths" ]; then
+    pass "scripts/ 下无 danbo 命名的文件"
+  else
+    fail "scripts/ 下无 danbo 命名的文件" "$paths"
+  fi
+  scan "scripts/ 内容不含 danbo" 'danbo' -i -- scripts
+}
+
+check_residual() {
+  echo "▶ residual（全仓残留）"
+  local paths
+  paths=$(git ls-files -co --exclude-standard | grep -i 'danbo' |
+    grep -vE '^(docs|openspec|third_party)/' | grep -v '^\.git/')
+  if [ -z "$paths" ]; then
+    pass "文件路径不含 danbo"
+  else
+    fail "文件路径不含 danbo" "$paths"
+  fi
+  scan "全仓内容不含 danbo（允许名单外）" 'danbo' -i -- .
+}
+
+for c in "${CATEGORIES[@]}"; do
+  "check_$c"
+done
+
+echo
+if [ "$FAILED" -eq 0 ]; then
+  printf '\033[32m全部通过\033[0m：%s 项\n' "$PASSED"
+  exit 0
+fi
+printf '\033[31m未通过\033[0m：%s 项失败，%s 项通过\n' "$FAILED" "$PASSED"
+exit 1

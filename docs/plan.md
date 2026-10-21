@@ -29,7 +29,9 @@
 
 ## 2. 阶段 1：环境与规则隔离（Claude 亲自做）
 
-- [ ] **T0 更新项目规则与 MCP 配置**
+- [x] **T0 更新项目规则与 MCP 配置**
+  - 结果：SSH 别名 `zhenhe-server`（密钥登录）；Supabase 部署目录 `/www/supabase-project`；宝塔 nginx 把 `supabase.zhenhewenyin.top` 反代到 Kong `127.0.0.1:8000`。Kong `/mcp` 保持默认 403（反代后无法用 IP 白名单区分公网），MCP 改为隧道直连 Studio 容器：`scripts/zhenhe_mcp_tunnel.sh` 建 `127.0.0.1:8081 -> supabase-studio:3000`，端点 `http://127.0.0.1:8081/api/mcp`。`.codex/config.toml`、新增 `.mcp.json` 均为 `supabase_zhenhe`；`~/.codex/config.toml` 增加本目录信任（已备份）。验收：`codex mcp list` 可见 `supabase_zhenhe`；MCP 查询返回 PostgreSQL 17.6，服务器地址 `172.19.0.4` 与新服务器 `supabase-db` 容器一致，public 表 0、auth 用户 0。
+  - 遗留：新服务器 5432/6543（Supavisor）与 8000/8443（Kong）直接暴露公网，建议之后在防火墙只放行 80/443 和 SSH（需单独确认）。
   - 需用户提供：新服务器 SSH 地址（并确认 `~/.ssh` 中已配置可用密钥/别名）、新 Supabase 部署目录、对外 API 地址（URL + 端口/域名）、publishable(anon) key。
   - 新隧道使用不同本地端口（建议 `127.0.0.1:8081 -> 新服务器 127.0.0.1:8000`），避免和 danbo 的 8080 混用。
   - 改 `.codex/config.toml`（新端口）、`AGENTS.md`（项目名、服务器、MCP、打包脚本说明）、`.claude/launch.json` 等。
@@ -58,9 +60,12 @@
 
 每个任务开始前 Claude 先写好验收脚本/测试并提交；Codex 不得改 `tests/`、`test/` 中已有验收用例和 `docs/`。
 
-- [ ] **T6 验收脚本**（Claude）：`scripts/check_fork_identity.sh`，检查：
+- [x] **T6 验收脚本**（Claude）：`scripts/check_fork_identity.sh`，检查：
   - 除允许名单（`docs/`、`openspec/` 历史、`third_party` 内部插件名）外，代码与平台工程中不再出现 `danbo`、`com.danbo`、`38.76.202.248`、`z234009184`；
   - `pubspec.yaml` `name: zhenhe`；Android/iOS/macOS/Windows/Linux 显示名为「帧盒文音」，标识为 `com.zhenhe.app`。
+  - 结果：按分类运行，`scripts/check_fork_identity.sh <分类...>`，`-v` 打印全部命中。分类对应：`package`→T7、`platform`→T8、`backend`→T9（含旧 anon key 指纹、友盟移除）、`branding`→T10、`scripts`→T11、`residual`→全仓收尾。二进制名统一为 `zhenhe`，显示名「帧盒文音」。改名前基线 37 项全部失败；已在临时 worktree 模拟 T7 改名验证 `package` 可通过。
+  - 范围补充：T7 允许对 `test/`、`integration_test/` 做 `package:danbo/` → `package:zhenhe/` 的机械替换；T8 允许同步修改测试里的平台通道名（如 `danbo/pip`），除此之外仍不得改测试断言。
+  - `residual` 还会命中无任务归属的根目录残留（`README.md`、`AGENTS.md`、`.cursor/rules/danbo-rules.mdc`、`.vscode/launch.json`、`.codex/environments/environment.toml`、`analysis_output.txt`、`build-all.yml`、`danbo-v0.9.3-wechat-cover.png`、`android/app/build.gradle.kts.bak`），`AGENTS.md` 由 T0 处理，其余并入 T11 收尾。
 - [ ] **T7 Dart 包改名**（`gpt-6-luna` / `low`）：`pubspec.yaml` 改 `name: zhenhe`、`description`；全仓 `package:danbo/` → `package:zhenhe/`（约 480 个文件，纯机械替换）；`fvm flutter pub get`。
   - 自检：`fvm flutter analyze --no-fatal-infos --no-fatal-warnings` 0 error；`fvm flutter test --reporter compact` 与改名前结果一致。
 - [ ] **T8 平台标识改名**（`gpt-6.1-sol` / `medium`）：
@@ -89,17 +94,17 @@
 - 阶段 4 UI 重做：先用 brainstorming 讨论新风格（色系、布局、导航结构），产出设计规范替换 `docs/design/liquid_glass.md` 与 `AGENTS.md` §15，再按页面分批委派。
 - 阶段 5 逻辑优化与新功能：另行讨论。
 
-## 6. 待用户确认的问题
+## 6. 其他注意点
 
-1. 旧库用户数据（`auth.users`、`profiles`、`favorite`、`short_drama_follows`、VIP 记录）是否迁到新库？默认不迁，新项目从零用户开始。
-2. 资源源 / 阅读源 / 短剧源 / 直播源等运营数据是否整表复制？默认复制。
-3. iOS 原先有 4 个包名变体（`com.danbo.dbxq*`），新项目只保留一个 `com.zhenhe.app` 还是也要多变体？
-4. 新服务器的 SSH 别名、Supabase API 地址（是否有域名/HTTPS）、部署目录。
-5. 新官网 / 更新检查地址；友盟是否继续使用（是否有新 Key）。
-6. 新 GitHub 仓库地址（何时关联）。
+1. 旧库用户数据（`auth.users`、`profiles`、`favorite`、`short_drama_follows`、VIP 记录）不要迁到新库，新项目从零用户开始。
+2. 资源源 / 阅读源 / 短剧源 / 直播源等运营数据整表复制。
+3. iOS 原先有 4 个包名变体（`com.danbo.dbxq*`），新项目只保留一个 `com.zhenhe.app`
+4. 新服务器：`root@38.76.202.224`（SSH 别名 `zhenhe-server`，仅密钥登录，密码不入库）；Supabase 通过 Docker 部署，部署目录待 T0 登录后查找；Supabase 地址 `https://supabase.zhenhewenyin.top/`（Studio 登录凭据由用户保管，不入库）；服务器另装有宝塔面板。
+5. 新官网 / 更新检查地址 这个得更换新的，官网还没做，后面再做；友盟删掉不需要友盟统计了。
+6. 新代码仓库地址之后我再提供。
 
 ## 7. 委派记录
 
 | 任务 | 模型 / 强度 | 打回次数 | 结果 |
 |---|---|---|---|
-| — | — | — | — |
+| T6 验收脚本 | Claude 亲自完成 | 0 | `scripts/check_fork_identity.sh`，基线 37 项失败（符合预期） |
