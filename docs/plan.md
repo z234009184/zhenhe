@@ -55,7 +55,10 @@
 - [x] **T2 导出 schema**：`pg_dump --schema-only --schema=public`（只含需要的对象）+ 对照 `database/migrations/001~011`，整理为新仓库 `database/migrations/000_baseline.sql`（单一基线，可重复执行）。
   - 结果见 `docs/migration/t2_baseline.md`：21 表 / 27 函数 / 10 触发器 / 23 策略 / 新增视图 `profiles_public`；在 PG17 临时容器中连续执行两次通过，结构与旧库逐项一致（仅删 `profiles.password`），RLS 与 VIP 保护用模拟用户验证通过。旧迁移 001–011 归档到 `docs/migration/legacy_migrations/`。
   - T9 追加：消息列表与用户数改用 `profiles_public`；`updateProfileAccount()` 停止写密码。
-- [ ] **T3 新库建表**：经用户确认后在新库执行基线；校验表/列/RLS/函数数量与旧库一致。
+- [x] **T3 新库建表**：经用户确认后在新库执行基线；校验表/列/RLS/函数数量与旧库一致。
+  - 结果（2026-10-21）：以 `postgres` 身份先 `ROLLBACK` 试跑通过，再正式执行 `000_baseline.sql`（commit `cbe21e7` 版本）`exit=0`。新库 21 表 / 27 函数 / 10 触发器 / 23 策略 / 视图 `profiles_public` / cron `clean-douban-cache`；列 227、索引 45 与验证结果逐项一致；全部表启用 RLS，所有者 `postgres`；11 个容器健康。
+  - 端到端：经 `https://supabase.zhenhewenyin.top` 用 publishable key 匿名访问——`config`、`resource`、短剧源（含 parser 关联）、`profiles_public`、`douban_cache_get` 返回 200；`profiles`、`favorite`、`reading_sources`、`douban_cache`、写 `custom_live_resource`、`get_my_vip_access`、`admin_*` 均返回 401/42501。登录态在真实库事务内模拟两名用户后回滚（未留下任何用户或数据）：只见本人资料与收藏、冒充他人写入被拒、自设 VIP 被还原、非管理员调 `admin_*` 被拒。
+  - 未做：未注册真实测试账号（新库保持零用户），真实登录链路留到 T5 配好 Auth 后、T12 冒烟时验证。
 - [ ] **T4 迁数据**：只迁确认的表（`pg_dump --data-only -t ...` / `COPY`），校验行数。
 - [ ] **T5 认证配置**：新库 Auth 设置（邮件 OTP / SMTP、站点 URL、跳转白名单、注册开关）与旧库对齐或按新品牌重设。
 - 验收：用 publishable key 以匿名和测试账号身份分别跑一遍客户端用到的查询（读 config/resource、写 favorite、调 `get_my_vip_access`），RLS 行为与旧库一致。
