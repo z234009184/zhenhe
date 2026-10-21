@@ -1,0 +1,105 @@
+# 帧盒文音（zhenhe）Fork 计划
+
+> 本文件是 Claude 规划、Codex 实施、Claude 验收的工作底稿。每次只委派一个任务；完成一个任务就勾选并补充实际结果。
+
+## 0. 背景与目标
+
+- 新项目 **帧盒文音**（英文标识 `zhenhe`）从 danbo 派生：功能与大致逻辑相同，但代码、git 仓库、服务器、Supabase、签名、包名全部独立，与 danbo 不再有任何联系。
+- 来源：danbo `master` 提交 `fea574ab` + 当时未提交的红果短剧改动；新仓库为全新历史，首个提交 `d5f659b`，暂无远程。
+- 第一阶段目标：**Fork 项目在新后端上完整跑起来**（macOS / iOS 模拟器 / Android Debug 可启动，登录、配置加载、资源源、收藏、短剧可用）。
+- 之后再做：UI 风格与布局整体重做（阶段 4）、逻辑优化与新功能（阶段 5，另行讨论）。
+
+已定决策：
+
+| 项 | 值 |
+|---|---|
+| 目录 | `~/Desktop/zhenhe` |
+| Dart 包名 | `zhenhe` |
+| 显示名 | 帧盒文音 |
+| Android applicationId / namespace | `com.zhenhe.app` |
+| iOS / macOS Bundle ID | `com.zhenhe.app`（iOS 多包名变体是否保留待定，见 §6） |
+| git | 全新历史，远程稍后关联 |
+
+## 1. ⚠️ 安全红线（新会话开始前必读）
+
+1. 本仓库的 `AGENTS.md` 和 `.codex/config.toml` **仍是从 danbo 复制来的**：其中 Supabase MCP `127.0.0.1:8080` 隧道指向的是 **danbo 旧服务器 38.76.202.248**。在完成任务 T0 之前，**禁止通过该 MCP 或 SSH 对任何数据库执行写操作**，以免误改旧项目。
+2. 旧 danbo 数据库在迁移中**只读**：只导出 schema 与数据，不改旧库任何东西。
+3. 不把 danbo 的 Android `key.jks`、友盟 Key、iOS 证书、旧 Supabase anon key 带进新项目的最终版本。
+4. 密码、service-role key、数据库凭据、私钥不写入仓库、日志或聊天。
+
+## 2. 阶段 1：环境与规则隔离（Claude 亲自做）
+
+- [ ] **T0 更新项目规则与 MCP 配置**
+  - 需用户提供：新服务器 SSH 地址（并确认 `~/.ssh` 中已配置可用密钥/别名）、新 Supabase 部署目录、对外 API 地址（URL + 端口/域名）、publishable(anon) key。
+  - 新隧道使用不同本地端口（建议 `127.0.0.1:8081 -> 新服务器 127.0.0.1:8000`），避免和 danbo 的 8080 混用。
+  - 改 `.codex/config.toml`（新端口）、`AGENTS.md`（项目名、服务器、MCP、打包脚本说明）、`.claude/launch.json` 等。
+  - 验收：`codex mcp list` 可见新 MCP；通过新 MCP 查询 `select current_database(), version()` 确认连的是新库。
+
+## 3. 阶段 2：Supabase 数据迁移（Claude 亲自做，SQL 风险高，不委派）
+
+客户端当前实际使用的表 / RPC（来自 `lib/` 静态扫描）：
+
+| 类型 | 名称 | 数据性质 | 建议 |
+|---|---|---|---|
+| 配置 | `config`、`websides`、`data_center` | 运营配置 | 迁 schema + 数据，之后按新品牌改值 |
+| 资源 | `resource`、`custom_vod_resource`、`custom_live_resource`、`short_drama_sources`、`reading_sources`、`reading_media_sources`、`contribute` | 资源源/投稿 | 迁 schema；数据按需（见 §6 问题 2） |
+| 用户 | `profiles`、`favorite`、`short_drama_follows`、`user_sessions` | 用户数据 | 迁 schema；数据默认**不迁**（见 §6 问题 1） |
+| RPC | `get_my_vip_access` | VIP 判定 | 迁函数 |
+| 其他 | `vip_refund_requests`、`douban_proxy_cache` 等迁移脚本中的对象 | 待核实 | 盘点后决定 |
+
+- [ ] **T1 盘点旧库**（只读）：列出 public schema 全部表、视图、函数、触发器（尤其 `auth.users -> profiles` 触发器）、RLS 策略、索引、序列、Storage bucket、Edge Function、cron 任务；标出客户端未使用的表，与用户确认是否丢弃。
+- [ ] **T2 导出 schema**：`pg_dump --schema-only --schema=public`（只含需要的对象）+ 对照 `database/migrations/001~011`，整理为新仓库 `database/migrations/000_baseline.sql`（单一基线，可重复执行）。
+- [ ] **T3 新库建表**：经用户确认后在新库执行基线；校验表/列/RLS/函数数量与旧库一致。
+- [ ] **T4 迁数据**：只迁确认的表（`pg_dump --data-only -t ...` / `COPY`），校验行数。
+- [ ] **T5 认证配置**：新库 Auth 设置（邮件 OTP / SMTP、站点 URL、跳转白名单、注册开关）与旧库对齐或按新品牌重设。
+- 验收：用 publishable key 以匿名和测试账号身份分别跑一遍客户端用到的查询（读 config/resource、写 favorite、调 `get_my_vip_access`），RLS 行为与旧库一致。
+
+## 4. 阶段 3：客户端改名并切换后端（委派 Codex）
+
+每个任务开始前 Claude 先写好验收脚本/测试并提交；Codex 不得改 `tests/`、`test/` 中已有验收用例和 `docs/`。
+
+- [ ] **T6 验收脚本**（Claude）：`scripts/check_fork_identity.sh`，检查：
+  - 除允许名单（`docs/`、`openspec/` 历史、`third_party` 内部插件名）外，代码与平台工程中不再出现 `danbo`、`com.danbo`、`38.76.202.248`、`z234009184`；
+  - `pubspec.yaml` `name: zhenhe`；Android/iOS/macOS/Windows/Linux 显示名为「帧盒文音」，标识为 `com.zhenhe.app`。
+- [ ] **T7 Dart 包改名**（`gpt-6-luna` / `low`）：`pubspec.yaml` 改 `name: zhenhe`、`description`；全仓 `package:danbo/` → `package:zhenhe/`（约 480 个文件，纯机械替换）；`fvm flutter pub get`。
+  - 自检：`fvm flutter analyze --no-fatal-infos --no-fatal-warnings` 0 error；`fvm flutter test --reporter compact` 与改名前结果一致。
+- [ ] **T8 平台标识改名**（`gpt-6.1-sol` / `medium`）：
+  - Android：`namespace`/`applicationId`、Kotlin 包目录、`AndroidManifest` label、自定义 scheme。
+  - iOS：`AppIdentity.xcconfig` + `BundleIds/`、`DANBO_*` 变量改为 `ZHENHE_*`、App Group、Widget 扩展 ID、`CFBundleDisplayName`、URL Scheme `danbo` → `zhenhe`、`ExportOptions.plist`。
+  - macOS：Bundle ID、`PRODUCT_NAME`、entitlements 中的 group。
+  - Windows/Linux：`CMakeLists.txt` 二进制名、`packaging/windows/setup.iss`、workflows 产物名、`web/manifest.json`。
+  - 插件 `third_party/danbo_shortplay_native` 是否改名：建议本任务**不改**（只是内部插件名，改名牵涉原生类前缀和 pubspec 路径），后续需要再单独做。
+  - 自检：T6 脚本通过；`fvm flutter build ios --debug --no-codesign`、`fvm flutter build macos --debug`、`fvm flutter build apk --debug` 通过。
+- [ ] **T9 后端与外部服务切换**（`gpt-6-luna` / `low`）：
+  - `AppConstants.supabaseUrl`/`supabaseAnonKey` 换新值（Claude 提供，publishable key 可进仓库）；
+  - 默认官网 `z234009184.github.io`（`AppConstants.defaultWebsite` 及 4 处硬编码回退）改为新地址或集中到常量；
+  - 头像默认 seed、更新检查地址、分享文案中的品牌名；
+  - 友盟：没有新 Key 前先门禁关闭初始化，不能继续上报到旧 Key。
+  - 自检：T6 脚本通过；相关单测通过。
+- [ ] **T10 文案与图标**（`gpt-6-luna` / `low`）：用户可见的「蛋播/danbo」文案改为「帧盒文音」；App 图标、启动图先用占位图（用户提供正式素材后替换）。
+- [ ] **T11 打包脚本**（`gpt-6-luna` / `low`）：`scripts/build-danbo.sh`、`build_danbo.py` 改名为 zhenhe 版本，输出目录改为 `~/Downloads/帧盒文音安装包/`；Android 签名改为读取新的 `key.properties`（新 keystore 由用户生成，不入库）。
+- [ ] **T12 跑通验证**（Claude）：
+  - iOS 27.0 模拟器、macOS、Android 模拟器分别 `fvm flutter run`；
+  - 冒烟：启动 → 拉取 config → 首页资源 → 搜索/播放 → 注册/登录 → 收藏增删 → VIP 判定 → 短剧播放 → 退出登录；
+  - 确认网络请求只打到新服务器（抓日志检查域名/IP）。
+  - Windows/Linux 本机无法验证，关联远程后看 GitHub workflow。
+
+## 5. 阶段 4 / 5（跑通后再规划）
+
+- 阶段 4 UI 重做：先用 brainstorming 讨论新风格（色系、布局、导航结构），产出设计规范替换 `docs/design/liquid_glass.md` 与 `AGENTS.md` §15，再按页面分批委派。
+- 阶段 5 逻辑优化与新功能：另行讨论。
+
+## 6. 待用户确认的问题
+
+1. 旧库用户数据（`auth.users`、`profiles`、`favorite`、`short_drama_follows`、VIP 记录）是否迁到新库？默认不迁，新项目从零用户开始。
+2. 资源源 / 阅读源 / 短剧源 / 直播源等运营数据是否整表复制？默认复制。
+3. iOS 原先有 4 个包名变体（`com.danbo.dbxq*`），新项目只保留一个 `com.zhenhe.app` 还是也要多变体？
+4. 新服务器的 SSH 别名、Supabase API 地址（是否有域名/HTTPS）、部署目录。
+5. 新官网 / 更新检查地址；友盟是否继续使用（是否有新 Key）。
+6. 新 GitHub 仓库地址（何时关联）。
+
+## 7. 委派记录
+
+| 任务 | 模型 / 强度 | 打回次数 | 结果 |
+|---|---|---|---|
+| — | — | — | — |
