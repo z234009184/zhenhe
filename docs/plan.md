@@ -49,8 +49,12 @@
 | RPC | `get_my_vip_access` | VIP 判定 | 迁函数 |
 | 其他 | `vip_refund_requests`、`douban_proxy_cache` 等迁移脚本中的对象 | 待核实 | 盘点后决定 |
 
-- [ ] **T1 盘点旧库**（只读）：列出 public schema 全部表、视图、函数、触发器（尤其 `auth.users -> profiles` 触发器）、RLS 策略、索引、序列、Storage bucket、Edge Function、cron 任务；标出客户端未使用的表，与用户确认是否丢弃。
-- [ ] **T2 导出 schema**：`pg_dump --schema-only --schema=public`（只含需要的对象）+ 对照 `database/migrations/001~011`，整理为新仓库 `database/migrations/000_baseline.sql`（单一基线，可重复执行）。
+- [x] **T1 盘点旧库**（只读）：列出 public schema 全部表、视图、函数、触发器（尤其 `auth.users -> profiles` 触发器）、RLS 策略、索引、序列、Storage bucket、Edge Function、cron 任务；标出客户端未使用的表，与用户确认是否丢弃。
+  - 结果见 `docs/migration/t1_old_db_inventory.md`：26 张表、32 个函数、11 个触发器、36 条策略；`auth.users` 上无触发器（`profiles` 由客户端 upsert）；另需迁 `watch_progress`、`douban_cache`（结构）、VIP 管理相关表与 15 个 `admin_*` RPC。
+  - ⚠️ 发现旧库 `profiles.password` 明文存储且 anon 可读，新基线不建该列；§5 的 RLS 收紧与丢弃清单待用户确认后进入 T2。
+- [x] **T2 导出 schema**：`pg_dump --schema-only --schema=public`（只含需要的对象）+ 对照 `database/migrations/001~011`，整理为新仓库 `database/migrations/000_baseline.sql`（单一基线，可重复执行）。
+  - 结果见 `docs/migration/t2_baseline.md`：21 表 / 27 函数 / 10 触发器 / 23 策略 / 新增视图 `profiles_public`；在 PG17 临时容器中连续执行两次通过，结构与旧库逐项一致（仅删 `profiles.password`），RLS 与 VIP 保护用模拟用户验证通过。旧迁移 001–011 归档到 `docs/migration/legacy_migrations/`。
+  - T9 追加：消息列表与用户数改用 `profiles_public`；`updateProfileAccount()` 停止写密码。
 - [ ] **T3 新库建表**：经用户确认后在新库执行基线；校验表/列/RLS/函数数量与旧库一致。
 - [ ] **T4 迁数据**：只迁确认的表（`pg_dump --data-only -t ...` / `COPY`），校验行数。
 - [ ] **T5 认证配置**：新库 Auth 设置（邮件 OTP / SMTP、站点 URL、跳转白名单、注册开关）与旧库对齐或按新品牌重设。
