@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:danbo/app/services/playback/playback_resume_card_service.dart';
-import 'package:danbo/app/services/playback/resume_card_bridge.dart';
+import 'package:zhenhe/app/services/playback/playback_resume_card_service.dart';
+import 'package:zhenhe/app/services/playback/resume_card_bridge.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

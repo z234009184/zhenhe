@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:danbo/app/data/user_profile_entity.dart';
-import 'package:danbo/app/design/colors/app_colors.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/data/user_profile_entity.dart';
+import 'package:zhenhe/app/design/colors/app_colors.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';

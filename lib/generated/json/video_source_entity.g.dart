@@ -1,6 +1,6 @@
-import 'package:danbo/generated/json/base/json_convert_content.dart';
-import 'package:danbo/app/data/video_source_entity.dart';
-import 'package:danbo/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/generated/json/base/json_convert_content.dart';
+import 'package:zhenhe/app/data/video_source_entity.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
 
 VideoSourceEntity $VideoSourceEntityFromJson(Map<String, dynamic> json) {
   final VideoSourceEntity videoSourceEntity = VideoSourceEntity();

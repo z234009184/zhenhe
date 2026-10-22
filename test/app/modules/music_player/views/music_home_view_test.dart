@@ -1,28 +1,28 @@
 import 'dart:async';
 
-import 'package:danbo/app_session.dart';
-import 'package:danbo/app/modules/root/views/root_view.dart';
-import 'package:danbo/app/modules/root/models/root_tab_destination.dart';
-import 'package:danbo/app/modules/profile/views/profile_view.dart';
-import 'package:danbo/app/modules/profile/controllers/profile_controller.dart';
-import 'package:danbo/app/modules/music_player/services/music_api_service.dart';
-import 'package:danbo/app/modules/music_player/services/music_audio_service.dart';
+import 'package:zhenhe/app_session.dart';
+import 'package:zhenhe/app/modules/root/views/root_view.dart';
+import 'package:zhenhe/app/modules/root/models/root_tab_destination.dart';
+import 'package:zhenhe/app/modules/profile/views/profile_view.dart';
+import 'package:zhenhe/app/modules/profile/controllers/profile_controller.dart';
+import 'package:zhenhe/app/modules/music_player/services/music_api_service.dart';
+import 'package:zhenhe/app/modules/music_player/services/music_audio_service.dart';
 
-import 'package:danbo/app/modules/music_player/controllers/music_browse_controller.dart';
-import 'package:danbo/app/modules/music_player/controllers/music_player_controller.dart';
-import 'package:danbo/app/modules/music_player/models/music_navigation.dart';
-import 'package:danbo/app/modules/music_player/models/playlist_model.dart';
-import 'package:danbo/app/modules/music_player/models/track_model.dart';
-import 'package:danbo/app/modules/music_player/services/music_download_service.dart';
-import 'package:danbo/app/modules/music_player/services/music_storage_service.dart';
-import 'package:danbo/app/modules/music_player/views/music_home_view.dart';
-import 'package:danbo/app/modules/music_player/widgets/music_track_tile.dart';
-import 'package:danbo/app/modules/root/controllers/root_controller.dart';
+import 'package:zhenhe/app/modules/music_player/controllers/music_browse_controller.dart';
+import 'package:zhenhe/app/modules/music_player/controllers/music_player_controller.dart';
+import 'package:zhenhe/app/modules/music_player/models/music_navigation.dart';
+import 'package:zhenhe/app/modules/music_player/models/playlist_model.dart';
+import 'package:zhenhe/app/modules/music_player/models/track_model.dart';
+import 'package:zhenhe/app/modules/music_player/services/music_download_service.dart';
+import 'package:zhenhe/app/modules/music_player/services/music_storage_service.dart';
+import 'package:zhenhe/app/modules/music_player/views/music_home_view.dart';
+import 'package:zhenhe/app/modules/music_player/widgets/music_track_tile.dart';
+import 'package:zhenhe/app/modules/root/controllers/root_controller.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:danbo/app/modules/music_player/widgets/music_visuals.dart';
-import 'package:danbo/app/modules/music_player/views/music_full_player_view.dart';
+import 'package:zhenhe/app/modules/music_player/widgets/music_visuals.dart';
+import 'package:zhenhe/app/modules/music_player/views/music_full_player_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 

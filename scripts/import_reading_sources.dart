@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:danbo/app/data/reading/reading_source.dart';
+import 'package:zhenhe/app/data/reading/reading_source.dart';
 
 /// 仅转换本地文件，不连接数据库，不自动启用任何源。
 Future<void> main(List<String> args) async {

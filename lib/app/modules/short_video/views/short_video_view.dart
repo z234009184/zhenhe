@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:danbo/app/common/liquid_glass_widget.dart';
+import 'package:zhenhe/app/common/liquid_glass_widget.dart';
 
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/data/short_drama_source_entity.dart';
-import 'package:danbo/app/design/colors/app_colors.dart';
-import 'package:danbo/app/modules/short_video/controllers/short_drama_player_controller.dart';
-import 'package:danbo/app/modules/short_video/controllers/short_video_controller.dart';
-import 'package:danbo/app/modules/short_video/views/short_drama_player_widget.dart';
-import 'package:danbo/app/routes/app_pages.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/data/short_drama_source_entity.dart';
+import 'package:zhenhe/app/design/colors/app_colors.dart';
+import 'package:zhenhe/app/modules/short_video/controllers/short_drama_player_controller.dart';
+import 'package:zhenhe/app/modules/short_video/controllers/short_video_controller.dart';
+import 'package:zhenhe/app/modules/short_video/views/short_drama_player_widget.dart';
+import 'package:zhenhe/app/routes/app_pages.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';

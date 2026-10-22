@@ -1,4 +1,4 @@
-import 'package:danbo/app/utils/downloader/hls_download_result.dart';
+import 'package:zhenhe/app/utils/downloader/hls_download_result.dart';
 import 'package:flutter_hls_parser/flutter_hls_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
 

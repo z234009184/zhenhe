@@ -1,5 +1,5 @@
-import 'package:danbo/app/common/video_player/player_controller.dart';
-import 'package:danbo/app/services/picture_in_picture_service.dart';
+import 'package:zhenhe/app/common/video_player/player_controller.dart';
+import 'package:zhenhe/app/services/picture_in_picture_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

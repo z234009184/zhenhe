@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:danbo/app/services/casting/cast_media_relay.dart';
-import 'package:danbo/app/services/casting/cast_models.dart';
+import 'package:zhenhe/app/services/casting/cast_media_relay.dart';
+import 'package:zhenhe/app/services/casting/cast_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

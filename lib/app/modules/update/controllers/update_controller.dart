@@ -2,9 +2,9 @@ import 'dart:async';
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:danbo/app/data/update_info_entity.dart';
-import 'package:danbo/app/services/update_service.dart';
-import 'package:danbo/app/utils/toast_util.dart';
+import 'package:zhenhe/app/data/update_info_entity.dart';
+import 'package:zhenhe/app/services/update_service.dart';
+import 'package:zhenhe/app/utils/toast_util.dart';
 
 class UpdateController extends GetxController {
   final UpdateService _updateService;

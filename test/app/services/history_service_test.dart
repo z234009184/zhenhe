@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/services/history_service.dart';
-import 'package:danbo/app/utils/app_constants.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/services/history_service.dart';
+import 'package:zhenhe/app/utils/app_constants.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';

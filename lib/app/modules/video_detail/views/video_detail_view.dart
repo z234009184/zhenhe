@@ -1,12 +1,12 @@
-import 'package:danbo/app/common/mouse_horizontal_scroll_view.dart';
-import 'package:danbo/app/common/video_player/player_widget.dart';
-import 'package:danbo/app/design/colors/color_font.dart';
-import 'package:danbo/app/common/movie_content_widget_enhanced.dart';
-import 'package:danbo/app/utils/downloader/download_manager.dart';
+import 'package:zhenhe/app/common/mouse_horizontal_scroll_view.dart';
+import 'package:zhenhe/app/common/video_player/player_widget.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/common/movie_content_widget_enhanced.dart';
+import 'package:zhenhe/app/utils/downloader/download_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:danbo/app/common/liquid_glass_widget.dart';
+import 'package:zhenhe/app/common/liquid_glass_widget.dart';
 import '../controllers/multi_source_controller.dart';
 import '../controllers/video_detail_controller.dart';
 

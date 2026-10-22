@@ -1,4 +1,4 @@
-import 'package:danbo/app/data/movie_suggest_entity.dart';
+import 'package:zhenhe/app/data/movie_suggest_entity.dart';
 
 class ChatMessage {
   final String id;

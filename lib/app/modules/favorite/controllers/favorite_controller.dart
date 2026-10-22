@@ -1,6 +1,6 @@
-import 'package:danbo/app/data/favorite_record.dart';
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/utils/toast_util.dart';
+import 'package:zhenhe/app/data/favorite_record.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/utils/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

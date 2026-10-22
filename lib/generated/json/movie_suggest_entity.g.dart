@@ -1,5 +1,5 @@
-import 'package:danbo/generated/json/base/json_convert_content.dart';
-import 'package:danbo/app/data/movie_suggest_entity.dart';
+import 'package:zhenhe/generated/json/base/json_convert_content.dart';
+import 'package:zhenhe/app/data/movie_suggest_entity.dart';
 
 MovieSuggestEntity $MovieSuggestEntityFromJson(Map<String, dynamic> json) {
   final MovieSuggestEntity movieSuggestEntity = MovieSuggestEntity();

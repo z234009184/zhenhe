@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:danbo/app/common/cached_network_image_widget.dart';
+import 'package:zhenhe/app/common/cached_network_image_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app_session.dart';
 
 /// 图片预加载工具
 ///

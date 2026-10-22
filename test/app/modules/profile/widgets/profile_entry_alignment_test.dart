@@ -1,5 +1,5 @@
-import 'package:danbo/app/modules/profile/widgets/music_mode_entry_card.dart';
-import 'package:danbo/app/modules/profile/widgets/reading_entry_card.dart';
+import 'package:zhenhe/app/modules/profile/widgets/music_mode_entry_card.dart';
+import 'package:zhenhe/app/modules/profile/widgets/reading_entry_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,6 +1,6 @@
-import 'package:danbo/app/design/colors/app_colors.dart';
-import 'package:danbo/app/design/theme/theme_manager.dart';
-import 'package:danbo/app/modules/profile/widgets/profile_hero_section.dart';
+import 'package:zhenhe/app/design/colors/app_colors.dart';
+import 'package:zhenhe/app/design/theme/theme_manager.dart';
+import 'package:zhenhe/app/modules/profile/widgets/profile_hero_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:get/get.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_player_route_controller.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_player_route_controller.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
 import 'package:danbo_shortplay_native/danbo_shortplay_native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';

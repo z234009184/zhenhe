@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:danbo/app/data/douban_movie_detail_entity.dart';
-import 'package:danbo/app/services/douban_content_cache.dart';
-import 'package:danbo/app/services/douban_background_parser.dart';
-import 'package:danbo/app/services/douban_load_models.dart';
-import 'package:danbo/app/services/douban_page_client.dart';
+import 'package:zhenhe/app/data/douban_movie_detail_entity.dart';
+import 'package:zhenhe/app/services/douban_content_cache.dart';
+import 'package:zhenhe/app/services/douban_background_parser.dart';
+import 'package:zhenhe/app/services/douban_load_models.dart';
+import 'package:zhenhe/app/services/douban_page_client.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:logger/logger.dart';
 

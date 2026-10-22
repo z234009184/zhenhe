@@ -1,4 +1,4 @@
-import 'package:danbo/app/modules/live/utils/live_source_type.dart';
+import 'package:zhenhe/app/modules/live/utils/live_source_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

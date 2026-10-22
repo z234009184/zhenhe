@@ -1,8 +1,8 @@
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/data/short_drama_source_entity.dart';
-import 'package:danbo/app/routes/app_pages.dart';
-import 'package:danbo/app/utils/toast_util.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/data/short_drama_source_entity.dart';
+import 'package:zhenhe/app/routes/app_pages.dart';
+import 'package:zhenhe/app/utils/toast_util.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:get/get.dart';
 
 class ShortDramaFollowService extends GetxService {

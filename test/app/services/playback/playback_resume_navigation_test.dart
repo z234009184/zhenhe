@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:danbo/app/services/playback/playback_resume_navigation.dart';
+import 'package:zhenhe/app/services/playback/playback_resume_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

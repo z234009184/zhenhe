@@ -1,5 +1,5 @@
-import 'package:danbo/app/modules/vip_admin/controllers/vip_admin_controller.dart';
-import 'package:danbo/app/modules/vip_admin/models/vip_admin_log_entry.dart';
+import 'package:zhenhe/app/modules/vip_admin/controllers/vip_admin_controller.dart';
+import 'package:zhenhe/app/modules/vip_admin/models/vip_admin_log_entry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

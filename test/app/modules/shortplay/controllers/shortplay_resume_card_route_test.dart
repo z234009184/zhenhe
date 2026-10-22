@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:danbo/app/data/shortplay/shortplay_models.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_player_route_controller.dart';
-import 'package:danbo/app/services/media_playback_coordinator.dart';
-import 'package:danbo/app/services/shortplay/shortplay_library_service.dart';
-import 'package:danbo/app/services/shortplay/shortplay_resume_card_service.dart';
+import 'package:zhenhe/app/data/shortplay/shortplay_models.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_player_route_controller.dart';
+import 'package:zhenhe/app/services/media_playback_coordinator.dart';
+import 'package:zhenhe/app/services/shortplay/shortplay_library_service.dart';
+import 'package:zhenhe/app/services/shortplay/shortplay_resume_card_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

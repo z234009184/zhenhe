@@ -1,5 +1,5 @@
-import 'package:danbo/generated/json/base/json_convert_content.dart';
-import 'package:danbo/app/data/douban_movie_entity.dart';
+import 'package:zhenhe/generated/json/base/json_convert_content.dart';
+import 'package:zhenhe/app/data/douban_movie_entity.dart';
 
 DoubanMovieEntity $DoubanMovieEntityFromJson(Map<String, dynamic> json) {
   final DoubanMovieEntity doubanMovieEntity = DoubanMovieEntity();

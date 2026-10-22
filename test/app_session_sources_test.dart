@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:danbo/app/data/video_source_entity.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/data/video_source_entity.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 

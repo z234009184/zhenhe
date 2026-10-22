@@ -1,7 +1,7 @@
-import 'package:danbo/app/design/colors/app_colors.dart';
-import 'package:danbo/app/design/colors/color_font.dart' as AppTextStyle;
-import 'package:danbo/app/design/glass/app_glass_navigation_scaffold.dart';
-import 'package:danbo/app/utils/app_constants.dart';
+import 'package:zhenhe/app/design/colors/app_colors.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart' as AppTextStyle;
+import 'package:zhenhe/app/design/glass/app_glass_navigation_scaffold.dart';
+import 'package:zhenhe/app/utils/app_constants.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

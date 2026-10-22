@@ -1,7 +1,7 @@
-import 'package:danbo/app/modules/home/controllers/home_controller.dart';
-import 'package:danbo/app/routes/app_pages.dart';
+import 'package:zhenhe/app/modules/home/controllers/home_controller.dart';
+import 'package:zhenhe/app/routes/app_pages.dart';
 import 'package:get/get.dart';
-import 'package:danbo/app/modules/home/views/home_category_navigation.dart';
+import 'package:zhenhe/app/modules/home/views/home_category_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

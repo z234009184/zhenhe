@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:danbo/app/modules/reading/views/comic_pages.dart';
+import 'package:zhenhe/app/modules/reading/views/comic_pages.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

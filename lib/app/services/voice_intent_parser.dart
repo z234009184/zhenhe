@@ -1,4 +1,4 @@
-import 'package:danbo/app/data/voice_intent_entity.dart';
+import 'package:zhenhe/app/data/voice_intent_entity.dart';
 
 class VoiceIntentParser {
   /// 使用本地规则解析用户语音文本,识别意图 (AI 功能已移除)

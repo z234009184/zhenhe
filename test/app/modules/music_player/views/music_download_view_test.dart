@@ -1,6 +1,6 @@
-import 'package:danbo/app/modules/music_player/models/downloaded_track_record.dart';
-import 'package:danbo/app/modules/music_player/services/music_download_service.dart';
-import 'package:danbo/app/modules/music_player/views/music_download_view.dart';
+import 'package:zhenhe/app/modules/music_player/models/downloaded_track_record.dart';
+import 'package:zhenhe/app/modules/music_player/services/music_download_service.dart';
+import 'package:zhenhe/app/modules/music_player/views/music_download_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

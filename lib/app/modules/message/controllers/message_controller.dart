@@ -1,6 +1,6 @@
 import 'dart:io';
-import 'package:danbo/app/data/user_profile_entity.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/data/user_profile_entity.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:gal/gal.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';

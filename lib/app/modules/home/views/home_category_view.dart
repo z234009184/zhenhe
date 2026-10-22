@@ -1,8 +1,8 @@
-import 'package:danbo/app/data/movie_info_entity.dart';
-import 'package:danbo/app/modules/home/controllers/home_category_controller.dart';
-import 'package:danbo/app/common/empty_widget.dart';
-import 'package:danbo/app/design/colors/color_font.dart';
-import 'package:danbo/app/modules/home/home_ui_policy.dart';
+import 'package:zhenhe/app/data/movie_info_entity.dart';
+import 'package:zhenhe/app/modules/home/controllers/home_category_controller.dart';
+import 'package:zhenhe/app/common/empty_widget.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/modules/home/home_ui_policy.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 

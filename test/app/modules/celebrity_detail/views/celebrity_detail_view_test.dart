@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:danbo/app/data/douban_movie_detail_entity.dart';
-import 'package:danbo/app/modules/celebrity_detail/controllers/celebrity_detail_controller.dart';
-import 'package:danbo/app/modules/celebrity_detail/views/celebrity_detail_view.dart';
-import 'package:danbo/app/services/douban_load_models.dart';
+import 'package:zhenhe/app/data/douban_movie_detail_entity.dart';
+import 'package:zhenhe/app/modules/celebrity_detail/controllers/celebrity_detail_controller.dart';
+import 'package:zhenhe/app/modules/celebrity_detail/views/celebrity_detail_view.dart';
+import 'package:zhenhe/app/services/douban_load_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

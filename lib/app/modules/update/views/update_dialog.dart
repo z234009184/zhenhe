@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:danbo/app/data/update_info_entity.dart';
-import 'package:danbo/app/design/colors/app_colors.dart';
-import 'package:danbo/app/design/colors/color_font.dart' as AppTextStyle;
-import 'package:danbo/app/modules/update/controllers/update_controller.dart';
+import 'package:zhenhe/app/data/update_info_entity.dart';
+import 'package:zhenhe/app/design/colors/app_colors.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart' as AppTextStyle;
+import 'package:zhenhe/app/modules/update/controllers/update_controller.dart';
 
 class UpdateDialog extends StatelessWidget {
   final UpdateController controller;

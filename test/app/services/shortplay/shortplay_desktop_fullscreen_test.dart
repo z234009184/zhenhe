@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:danbo/app/services/shortplay/shortplay_desktop_fullscreen.dart';
+import 'package:zhenhe/app/services/shortplay/shortplay_desktop_fullscreen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

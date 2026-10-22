@@ -1,4 +1,4 @@
-import 'package:danbo/generated/json/base/json_field.dart';
+import 'package:zhenhe/generated/json/base/json_field.dart';
 import 'dart:convert';
 import '../../generated/json/contribute_entity.g.dart';
 

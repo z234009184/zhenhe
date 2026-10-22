@@ -1,6 +1,6 @@
 import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
-import 'package:danbo/app/common/liquid_glass_widget.dart';
-import 'package:danbo/app/design/glass/app_glass_ui.dart';
+import 'package:zhenhe/app/common/liquid_glass_widget.dart';
+import 'package:zhenhe/app/design/glass/app_glass_ui.dart';
 import 'package:flutter/material.dart';
 
 /// 带固定标题栏的页面外框。内容页面逐批迁入，不改变页面内部业务状态。

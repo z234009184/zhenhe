@@ -1,8 +1,8 @@
-import 'package:danbo/app/modules/auth/controllers/auth_controller.dart';
-import 'package:danbo/app/modules/auth/views/forgot_password_page.dart';
-import 'package:danbo/app/modules/auth/views/login_page.dart';
-import 'package:danbo/app/modules/auth/views/register_page.dart';
-import 'package:danbo/app/design/glass/app_glass_ui.dart';
+import 'package:zhenhe/app/modules/auth/controllers/auth_controller.dart';
+import 'package:zhenhe/app/modules/auth/views/forgot_password_page.dart';
+import 'package:zhenhe/app/modules/auth/views/login_page.dart';
+import 'package:zhenhe/app/modules/auth/views/register_page.dart';
+import 'package:zhenhe/app/design/glass/app_glass_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

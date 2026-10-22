@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:danbo/app/data/user_profile_entity.dart';
+import 'package:zhenhe/app/data/user_profile_entity.dart';
 import 'package:hive_ce/hive.dart';
 
 enum ChatMessageType {

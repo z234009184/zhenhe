@@ -1,4 +1,4 @@
-import 'package:danbo/app/data/shortplay/shortplay_danmaku_emoji.dart';
+import 'package:zhenhe/app/data/shortplay/shortplay_danmaku_emoji.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'dart:ui' as ui;

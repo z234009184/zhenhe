@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:danbo/app/services/shortplay/hongguo/hongguo_media_codec.dart';
+import 'package:zhenhe/app/services/shortplay/hongguo/hongguo_media_codec.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'hongguo_media_codec_golden.dart';

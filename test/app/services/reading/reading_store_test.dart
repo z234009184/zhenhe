@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:danbo/app/data/reading/reading_source.dart';
-import 'package:danbo/app/services/reading/reading_store.dart';
-import 'package:danbo/app/services/reading/reading_source_repository.dart';
+import 'package:zhenhe/app/data/reading/reading_source.dart';
+import 'package:zhenhe/app/services/reading/reading_store.dart';
+import 'package:zhenhe/app/services/reading/reading_source_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'reading_source_test.dart' show sourceFixture;

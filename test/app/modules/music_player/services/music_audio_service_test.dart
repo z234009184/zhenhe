@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:danbo/app/modules/music_player/models/track_model.dart';
-import 'package:danbo/app/modules/music_player/services/music_audio_service.dart';
-import 'package:danbo/app/services/media_playback_coordinator.dart';
+import 'package:zhenhe/app/modules/music_player/models/track_model.dart';
+import 'package:zhenhe/app/modules/music_player/services/music_audio_service.dart';
+import 'package:zhenhe/app/services/media_playback_coordinator.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 

@@ -80,11 +80,12 @@
   - 结果：按分类运行，`scripts/check_fork_identity.sh <分类...>`，`-v` 打印全部命中。分类对应：`package`→T7、`platform`→T8、`backend`→T9（含旧 anon key 指纹、友盟移除）、`branding`→T10、`scripts`→T11、`residual`→全仓收尾。二进制名统一为 `zhenhe`，显示名「帧盒文音」。改名前基线 37 项全部失败；已在临时 worktree 模拟 T7 改名验证 `package` 可通过。
   - 范围补充：T7 允许对 `test/`、`integration_test/` 做 `package:danbo/` → `package:zhenhe/` 的机械替换；T8 允许同步修改测试里的平台通道名（如 `danbo/pip`），除此之外仍不得改测试断言。
   - `residual` 还会命中无任务归属的根目录残留（`README.md`、`AGENTS.md`、`.cursor/rules/danbo-rules.mdc`、`.vscode/launch.json`、`.codex/environments/environment.toml`、`analysis_output.txt`、`build-all.yml`、`danbo-v0.9.3-wechat-cover.png`、`android/app/build.gradle.kts.bak`），`AGENTS.md` 由 T0 处理，其余并入 T11 收尾。
-- [ ] **T7 Dart 包改名**（`gpt-6-luna` / `low`）：`pubspec.yaml` 改 `name: zhenhe`、`description`；全仓 `package:danbo/` → `package:zhenhe/`（约 480 个文件，纯机械替换）；`fvm flutter pub get`。
+- [x] **T7 Dart 包改名**（`gpt-6-luna` / `low`）：`pubspec.yaml` 改 `name: zhenhe`、`description`；全仓 `package:danbo/` → `package:zhenhe/`（约 480 个文件，纯机械替换）；`fvm flutter pub get`。
   - 自检：`fvm flutter analyze --no-fatal-infos --no-fatal-warnings` 0 error；`fvm flutter test --reporter compact` 与改名前结果一致。
   - 委派边界：只改 `pubspec.yaml` 的 `name`/`description`（`description: "帧盒文音：跨平台影音应用。"`）和 `*.dart` 中的 `package:danbo/`（`lib/` 151、`test/` 188、`integration_test/` 5、`scripts/` 5 个文件，共 1125 处）；不改 import 顺序和其他代码；不碰 `third_party/`、`docs/`、`openspec/`、`README.md`、`analysis_output.txt`、`scripts/check_fork_identity.sh`；不执行 `pub upgrade`/格式化全仓。
   - 验收：`scripts/check_fork_identity.sh package` 通过；analyze 的 error 数不高于改名前且无新增诊断类型；全量测试通过/失败数与改名前一致；`git diff --stat` 只含上述文件。
   - 前置：本仓库 Fork 后从未执行过 `pub get`，2026-10-22 已执行 `fvm flutter pub get`（未改动跟踪文件）后重新记录基线。
+  - 结果（2026-10-22，Codex `gpt-6-luna`/`low`，未打回）：改动 349 个 Dart 文件 + `pubspec.yaml`，1111 行全部为 `package:danbo/`→`package:zhenhe/` 纯替换，残留 0；`check_fork_identity.sh package` 通过。analyze 前后均 356 项（error 2 均为 `third_party/umeng_common_sdk_compat/example` 原有、warning 9、info 345），逐条比对仅 6 条 `library_prefixes` 列号 +1（包名长 1 字符）；全量测试前后均 +1025 ~1 -1，唯一失败为原有的 `test/app/modules/shortplay/shortplay_share_view_test.dart`「窄屏大字体识别页可滚动且不溢出」。
 - [ ] **T8 平台标识改名**（`gpt-6.1-sol` / `medium`）：
   - Android：`namespace`/`applicationId`、Kotlin 包目录、`AndroidManifest` label、自定义 scheme。
   - iOS：`AppIdentity.xcconfig` + `BundleIds/`、`DANBO_*` 变量改为 `ZHENHE_*`、App Group、Widget 扩展 ID、`CFBundleDisplayName`、URL Scheme `danbo` → `zhenhe`、`ExportOptions.plist`。
@@ -125,3 +126,4 @@
 | 任务 | 模型 / 强度 | 打回次数 | 结果 |
 |---|---|---|---|
 | T6 验收脚本 | Claude 亲自完成 | 0 | `scripts/check_fork_identity.sh`，基线 37 项失败（符合预期） |
+| T7 Dart 包改名 | `gpt-6-luna` / `low` | 0 | 349 个 Dart 文件纯替换，analyze 与测试结果与改名前一致 |

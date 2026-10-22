@@ -1,6 +1,6 @@
-import 'package:danbo/app/services/reading/reading_rule_parser.dart';
-import 'package:danbo/app/services/reading/reading_parse_worker.dart';
-import 'package:danbo/app/services/reading/reading_script_evaluator.dart';
+import 'package:zhenhe/app/services/reading/reading_rule_parser.dart';
+import 'package:zhenhe/app/services/reading/reading_parse_worker.dart';
+import 'package:zhenhe/app/services/reading/reading_script_evaluator.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';

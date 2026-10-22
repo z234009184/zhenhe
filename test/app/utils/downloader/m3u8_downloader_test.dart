@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/utils/downloader/download_manager.dart';
-import 'package:danbo/app/utils/downloader/m3u8_downloader.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/utils/downloader/download_manager.dart';
+import 'package:zhenhe/app/utils/downloader/m3u8_downloader.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:encrypt/encrypt.dart' as crypto;

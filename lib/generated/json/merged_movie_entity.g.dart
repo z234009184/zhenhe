@@ -1,4 +1,4 @@
-import 'package:danbo/app/data/merged_movie_entity.dart';
+import 'package:zhenhe/app/data/merged_movie_entity.dart';
 
 // 自动生成的JSON序列化代码占位文件
 // 实际代码将由 build_runner 生成

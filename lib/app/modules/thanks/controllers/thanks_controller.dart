@@ -1,4 +1,4 @@
-import 'package:danbo/app/utils/toast_util.dart';
+import 'package:zhenhe/app/utils/toast_util.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 

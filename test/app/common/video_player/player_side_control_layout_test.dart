@@ -1,4 +1,4 @@
-import 'package:danbo/app/common/video_player/player_widget.dart';
+import 'package:zhenhe/app/common/video_player/player_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

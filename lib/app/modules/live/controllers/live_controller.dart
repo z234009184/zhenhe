@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'package:danbo/app/modules/live/views/custom_live_resource.dart';
-import 'package:danbo/app/utils/toast_util.dart';
-import 'package:danbo/app/utils/app_constants.dart';
-import 'package:danbo/app/utils/video_request_headers.dart';
-import 'package:danbo/app/services/casting/cast_models.dart';
-import 'package:danbo/app/services/casting/airplay_switch_coordinator.dart';
+import 'package:zhenhe/app/modules/live/views/custom_live_resource.dart';
+import 'package:zhenhe/app/utils/toast_util.dart';
+import 'package:zhenhe/app/utils/app_constants.dart';
+import 'package:zhenhe/app/utils/video_request_headers.dart';
+import 'package:zhenhe/app/services/casting/cast_models.dart';
+import 'package:zhenhe/app/services/casting/airplay_switch_coordinator.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

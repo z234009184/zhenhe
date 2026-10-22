@@ -1,8 +1,8 @@
-import 'package:danbo/app/routes/app_pages.dart';
-import 'package:danbo/app/utils/app_util.dart';
-import 'package:danbo/app/design/colors/color_font.dart';
-import 'package:danbo/app/utils/qr_login_payload.dart';
-import 'package:danbo/app/utils/toast_util.dart';
+import 'package:zhenhe/app/routes/app_pages.dart';
+import 'package:zhenhe/app/utils/app_util.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/utils/qr_login_payload.dart';
+import 'package:zhenhe/app/utils/toast_util.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

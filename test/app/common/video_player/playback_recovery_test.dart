@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:danbo/app/common/video_player/playback_recovery.dart';
+import 'package:zhenhe/app/common/video_player/playback_recovery.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player/video_player.dart';
 

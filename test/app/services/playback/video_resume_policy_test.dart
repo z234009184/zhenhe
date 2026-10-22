@@ -1,4 +1,4 @@
-import 'package:danbo/app/services/playback/video_resume_policy.dart';
+import 'package:zhenhe/app/services/playback/video_resume_policy.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

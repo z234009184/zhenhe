@@ -1,5 +1,5 @@
-import 'package:danbo/app/common/app_category_tab_bar.dart';
-import 'package:danbo/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/common/app_category_tab_bar.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart';
 import 'package:flutter/material.dart';
 
 /// 首页分类与独立短剧入口共用横向滚动区域。

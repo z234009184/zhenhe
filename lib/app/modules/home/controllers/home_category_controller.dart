@@ -1,6 +1,6 @@
-import 'package:danbo/app/data/movie_info_entity.dart';
-import 'package:danbo/app/services/douban_proxy_service.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/data/movie_info_entity.dart';
+import 'package:zhenhe/app/services/douban_proxy_service.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:get/get.dart';
 
 class HomeCategoryController extends GetxController

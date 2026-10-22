@@ -5,7 +5,7 @@ import 'package:vibration/vibration.dart';
 import 'package:get/get.dart';
 import '../../../../app_session.dart';
 import '../../../utils/app_constants.dart';
-import 'package:danbo/app/utils/toast_util.dart';
+import 'package:zhenhe/app/utils/toast_util.dart';
 
 enum AppLockMode { unlock, set, change }
 

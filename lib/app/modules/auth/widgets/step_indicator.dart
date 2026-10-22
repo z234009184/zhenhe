@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:danbo/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart';
 
 /// 步骤指示器组件(用于忘记密码流程)
 class StepIndicator extends StatelessWidget {

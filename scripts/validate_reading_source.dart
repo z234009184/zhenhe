@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:danbo/app/data/reading/reading_source.dart';
-import 'package:danbo/app/services/reading/reading_engine.dart';
-import 'package:danbo/app/services/reading/reading_rule_exception.dart';
+import 'package:zhenhe/app/data/reading/reading_source.dart';
+import 'package:zhenhe/app/services/reading/reading_engine.dart';
+import 'package:zhenhe/app/services/reading/reading_rule_exception.dart';
 import 'package:dio/dio.dart';
 
 /// 真实站点验收：两词、两本不同书、每本连续三章；不输出正文或原始定义。

@@ -1,4 +1,4 @@
-import 'package:danbo/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
 
 enum ShortDramaResolveMode { always, ifNeeded, never }
 

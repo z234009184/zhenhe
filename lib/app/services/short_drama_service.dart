@@ -1,6 +1,6 @@
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/data/short_drama_source_entity.dart';
-import 'package:danbo/app/services/short_drama_repository.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/data/short_drama_source_entity.dart';
+import 'package:zhenhe/app/services/short_drama_repository.dart';
 import 'package:get/get.dart';
 
 /// 旧调用兼容 facade；新代码直接依赖 [ShortDramaRepository]。

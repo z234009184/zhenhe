@@ -1,5 +1,5 @@
-import 'package:danbo/app/services/douban_celebrity_service.dart';
-import 'package:danbo/app/services/douban_movie_service.dart';
+import 'package:zhenhe/app/services/douban_celebrity_service.dart';
+import 'package:zhenhe/app/services/douban_movie_service.dart';
 import 'package:logger/logger.dart';
 
 /// 清除影人相关缓存的工具

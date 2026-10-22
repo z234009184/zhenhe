@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:danbo/app/common/video_player/player_controller.dart';
-import 'package:danbo/app/common/video_player/dlna_controller.dart';
-import 'package:danbo/app/services/casting/cast_models.dart';
+import 'package:zhenhe/app/common/video_player/player_controller.dart';
+import 'package:zhenhe/app/common/video_player/dlna_controller.dart';
+import 'package:zhenhe/app/services/casting/cast_models.dart';
 import 'package:get/get.dart';
 import 'package:canvas_danmaku/canvas_danmaku.dart';
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/services/hls_ad_filter/hls_playback_preparer.dart';
-import 'package:danbo/app/utils/downloader/m3u8_downloader.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/services/hls_ad_filter/hls_playback_preparer.dart';
+import 'package:zhenhe/app/utils/downloader/m3u8_downloader.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

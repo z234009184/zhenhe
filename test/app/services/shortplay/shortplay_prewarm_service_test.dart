@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:danbo_shortplay_native/danbo_shortplay_native.dart';
-import 'package:danbo/app/data/shortplay/shortplay_models.dart';
-import 'package:danbo/app/services/shortplay/shortplay_prewarm_service.dart';
+import 'package:zhenhe/app/data/shortplay/shortplay_models.dart';
+import 'package:zhenhe/app/services/shortplay/shortplay_prewarm_service.dart';
 
 class Bridge implements ShortplayPrewarm {
   final changes = StreamController<ShortplayNetwork>.broadcast(sync: true);

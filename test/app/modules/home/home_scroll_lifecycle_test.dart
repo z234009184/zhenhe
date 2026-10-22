@@ -1,5 +1,5 @@
-import 'package:danbo/app/modules/home/controllers/home_category_controller.dart';
-import 'package:danbo/app/modules/home_more/controllers/home_more_controller.dart';
+import 'package:zhenhe/app/modules/home/controllers/home_category_controller.dart';
+import 'package:zhenhe/app/modules/home_more/controllers/home_more_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

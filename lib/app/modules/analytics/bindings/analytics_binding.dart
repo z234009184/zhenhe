@@ -1,5 +1,5 @@
-import 'package:danbo/app/services/watch_analytics_service.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/services/watch_analytics_service.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:get/get.dart';
 
 import '../../../routes/app_pages.dart';

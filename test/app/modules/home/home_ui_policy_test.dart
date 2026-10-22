@@ -1,4 +1,4 @@
-import 'package:danbo/app/modules/home/home_ui_policy.dart';
+import 'package:zhenhe/app/modules/home/home_ui_policy.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

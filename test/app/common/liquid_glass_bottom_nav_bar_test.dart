@@ -1,6 +1,6 @@
-import 'package:danbo/app/common/liquid_glass_bottom_nav_bar.dart';
-import 'package:danbo/app/common/widgets/liquid_glass_tab_bar.dart';
-import 'package:danbo/app/design/glass/app_glass_side_navigation_rail.dart';
+import 'package:zhenhe/app/common/liquid_glass_bottom_nav_bar.dart';
+import 'package:zhenhe/app/common/widgets/liquid_glass_tab_bar.dart';
+import 'package:zhenhe/app/design/glass/app_glass_side_navigation_rail.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

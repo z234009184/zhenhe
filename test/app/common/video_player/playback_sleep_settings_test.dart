@@ -1,5 +1,5 @@
-import 'package:danbo/app/common/video_player/playback_sleep_settings.dart';
-import 'package:danbo/app/common/video_player/playback_sleep_timer.dart';
+import 'package:zhenhe/app/common/video_player/playback_sleep_settings.dart';
+import 'package:zhenhe/app/common/video_player/playback_sleep_timer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

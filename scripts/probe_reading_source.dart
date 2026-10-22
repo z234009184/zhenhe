@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:danbo/app/data/reading/reading_library.dart';
-import 'package:danbo/app/data/reading/reading_source.dart';
-import 'package:danbo/app/services/reading/reading_engine.dart';
-import 'package:danbo/app/services/reading/reading_store.dart';
+import 'package:zhenhe/app/data/reading/reading_library.dart';
+import 'package:zhenhe/app/data/reading/reading_source.dart';
+import 'package:zhenhe/app/services/reading/reading_engine.dart';
+import 'package:zhenhe/app/services/reading/reading_store.dart';
 import 'package:dio/dio.dart';
 
 /// 验证真实书源和缓存闭环，不访问真实用户目录或修改后台发布状态。

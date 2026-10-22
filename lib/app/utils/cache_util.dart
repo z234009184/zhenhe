@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:get/get.dart';
-import 'package:danbo/app/common/cached_network_image_widget.dart';
+import 'package:zhenhe/app/common/cached_network_image_widget.dart';
 import '../../app_session.dart';
 import 'downloader/download_manager.dart';
 

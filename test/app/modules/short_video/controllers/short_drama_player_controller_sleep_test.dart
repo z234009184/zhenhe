@@ -1,4 +1,4 @@
-import 'package:danbo/app/modules/short_video/controllers/short_drama_player_controller.dart';
+import 'package:zhenhe/app/modules/short_video/controllers/short_drama_player_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,7 +1,7 @@
-import 'package:danbo/app/data/shortplay/shortplay_models.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
-import 'package:danbo/app/modules/shortplay/models/shortplay_player_layout.dart';
-import 'package:danbo/app/modules/shortplay/views/shortplay_episode_pager.dart';
+import 'package:zhenhe/app/data/shortplay/shortplay_models.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
+import 'package:zhenhe/app/modules/shortplay/models/shortplay_player_layout.dart';
+import 'package:zhenhe/app/modules/shortplay/views/shortplay_episode_pager.dart';
 import 'package:danbo_shortplay_native/danbo_shortplay_native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide Route;

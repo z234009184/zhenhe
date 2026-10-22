@@ -1,7 +1,7 @@
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/modules/download_page/controllers/download_page_controller.dart';
-import 'package:danbo/app/services/history_service.dart';
-import 'package:danbo/app/utils/downloader/download_manager.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/modules/download_page/controllers/download_page_controller.dart';
+import 'package:zhenhe/app/services/history_service.dart';
+import 'package:zhenhe/app/utils/downloader/download_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

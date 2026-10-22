@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:danbo/app/common/cached_network_image_widget.dart';
-import 'package:danbo/app/common/widgets/photo_gallery.dart';
-import 'package:danbo/app/data/douban_movie_detail_entity.dart';
-import 'package:danbo/app/services/douban_load_models.dart';
+import 'package:zhenhe/app/common/cached_network_image_widget.dart';
+import 'package:zhenhe/app/common/widgets/photo_gallery.dart';
+import 'package:zhenhe/app/data/douban_movie_detail_entity.dart';
+import 'package:zhenhe/app/services/douban_load_models.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:danbo/app/services/reading/reading_supabase_loader.dart';
+import 'package:zhenhe/app/services/reading/reading_supabase_loader.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 

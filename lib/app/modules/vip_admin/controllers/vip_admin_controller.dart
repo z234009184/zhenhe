@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:danbo/app/services/vip_service.dart';
-import 'package:danbo/app/utils/toast_util.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/services/vip_service.dart';
+import 'package:zhenhe/app/utils/toast_util.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

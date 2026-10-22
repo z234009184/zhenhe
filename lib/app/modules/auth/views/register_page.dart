@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:danbo/app/design/colors/color_font.dart';
-import 'package:danbo/app/design/glass/app_glass_ui.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/design/glass/app_glass_ui.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/auth_button.dart';

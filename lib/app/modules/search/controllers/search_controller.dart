@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:async';
 
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/data/movie_info_entity.dart';
-import 'package:danbo/app/data/movie_suggest_entity.dart';
-import 'package:danbo/app/data/merged_movie_entity.dart';
-import 'package:danbo/app/routes/app_pages.dart';
-import 'package:danbo/app/services/vip_service.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/data/movie_info_entity.dart';
+import 'package:zhenhe/app/data/movie_suggest_entity.dart';
+import 'package:zhenhe/app/data/merged_movie_entity.dart';
+import 'package:zhenhe/app/routes/app_pages.dart';
+import 'package:zhenhe/app/services/vip_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

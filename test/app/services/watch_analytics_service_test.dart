@@ -1,7 +1,7 @@
-import 'package:danbo/app/data/favorite_record.dart';
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/data/watch_analytics_entity.dart';
-import 'package:danbo/app/services/watch_analytics_service.dart';
+import 'package:zhenhe/app/data/favorite_record.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/data/watch_analytics_entity.dart';
+import 'package:zhenhe/app/services/watch_analytics_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

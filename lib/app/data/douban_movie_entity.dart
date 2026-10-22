@@ -1,5 +1,5 @@
-import 'package:danbo/generated/json/base/json_field.dart';
-import 'package:danbo/generated/json/douban_movie_entity.g.dart';
+import 'package:zhenhe/generated/json/base/json_field.dart';
+import 'package:zhenhe/generated/json/douban_movie_entity.g.dart';
 
 @JsonSerializable()
 class DoubanMovieEntity {

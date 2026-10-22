@@ -1,5 +1,5 @@
-import 'package:danbo/generated/json/base/json_convert_content.dart';
-import 'package:danbo/app/data/app_config_entity.dart';
+import 'package:zhenhe/generated/json/base/json_convert_content.dart';
+import 'package:zhenhe/app/data/app_config_entity.dart';
 
 AppConfigEntity $AppConfigEntityFromJson(Map<String, dynamic> json) {
   final AppConfigEntity appConfigEntity = AppConfigEntity();

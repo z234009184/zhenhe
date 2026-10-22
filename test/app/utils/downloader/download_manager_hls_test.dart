@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/modules/download_page/controllers/download_page_controller.dart';
-import 'package:danbo/app/utils/downloader/download_manager.dart';
-import 'package:danbo/app/utils/downloader/m3u8_downloader.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/modules/download_page/controllers/download_page_controller.dart';
+import 'package:zhenhe/app/utils/downloader/download_manager.dart';
+import 'package:zhenhe/app/utils/downloader/m3u8_downloader.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';

@@ -1,5 +1,5 @@
-import 'package:danbo/app/common/cached_network_image_widget.dart';
-import 'package:danbo/app/utils/toast_util.dart';
+import 'package:zhenhe/app/common/cached_network_image_widget.dart';
+import 'package:zhenhe/app/utils/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

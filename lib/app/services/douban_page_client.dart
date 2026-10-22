@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:danbo/app/services/douban_html_parser.dart';
-import 'package:danbo/app/services/douban_load_models.dart';
+import 'package:zhenhe/app/services/douban_html_parser.dart';
+import 'package:zhenhe/app/services/douban_load_models.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 abstract class DoubanPageLoader {

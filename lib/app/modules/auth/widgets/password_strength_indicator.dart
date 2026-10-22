@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:danbo/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart';
 
 /// 密码强度等级
 enum PasswordStrength { weak, medium, strong }

@@ -1,4 +1,4 @@
-import 'package:danbo/app/common/video_player/danmaku_request_url.dart';
+import 'package:zhenhe/app/common/video_player/danmaku_request_url.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

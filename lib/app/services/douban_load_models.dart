@@ -1,4 +1,4 @@
-import 'package:danbo/app/data/douban_review_entity.dart';
+import 'package:zhenhe/app/data/douban_review_entity.dart';
 
 enum DoubanFailureType {
   network,

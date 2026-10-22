@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/data/video_source_entity.dart';
-import 'package:danbo/app/services/favorite_service.dart';
-import 'package:danbo/app/utils/toast_util.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/data/video_source_entity.dart';
+import 'package:zhenhe/app/services/favorite_service.dart';
+import 'package:zhenhe/app/utils/toast_util.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:flutter/foundation.dart';

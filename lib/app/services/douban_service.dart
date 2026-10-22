@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'package:danbo/app/services/douban_webview_helper.dart';
-import 'package:danbo/app/utils/network/http_manager.dart';
-import 'package:danbo/app/data/movie_suggest_entity.dart';
+import 'package:zhenhe/app/services/douban_webview_helper.dart';
+import 'package:zhenhe/app/utils/network/http_manager.dart';
+import 'package:zhenhe/app/data/movie_suggest_entity.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'dart:convert';
 

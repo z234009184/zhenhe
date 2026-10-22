@@ -1,10 +1,10 @@
-import 'package:danbo/app/common/cached_network_image_widget.dart';
-import 'package:danbo/app/data/movie_info_entity.dart';
-import 'package:danbo/app/data/type_model.dart';
-import 'package:danbo/app/design/colors/color_font.dart';
-import 'package:danbo/app/design/theme/theme_manager.dart';
-import 'package:danbo/app/routes/app_pages.dart';
-import 'package:danbo/app/services/vip_service.dart';
+import 'package:zhenhe/app/common/cached_network_image_widget.dart';
+import 'package:zhenhe/app/data/movie_info_entity.dart';
+import 'package:zhenhe/app/data/type_model.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/design/theme/theme_manager.dart';
+import 'package:zhenhe/app/routes/app_pages.dart';
+import 'package:zhenhe/app/services/vip_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';

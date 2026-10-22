@@ -1,11 +1,11 @@
 import 'package:adaptive_platform_ui/src/toolbar/toolbar_chrome_scope.dart';
 import 'package:adaptive_platform_ui/src/widgets/ios26/ios26_scaffold.dart';
-import 'package:danbo/app/data/shortplay/shortplay_models.dart';
-import 'package:danbo/app/design/glass/app_glass_navigation_scaffold.dart';
-import 'package:danbo/app/data/shortplay/shortplay_playback_record.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_share_controller.dart';
-import 'package:danbo/app/modules/shortplay/views/shortplay_share_view.dart';
-import 'package:danbo/app/routes/app_pages.dart';
+import 'package:zhenhe/app/data/shortplay/shortplay_models.dart';
+import 'package:zhenhe/app/design/glass/app_glass_navigation_scaffold.dart';
+import 'package:zhenhe/app/data/shortplay/shortplay_playback_record.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_share_controller.dart';
+import 'package:zhenhe/app/modules/shortplay/views/shortplay_share_view.dart';
+import 'package:zhenhe/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

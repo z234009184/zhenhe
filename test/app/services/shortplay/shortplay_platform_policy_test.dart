@@ -1,4 +1,4 @@
-import 'package:danbo/app/services/shortplay/shortplay_platform_policy.dart';
+import 'package:zhenhe/app/services/shortplay/shortplay_platform_policy.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/generated/json/base/json_field.dart';
-import 'package:danbo/generated/json/video_source_entity.g.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/generated/json/base/json_field.dart';
+import 'package:zhenhe/generated/json/video_source_entity.g.dart';
 
 @JsonSerializable()
 class VideoSourceEntity {

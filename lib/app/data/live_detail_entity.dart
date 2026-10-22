@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'package:danbo/generated/json/base/json_field.dart';
-import 'package:danbo/generated/json/live_detail_entity.g.dart';
+import 'package:zhenhe/generated/json/base/json_field.dart';
+import 'package:zhenhe/generated/json/live_detail_entity.g.dart';
 
 @JsonSerializable()
 class LiveDetailEntity {

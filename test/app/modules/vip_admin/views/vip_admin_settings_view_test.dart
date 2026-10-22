@@ -1,6 +1,6 @@
-import 'package:danbo/app/modules/vip_admin/controllers/vip_admin_controller.dart';
-import 'package:danbo/app/modules/vip_admin/views/vip_admin_settings_view.dart';
-import 'package:danbo/app/modules/vip_admin/views/vip_admin_view.dart';
+import 'package:zhenhe/app/modules/vip_admin/controllers/vip_admin_controller.dart';
+import 'package:zhenhe/app/modules/vip_admin/views/vip_admin_settings_view.dart';
+import 'package:zhenhe/app/modules/vip_admin/views/vip_admin_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

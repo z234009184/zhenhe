@@ -1,7 +1,7 @@
-import 'package:danbo/app/common/cached_network_image_widget.dart';
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/data/user_profile_entity.dart';
-import 'package:danbo/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/common/cached_network_image_widget.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/data/user_profile_entity.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

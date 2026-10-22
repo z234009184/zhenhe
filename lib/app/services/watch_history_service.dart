@@ -1,5 +1,5 @@
 import 'package:get_storage/get_storage.dart';
-import 'package:danbo/app/data/watch_history_entity.dart';
+import 'package:zhenhe/app/data/watch_history_entity.dart';
 
 class WatchHistoryService {
   static const String _storageKey = 'watch_history';

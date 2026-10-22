@@ -1,8 +1,8 @@
-import 'package:danbo/app/modules/shortplay/bindings/shortplay_history_binding.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_history_controller.dart';
-import 'package:danbo/app/services/shortplay/shortplay_library_service.dart';
-import 'package:danbo/app/routes/app_pages.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/modules/shortplay/bindings/shortplay_history_binding.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_history_controller.dart';
+import 'package:zhenhe/app/services/shortplay/shortplay_library_service.dart';
+import 'package:zhenhe/app/routes/app_pages.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

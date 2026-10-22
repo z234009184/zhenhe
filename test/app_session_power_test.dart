@@ -1,5 +1,5 @@
-import 'package:danbo/app/services/vip_service.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/services/vip_service.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

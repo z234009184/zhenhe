@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:danbo/app/data/video_source_entity.dart';
-import 'package:danbo/app/modules/search/controllers/search_controller.dart';
-import 'package:danbo/app/services/vip_service.dart';
-import 'package:danbo/app/utils/network/http_manager.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/data/video_source_entity.dart';
+import 'package:zhenhe/app/modules/search/controllers/search_controller.dart';
+import 'package:zhenhe/app/services/vip_service.dart';
+import 'package:zhenhe/app/utils/network/http_manager.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,4 +1,4 @@
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';

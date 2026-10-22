@@ -1,4 +1,4 @@
-import 'package:danbo/app/modules/shortplay/models/shortplay_player_layout.dart';
+import 'package:zhenhe/app/modules/shortplay/models/shortplay_player_layout.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

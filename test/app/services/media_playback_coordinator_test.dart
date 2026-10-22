@@ -1,5 +1,5 @@
 import 'package:audio_service/audio_service.dart';
-import 'package:danbo/app/services/media_playback_coordinator.dart';
+import 'package:zhenhe/app/services/media_playback_coordinator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,13 +1,13 @@
-import 'package:danbo/app/data/movie_info_entity.dart';
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/data/type_model.dart';
-import 'package:danbo/app/modules/home/controllers/home_category_controller.dart';
-import 'package:danbo/app/utils/toast_util.dart';
-import 'package:danbo/app/utils/performance_util.dart';
-import 'package:danbo/app/utils/performance_monitor.dart';
-import 'package:danbo/app/utils/image_preload_util.dart';
-import 'package:danbo/app/services/douban_proxy_service.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/data/movie_info_entity.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/data/type_model.dart';
+import 'package:zhenhe/app/modules/home/controllers/home_category_controller.dart';
+import 'package:zhenhe/app/utils/toast_util.dart';
+import 'package:zhenhe/app/utils/performance_util.dart';
+import 'package:zhenhe/app/utils/performance_monitor.dart';
+import 'package:zhenhe/app/utils/image_preload_util.dart';
+import 'package:zhenhe/app/services/douban_proxy_service.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

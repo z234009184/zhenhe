@@ -1,4 +1,4 @@
-import 'package:danbo/app/modules/live/data/live_channel.dart';
+import 'package:zhenhe/app/modules/live/data/live_channel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3u_parser_nullsafe/m3u_parser_nullsafe.dart';
 

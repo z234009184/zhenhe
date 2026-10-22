@@ -1,9 +1,9 @@
-import 'package:danbo/app/data/shortplay/shortplay_models.dart';
-import 'package:danbo/app/data/shortplay/shortplay_playback_record.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_player_route_controller.dart';
-import 'package:danbo/app/modules/shortplay/models/shortplay_player_layout.dart';
-import 'package:danbo/app/modules/shortplay/views/shortplay_episode_panel.dart';
-import 'package:danbo/app/modules/shortplay/views/shortplay_episode_pager.dart';
+import 'package:zhenhe/app/data/shortplay/shortplay_models.dart';
+import 'package:zhenhe/app/data/shortplay/shortplay_playback_record.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_player_route_controller.dart';
+import 'package:zhenhe/app/modules/shortplay/models/shortplay_player_layout.dart';
+import 'package:zhenhe/app/modules/shortplay/views/shortplay_episode_panel.dart';
+import 'package:zhenhe/app/modules/shortplay/views/shortplay_episode_pager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

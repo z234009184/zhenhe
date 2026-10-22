@@ -1,4 +1,4 @@
-import 'package:danbo/app/data/movie_info_entity.dart';
+import 'package:zhenhe/app/data/movie_info_entity.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';

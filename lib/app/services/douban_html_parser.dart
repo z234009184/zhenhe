@@ -1,6 +1,6 @@
-import 'package:danbo/app/data/douban_movie_detail_entity.dart';
-import 'package:danbo/app/data/douban_review_entity.dart';
-import 'package:danbo/app/services/douban_load_models.dart';
+import 'package:zhenhe/app/data/douban_movie_detail_entity.dart';
+import 'package:zhenhe/app/data/douban_review_entity.dart';
+import 'package:zhenhe/app/services/douban_load_models.dart';
 import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html_parser;
 

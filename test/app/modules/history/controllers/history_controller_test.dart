@@ -1,6 +1,6 @@
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/modules/history/controllers/history_controller.dart';
-import 'package:danbo/app/services/history_service.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/modules/history/controllers/history_controller.dart';
+import 'package:zhenhe/app/services/history_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

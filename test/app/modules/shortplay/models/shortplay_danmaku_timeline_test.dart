@@ -1,5 +1,5 @@
-import 'package:danbo/app/data/shortplay/shortplay_danmaku.dart';
-import 'package:danbo/app/modules/shortplay/models/shortplay_danmaku_timeline.dart';
+import 'package:zhenhe/app/data/shortplay/shortplay_danmaku.dart';
+import 'package:zhenhe/app/modules/shortplay/models/shortplay_danmaku_timeline.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

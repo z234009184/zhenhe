@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'package:danbo/app/data/shortplay/shortplay_models.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_player_route_controller.dart';
-import 'package:danbo/app/modules/shortplay/views/shortplay_player_view.dart';
-import 'package:danbo/app/services/shortplay/shortplay_api.dart';
+import 'package:zhenhe/app/data/shortplay/shortplay_models.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_player_route_controller.dart';
+import 'package:zhenhe/app/modules/shortplay/views/shortplay_player_view.dart';
+import 'package:zhenhe/app/services/shortplay/shortplay_api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';

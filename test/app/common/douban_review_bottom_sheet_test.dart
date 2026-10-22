@@ -1,6 +1,6 @@
-import 'package:danbo/app/common/douban_review_bottom_sheet.dart';
-import 'package:danbo/app/data/douban_review_entity.dart';
-import 'package:danbo/app/services/douban_load_models.dart';
+import 'package:zhenhe/app/common/douban_review_bottom_sheet.dart';
+import 'package:zhenhe/app/data/douban_review_entity.dart';
+import 'package:zhenhe/app/services/douban_load_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

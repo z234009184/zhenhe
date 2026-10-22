@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:danbo/app/data/reading/reading_media_source.dart';
-import 'package:danbo/app/services/reading/reading_engine.dart';
-import 'package:danbo/app/services/reading/reading_rule_exception.dart';
-import 'package:danbo/app/services/reading/reading_store.dart';
+import 'package:zhenhe/app/data/reading/reading_media_source.dart';
+import 'package:zhenhe/app/services/reading/reading_engine.dart';
+import 'package:zhenhe/app/services/reading/reading_rule_exception.dart';
+import 'package:zhenhe/app/services/reading/reading_store.dart';
 import 'package:dio/dio.dart';
 
 /// 两个关键词、两部作品、每部连续三话；只输出数量与状态，不保存内容。

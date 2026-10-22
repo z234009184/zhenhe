@@ -1,6 +1,6 @@
-import 'package:danbo/app/design/colors/color_font.dart' as AppTextStyle;
-import 'package:danbo/app/design/colors/app_colors.dart';
-import 'package:danbo/app/design/theme/theme_manager.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart' as AppTextStyle;
+import 'package:zhenhe/app/design/colors/app_colors.dart';
+import 'package:zhenhe/app/design/theme/theme_manager.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

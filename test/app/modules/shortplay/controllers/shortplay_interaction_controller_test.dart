@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_interaction_controller.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
-import 'package:danbo/app/services/shortplay/shortplay_player_environment.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_interaction_controller.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
+import 'package:zhenhe/app/services/shortplay/shortplay_player_environment.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'shortplay_playback_controller_test.dart' show FakePlayer, source;
 

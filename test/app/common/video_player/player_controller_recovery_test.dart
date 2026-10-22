@@ -1,5 +1,5 @@
-import 'package:danbo/app/common/video_player/player_controller.dart';
-import 'package:danbo/app/services/screen_awake_service.dart';
+import 'package:zhenhe/app/common/video_player/player_controller.dart';
+import 'package:zhenhe/app/services/screen_awake_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player/video_player.dart';
 

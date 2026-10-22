@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app_session.dart';
 
-import 'package:danbo/app/utils/qr_login_payload.dart';
-import 'package:danbo/app/utils/toast_util.dart';
-import 'package:danbo/app/utils/supabase_error_util.dart';
+import 'package:zhenhe/app/utils/qr_login_payload.dart';
+import 'package:zhenhe/app/utils/toast_util.dart';
+import 'package:zhenhe/app/utils/supabase_error_util.dart';
 
 /// 认证控制器
 class AuthController extends GetxController {

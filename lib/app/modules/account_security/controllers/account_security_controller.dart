@@ -1,6 +1,6 @@
-import 'package:danbo/app/common/ios26_dialog.dart';
-import 'package:danbo/app/utils/toast_util.dart';
-import 'package:danbo/app/utils/supabase_error_util.dart';
+import 'package:zhenhe/app/common/ios26_dialog.dart';
+import 'package:zhenhe/app/utils/toast_util.dart';
+import 'package:zhenhe/app/utils/supabase_error_util.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

@@ -1,4 +1,4 @@
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app_session.dart';
 
 /// Supabase错误消息翻译工具
 class SupabaseErrorUtil {

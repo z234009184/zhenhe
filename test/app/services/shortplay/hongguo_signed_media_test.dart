@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:danbo/app/services/shortplay/hongguo/hongguo_media_codec.dart';
-import 'package:danbo/app/services/shortplay/hongguo/hongguo_signed_media.dart';
-import 'package:danbo/app/services/shortplay/shortplay_api.dart';
+import 'package:zhenhe/app/services/shortplay/hongguo/hongguo_media_codec.dart';
+import 'package:zhenhe/app/services/shortplay/hongguo/hongguo_signed_media.dart';
+import 'package:zhenhe/app/services/shortplay/shortplay_api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,6 +1,6 @@
-import 'package:danbo/app/design/colors/color_font.dart';
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/utils/app_util.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/utils/app_util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 

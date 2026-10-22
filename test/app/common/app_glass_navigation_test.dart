@@ -1,5 +1,5 @@
-import 'package:danbo/app/common/ios26_dialog.dart';
-import 'package:danbo/app/design/glass/app_glass_navigation_scaffold.dart';
+import 'package:zhenhe/app/common/ios26_dialog.dart';
+import 'package:zhenhe/app/design/glass/app_glass_navigation_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

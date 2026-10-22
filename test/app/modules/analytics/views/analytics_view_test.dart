@@ -1,9 +1,9 @@
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/modules/analytics/controllers/analytics_controller.dart';
-import 'package:danbo/app/modules/analytics/views/analytics_view.dart';
-import 'package:danbo/app/services/history_service.dart';
-import 'package:danbo/app/services/watch_analytics_service.dart';
-import 'package:danbo/app/design/theme/theme_manager.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/modules/analytics/controllers/analytics_controller.dart';
+import 'package:zhenhe/app/modules/analytics/views/analytics_view.dart';
+import 'package:zhenhe/app/services/history_service.dart';
+import 'package:zhenhe/app/services/watch_analytics_service.dart';
+import 'package:zhenhe/app/design/theme/theme_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

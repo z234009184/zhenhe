@@ -1,8 +1,8 @@
-import 'package:danbo/app/utils/app_constants.dart';
+import 'package:zhenhe/app/utils/app_constants.dart';
 import 'package:get/get.dart';
 import '../../../../app_session.dart';
 import '../../../routes/app_pages.dart';
-import 'package:danbo/app/utils/toast_util.dart';
+import 'package:zhenhe/app/utils/toast_util.dart';
 
 class PrivacySecurityController extends GetxController {
 

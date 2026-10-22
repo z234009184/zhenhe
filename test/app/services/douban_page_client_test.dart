@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:danbo/app/services/douban_load_models.dart';
-import 'package:danbo/app/services/douban_page_client.dart';
+import 'package:zhenhe/app/services/douban_load_models.dart';
+import 'package:zhenhe/app/services/douban_page_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

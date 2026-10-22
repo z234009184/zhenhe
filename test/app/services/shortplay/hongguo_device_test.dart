@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 
-import 'package:danbo/app/services/shortplay/hongguo/hongguo_device.dart';
+import 'package:zhenhe/app/services/shortplay/hongguo/hongguo_device.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';

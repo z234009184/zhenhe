@@ -1,5 +1,5 @@
-import 'package:danbo/app/data/reading/reading_source.dart';
-import 'package:danbo/app/services/reading/reading_site_session_service.dart';
+import 'package:zhenhe/app/data/reading/reading_source.dart';
+import 'package:zhenhe/app/services/reading/reading_site_session_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class MemorySecretStore implements ReadingSecretStore {

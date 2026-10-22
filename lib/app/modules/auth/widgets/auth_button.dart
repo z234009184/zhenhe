@@ -1,7 +1,7 @@
 import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:danbo/app/design/colors/color_font.dart';
-import 'package:danbo/app/design/glass/app_glass_ui.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/design/glass/app_glass_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 /// 统一的认证按钮组件

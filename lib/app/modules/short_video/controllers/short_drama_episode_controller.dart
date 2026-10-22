@@ -1,5 +1,5 @@
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/data/short_drama_source_entity.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/data/short_drama_source_entity.dart';
 import 'package:get/get.dart';
 
 /// 短剧剧集控制器

@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:avatar_plus/avatar_plus.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:danbo/app/design/colors/app_colors.dart';
+import 'package:zhenhe/app/design/colors/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';

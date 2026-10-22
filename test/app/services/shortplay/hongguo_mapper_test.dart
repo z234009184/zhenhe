@@ -1,5 +1,5 @@
-import 'package:danbo/app/services/shortplay/hongguo/hongguo_mapper.dart';
-import 'package:danbo/app/services/shortplay/shortplay_api.dart';
+import 'package:zhenhe/app/services/shortplay/hongguo/hongguo_mapper.dart';
+import 'package:zhenhe/app/services/shortplay/shortplay_api.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const spade = 'orwsx1e/KvBRix/HUrwv93+NAsN7uQLEebwE83mOMsNhuymjow==';

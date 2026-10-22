@@ -1,5 +1,5 @@
-import 'package:danbo/app/modules/app_lock/controllers/app_lock_controller.dart';
-import 'package:danbo/app/modules/app_lock/views/app_lock_view.dart';
+import 'package:zhenhe/app/modules/app_lock/controllers/app_lock_controller.dart';
+import 'package:zhenhe/app/modules/app_lock/views/app_lock_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

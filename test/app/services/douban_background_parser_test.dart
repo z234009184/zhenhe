@@ -1,5 +1,5 @@
-import 'package:danbo/app/services/douban_background_parser.dart';
-import 'package:danbo/app/services/douban_html_parser.dart';
+import 'package:zhenhe/app/services/douban_background_parser.dart';
+import 'package:zhenhe/app/services/douban_html_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

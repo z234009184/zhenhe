@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:async';
 
-import 'package:danbo/app/common/video_player/player_controller.dart';
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/design/colors/color_font.dart';
-import 'package:danbo/app/utils/extension.dart';
-import 'package:danbo/app/utils/toast_util.dart';
-import 'package:danbo/app/utils/downloader/download_manager.dart';
+import 'package:zhenhe/app/common/video_player/player_controller.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/utils/extension.dart';
+import 'package:zhenhe/app/utils/toast_util.dart';
+import 'package:zhenhe/app/utils/downloader/download_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';

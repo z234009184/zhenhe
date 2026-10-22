@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:danbo/app/data/shortplay/shortplay_models.dart';
-import 'package:danbo/app/services/shortplay/hongguo/hongguo_device.dart';
-import 'package:danbo/app/services/shortplay/hongguo/hongguo_shortplay_api.dart';
-import 'package:danbo/app/services/shortplay/hongguo/hongguo_transport.dart';
+import 'package:zhenhe/app/data/shortplay/shortplay_models.dart';
+import 'package:zhenhe/app/services/shortplay/hongguo/hongguo_device.dart';
+import 'package:zhenhe/app/services/shortplay/hongguo/hongguo_shortplay_api.dart';
+import 'package:zhenhe/app/services/shortplay/hongguo/hongguo_transport.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

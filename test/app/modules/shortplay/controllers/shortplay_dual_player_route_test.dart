@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' hide Route;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:danbo_shortplay_native/danbo_shortplay_native.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
 import 'shortplay_prewarm_route_test.dart' show Route, settle;
 import 'shortplay_cache_first_test.dart' show CacheApi, series, episodes;
 import '../../../services/shortplay/shortplay_prewarm_service_test.dart'

@@ -1,4 +1,4 @@
-import 'package:danbo/app/modules/root/models/root_tab_destination.dart';
+import 'package:zhenhe/app/modules/root/models/root_tab_destination.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

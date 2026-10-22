@@ -1,10 +1,10 @@
-import 'package:danbo/app/routes/app_pages.dart';
+import 'package:zhenhe/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../design/colors/color_font.dart';
-import 'package:danbo/app/common/cached_network_image_widget.dart';
+import 'package:zhenhe/app/common/cached_network_image_widget.dart';
 
 class VideoCard extends StatefulWidget {
   final String imgUrl;

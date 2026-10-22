@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:danbo_shortplay_native/danbo_shortplay_native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_prepared_slot.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_prepared_slot.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
 import 'shortplay_prepared_playback_test.dart' show MutedPlayer;
 import 'shortplay_playback_controller_test.dart' show source;
 

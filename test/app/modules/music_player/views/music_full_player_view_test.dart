@@ -1,8 +1,8 @@
-import 'package:danbo/app/modules/music_player/controllers/music_player_controller.dart';
-import 'package:danbo/app/modules/music_player/models/lyric_model.dart';
-import 'package:danbo/app/modules/music_player/models/track_model.dart';
-import 'package:danbo/app/modules/music_player/services/music_audio_service.dart';
-import 'package:danbo/app/modules/music_player/views/music_full_player_view.dart';
+import 'package:zhenhe/app/modules/music_player/controllers/music_player_controller.dart';
+import 'package:zhenhe/app/modules/music_player/models/lyric_model.dart';
+import 'package:zhenhe/app/modules/music_player/models/track_model.dart';
+import 'package:zhenhe/app/modules/music_player/services/music_audio_service.dart';
+import 'package:zhenhe/app/modules/music_player/views/music_full_player_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

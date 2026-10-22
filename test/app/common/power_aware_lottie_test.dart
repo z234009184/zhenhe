@@ -1,4 +1,4 @@
-import 'package:danbo/app/common/power_aware_lottie.dart';
+import 'package:zhenhe/app/common/power_aware_lottie.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

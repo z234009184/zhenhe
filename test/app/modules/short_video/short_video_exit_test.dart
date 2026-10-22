@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:danbo/app/modules/short_video/controllers/short_video_controller.dart';
-import 'package:danbo/app/modules/short_video/controllers/short_drama_player_controller.dart';
-import 'package:danbo/app/services/short_drama_repository.dart';
-import 'package:danbo/app/services/short_drama_follow_service.dart';
-import 'package:danbo/app/modules/short_video/views/short_video_view.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/modules/short_video/controllers/short_video_controller.dart';
+import 'package:zhenhe/app/modules/short_video/controllers/short_drama_player_controller.dart';
+import 'package:zhenhe/app/services/short_drama_repository.dart';
+import 'package:zhenhe/app/services/short_drama_follow_service.dart';
+import 'package:zhenhe/app/modules/short_video/views/short_video_view.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

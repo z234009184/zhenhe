@@ -1,5 +1,5 @@
-import 'package:danbo/app/modules/auth/widgets/auth_button.dart';
-import 'package:danbo/app/modules/auth/widgets/auth_text_field.dart';
+import 'package:zhenhe/app/modules/auth/widgets/auth_button.dart';
+import 'package:zhenhe/app/modules/auth/widgets/auth_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

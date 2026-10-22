@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:danbo/app/modules/reading/views/reading_page_transition.dart';
-import 'package:danbo/app/modules/reading/views/reading_pagination.dart';
+import 'package:zhenhe/app/modules/reading/views/reading_page_transition.dart';
+import 'package:zhenhe/app/modules/reading/views/reading_pagination.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

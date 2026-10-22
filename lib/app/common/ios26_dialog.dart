@@ -1,7 +1,7 @@
 import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
-import 'package:danbo/app/design/colors/app_colors.dart';
-import 'package:danbo/app/design/colors/color_font.dart' show AppTextStyle;
-import 'package:danbo/app/design/glass/app_glass_ui.dart';
+import 'package:zhenhe/app/design/colors/app_colors.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart' show AppTextStyle;
+import 'package:zhenhe/app/design/glass/app_glass_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';

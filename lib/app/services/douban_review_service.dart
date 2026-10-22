@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:danbo/app/services/douban_content_cache.dart';
-import 'package:danbo/app/services/douban_background_parser.dart';
-import 'package:danbo/app/services/douban_load_models.dart';
-import 'package:danbo/app/services/douban_page_client.dart';
-import 'package:danbo/app/services/douban_proxy_service.dart';
-import 'package:danbo/app/services/douban_webview_helper.dart';
-import 'package:danbo/app/data/douban_review_entity.dart';
+import 'package:zhenhe/app/services/douban_content_cache.dart';
+import 'package:zhenhe/app/services/douban_background_parser.dart';
+import 'package:zhenhe/app/services/douban_load_models.dart';
+import 'package:zhenhe/app/services/douban_page_client.dart';
+import 'package:zhenhe/app/services/douban_proxy_service.dart';
+import 'package:zhenhe/app/services/douban_webview_helper.dart';
+import 'package:zhenhe/app/data/douban_review_entity.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:logger/logger.dart';
 import 'package:webview_flutter/webview_flutter.dart';

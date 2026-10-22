@@ -1,5 +1,5 @@
-import 'package:danbo/generated/json/base/json_convert_content.dart';
-import 'package:danbo/app/data/live_detail_entity.dart';
+import 'package:zhenhe/generated/json/base/json_convert_content.dart';
+import 'package:zhenhe/app/data/live_detail_entity.dart';
 
 LiveDetailEntity $LiveDetailEntityFromJson(Map<String, dynamic> json) {
   final LiveDetailEntity liveDetailEntity = LiveDetailEntity();

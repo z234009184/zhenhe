@@ -1,10 +1,10 @@
-import 'package:danbo/app/data/douban_movie_detail_entity.dart';
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/services/douban_load_models.dart';
-import 'package:danbo/app/services/douban_movie_service.dart';
-import 'package:danbo/app/services/douban_photo_service.dart';
-import 'package:danbo/app/services/douban_review_service.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/data/douban_movie_detail_entity.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/services/douban_load_models.dart';
+import 'package:zhenhe/app/services/douban_movie_service.dart';
+import 'package:zhenhe/app/services/douban_photo_service.dart';
+import 'package:zhenhe/app/services/douban_review_service.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:get/get.dart';
 
 mixin DoubanIdMixin on GetxController {

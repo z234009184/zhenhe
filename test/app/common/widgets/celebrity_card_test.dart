@@ -1,5 +1,5 @@
-import 'package:danbo/app/common/widgets/celebrity_card.dart';
-import 'package:danbo/app/data/douban_movie_detail_entity.dart';
+import 'package:zhenhe/app/common/widgets/celebrity_card.dart';
+import 'package:zhenhe/app/data/douban_movie_detail_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

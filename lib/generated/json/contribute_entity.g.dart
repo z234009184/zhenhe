@@ -1,5 +1,5 @@
-import 'package:danbo/generated/json/base/json_convert_content.dart';
-import 'package:danbo/app/data/contribute_entity.dart';
+import 'package:zhenhe/generated/json/base/json_convert_content.dart';
+import 'package:zhenhe/app/data/contribute_entity.dart';
 
 ContributeEntity $ContributeEntityFromJson(Map<String, dynamic> json) {
   final ContributeEntity contributeEntity = ContributeEntity();

@@ -2,12 +2,12 @@ import 'dart:ui';
 
 import 'package:avatar_plus/avatar_plus.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:danbo/app/data/user_profile_entity.dart';
-import 'package:danbo/app/services/vip_service.dart';
-import 'package:danbo/app/utils/app_constants.dart';
-import 'package:danbo/app/design/colors/color_font.dart';
-import 'package:danbo/app/utils/toast_util.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/data/user_profile_entity.dart';
+import 'package:zhenhe/app/services/vip_service.dart';
+import 'package:zhenhe/app/utils/app_constants.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/utils/toast_util.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

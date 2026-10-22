@@ -1,8 +1,8 @@
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/data/favorite_record.dart';
-import 'package:danbo/app/modules/favorite/controllers/favorite_controller.dart';
-import 'package:danbo/app/data/video_source_entity.dart';
-import 'package:danbo/app/services/favorite_service.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/data/favorite_record.dart';
+import 'package:zhenhe/app/modules/favorite/controllers/favorite_controller.dart';
+import 'package:zhenhe/app/data/video_source_entity.dart';
+import 'package:zhenhe/app/services/favorite_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

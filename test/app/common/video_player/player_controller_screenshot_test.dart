@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:danbo/app/common/video_player/player_controller.dart';
-import 'package:danbo/app/common/video_player/player_screenshot_service.dart';
-import 'package:danbo/app/services/picture_in_picture_service.dart';
-import 'package:danbo/app/utils/app_constants.dart';
+import 'package:zhenhe/app/common/video_player/player_controller.dart';
+import 'package:zhenhe/app/common/video_player/player_screenshot_service.dart';
+import 'package:zhenhe/app/services/picture_in_picture_service.dart';
+import 'package:zhenhe/app/utils/app_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player/video_player.dart';

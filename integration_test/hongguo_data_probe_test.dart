@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:danbo/app/data/shortplay/shortplay_models.dart';
-import 'package:danbo/app/services/shortplay/hongguo/hongguo_shortplay_api.dart';
-import 'package:danbo/app/services/shortplay/shortplay_api.dart';
-import 'package:danbo/app/services/shortplay/shortplay_cache_service.dart';
+import 'package:zhenhe/app/data/shortplay/shortplay_models.dart';
+import 'package:zhenhe/app/services/shortplay/hongguo/hongguo_shortplay_api.dart';
+import 'package:zhenhe/app/services/shortplay/shortplay_api.dart';
+import 'package:zhenhe/app/services/shortplay/shortplay_cache_service.dart';
 import 'package:danbo_shortplay_native/danbo_shortplay_native.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';

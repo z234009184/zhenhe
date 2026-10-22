@@ -1,7 +1,7 @@
-import 'package:danbo/app/data/douban_movie_detail_entity.dart';
-import 'package:danbo/app/routes/app_pages.dart';
-import 'package:danbo/app/services/douban_celebrity_service.dart';
-import 'package:danbo/app/services/douban_load_models.dart';
+import 'package:zhenhe/app/data/douban_movie_detail_entity.dart';
+import 'package:zhenhe/app/routes/app_pages.dart';
+import 'package:zhenhe/app/services/douban_celebrity_service.dart';
+import 'package:zhenhe/app/services/douban_load_models.dart';
 import 'package:get/get.dart';
 import 'package:logger/logger.dart';
 

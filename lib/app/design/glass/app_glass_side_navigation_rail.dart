@@ -1,7 +1,7 @@
-import 'package:danbo/app/design/colors/app_colors.dart';
-import 'package:danbo/app/design/glass/app_glass_ui.dart';
+import 'package:zhenhe/app/design/colors/app_colors.dart';
+import 'package:zhenhe/app/design/glass/app_glass_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:danbo/app/modules/root/models/root_tab_destination.dart';
+import 'package:zhenhe/app/modules/root/models/root_tab_destination.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 /// 根页面宽屏导航，与底栏使用相同的入口顺序。

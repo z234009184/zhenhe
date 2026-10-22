@@ -1,7 +1,7 @@
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_interaction_controller.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_playback_settings_controller.dart';
-import 'package:danbo/app/modules/shortplay/views/shortplay_gesture_layer.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_interaction_controller.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_playback_settings_controller.dart';
+import 'package:zhenhe/app/modules/shortplay/views/shortplay_gesture_layer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'controllers/shortplay_playback_controller_test.dart'

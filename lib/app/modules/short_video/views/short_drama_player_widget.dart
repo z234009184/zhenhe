@@ -1,9 +1,9 @@
 import 'dart:ui';
 
-import 'package:danbo/app/common/video_player/playback_sleep_settings.dart';
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/design/colors/app_colors.dart';
-import 'package:danbo/app/modules/short_video/controllers/short_drama_player_controller.dart';
+import 'package:zhenhe/app/common/video_player/playback_sleep_settings.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/design/colors/app_colors.dart';
+import 'package:zhenhe/app/modules/short_video/controllers/short_drama_player_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';

@@ -1,7 +1,7 @@
-import 'package:danbo/app/services/hls_ad_filter/hls_playback_preparer.dart';
-import 'package:danbo/app/utils/app_constants.dart';
-import 'package:danbo/app/utils/video_request_headers.dart';
-import 'package:danbo/app_session.dart';
+import 'package:zhenhe/app/services/hls_ad_filter/hls_playback_preparer.dart';
+import 'package:zhenhe/app/utils/app_constants.dart';
+import 'package:zhenhe/app/utils/video_request_headers.dart';
+import 'package:zhenhe/app_session.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

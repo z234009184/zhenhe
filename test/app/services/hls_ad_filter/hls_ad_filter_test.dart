@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:danbo/app/services/hls_ad_filter/hls_ad_filter.dart';
+import 'package:zhenhe/app/services/hls_ad_filter/hls_ad_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const sampleUri = 'https://media.example.test/movie/1200k/hls/media.m3u8';

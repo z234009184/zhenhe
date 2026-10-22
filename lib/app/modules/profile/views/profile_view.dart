@@ -1,7 +1,7 @@
 import 'package:avatar_plus/avatar_plus.dart';
-import 'package:danbo/app/common/cached_network_image_widget.dart';
-import 'package:danbo/app/design/colors/app_colors.dart';
-import 'package:danbo/app/modules/profile/views/profile_update_view.dart';
+import 'package:zhenhe/app/common/cached_network_image_widget.dart';
+import 'package:zhenhe/app/design/colors/app_colors.dart';
+import 'package:zhenhe/app/modules/profile/views/profile_update_view.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

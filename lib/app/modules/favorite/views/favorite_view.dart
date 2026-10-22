@@ -1,4 +1,4 @@
-import 'package:danbo/app/common/loading_widget.dart';
+import 'package:zhenhe/app/common/loading_widget.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

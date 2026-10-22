@@ -1,4 +1,4 @@
-import 'package:danbo/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/design/colors/color_font.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';

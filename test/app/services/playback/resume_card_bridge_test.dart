@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:danbo/app/services/playback/resume_card_bridge.dart';
+import 'package:zhenhe/app/services/playback/resume_card_bridge.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

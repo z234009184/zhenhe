@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:danbo/app/services/douban_proxy_service.dart';
+import 'package:zhenhe/app/services/douban_proxy_service.dart';
 import 'package:get/get.dart';
 
 import '../../../../app_session.dart';

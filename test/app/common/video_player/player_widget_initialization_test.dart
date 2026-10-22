@@ -1,7 +1,7 @@
-import 'package:danbo/app/common/error_widget.dart';
-import 'package:danbo/app/common/video_player/player_controller.dart';
-import 'package:danbo/app/common/video_player/player_widget.dart';
-import 'package:danbo/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/common/error_widget.dart';
+import 'package:zhenhe/app/common/video_player/player_controller.dart';
+import 'package:zhenhe/app/common/video_player/player_widget.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';

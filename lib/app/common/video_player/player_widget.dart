@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:danbo/app/common/video_player/playback_sleep_settings.dart';
-import 'package:danbo/app/common/video_player/player_controller.dart';
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/app/design/colors/app_colors.dart';
-import 'package:danbo/app/design/typography/app_text_styles.dart';
-import 'package:danbo/app/services/picture_in_picture_service.dart';
-import 'package:danbo/app/utils/extension.dart';
+import 'package:zhenhe/app/common/video_player/playback_sleep_settings.dart';
+import 'package:zhenhe/app/common/video_player/player_controller.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/app/design/colors/app_colors.dart';
+import 'package:zhenhe/app/design/typography/app_text_styles.dart';
+import 'package:zhenhe/app/services/picture_in_picture_service.dart';
+import 'package:zhenhe/app/utils/extension.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

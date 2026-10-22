@@ -1,4 +1,4 @@
-import 'package:danbo/app/utils/network/http_manager.dart';
+import 'package:zhenhe/app/utils/network/http_manager.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,6 +1,6 @@
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/generated/json/base/json_field.dart';
-import 'package:danbo/generated/json/merged_movie_entity.g.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/generated/json/base/json_field.dart';
+import 'package:zhenhe/generated/json/merged_movie_entity.g.dart';
 
 /// 合并后的影片实体
 ///

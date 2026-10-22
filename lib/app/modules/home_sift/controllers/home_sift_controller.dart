@@ -1,6 +1,6 @@
-import 'package:danbo/app/data/movie_info_entity.dart';
-import 'package:danbo/app/routes/app_pages.dart';
-import 'package:danbo/app/services/douban_proxy_service.dart';
+import 'package:zhenhe/app/data/movie_info_entity.dart';
+import 'package:zhenhe/app/routes/app_pages.dart';
+import 'package:zhenhe/app/services/douban_proxy_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';

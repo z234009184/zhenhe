@@ -1,4 +1,4 @@
-import 'package:danbo/app/data/data_center_entity.dart';
+import 'package:zhenhe/app/data/data_center_entity.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 

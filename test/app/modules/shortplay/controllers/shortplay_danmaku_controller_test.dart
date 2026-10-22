@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'package:danbo/app/data/shortplay/shortplay_danmaku.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_danmaku_controller.dart';
+import 'package:zhenhe/app/data/shortplay/shortplay_danmaku.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_danmaku_controller.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 

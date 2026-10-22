@@ -1,6 +1,6 @@
-import 'package:danbo/app/common/cached_network_image_widget.dart';
-import 'package:danbo/app/data/contribute_entity.dart';
-import 'package:danbo/app/design/colors/app_colors.dart';
+import 'package:zhenhe/app/common/cached_network_image_widget.dart';
+import 'package:zhenhe/app/data/contribute_entity.dart';
+import 'package:zhenhe/app/design/colors/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

@@ -1,5 +1,5 @@
-import 'package:danbo/generated/json/base/json_convert_content.dart';
-import 'package:danbo/app/data/user_profile_entity.dart';
+import 'package:zhenhe/generated/json/base/json_convert_content.dart';
+import 'package:zhenhe/app/data/user_profile_entity.dart';
 
 UserProfileEntity $UserProfileEntityFromJson(Map<String, dynamic> json) {
   final UserProfileEntity userProfileEntity = UserProfileEntity();

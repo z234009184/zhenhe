@@ -1,4 +1,4 @@
-import 'package:danbo/app/modules/profile/widgets/profile_dashboard_sections.dart';
+import 'package:zhenhe/app/modules/profile/widgets/profile_dashboard_sections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

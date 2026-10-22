@@ -1,6 +1,6 @@
 import 'dart:collection';
 
-import 'package:danbo/app/modules/music_player/models/lyric_model.dart';
+import 'package:zhenhe/app/modules/music_player/models/lyric_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

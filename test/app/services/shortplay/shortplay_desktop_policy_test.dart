@@ -1,5 +1,5 @@
-import 'package:danbo/app/services/shortplay/shortplay_platform_policy.dart';
-import 'package:danbo/app/modules/root/models/root_tab_destination.dart';
+import 'package:zhenhe/app/services/shortplay/shortplay_platform_policy.dart';
+import 'package:zhenhe/app/modules/root/models/root_tab_destination.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 

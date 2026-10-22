@@ -1,9 +1,9 @@
-import 'package:danbo/app/design/theme/theme_manager.dart';
-import 'package:danbo/app/data/shortplay/shortplay_models.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_catalog_controller.dart';
-import 'package:danbo/app/modules/shortplay/views/shortplay_catalog_view.dart';
-import 'package:danbo/app/routes/app_pages.dart';
-import 'package:danbo/app/services/shortplay/shortplay_api.dart';
+import 'package:zhenhe/app/design/theme/theme_manager.dart';
+import 'package:zhenhe/app/data/shortplay/shortplay_models.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_catalog_controller.dart';
+import 'package:zhenhe/app/modules/shortplay/views/shortplay_catalog_view.dart';
+import 'package:zhenhe/app/routes/app_pages.dart';
+import 'package:zhenhe/app/services/shortplay/shortplay_api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

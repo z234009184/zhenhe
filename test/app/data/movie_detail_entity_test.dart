@@ -1,5 +1,5 @@
-import 'package:danbo/app/data/movie_detail_entity.dart';
-import 'package:danbo/generated/json/movie_detail_entity.g.dart';
+import 'package:zhenhe/app/data/movie_detail_entity.dart';
+import 'package:zhenhe/generated/json/movie_detail_entity.g.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

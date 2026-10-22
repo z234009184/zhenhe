@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:danbo_shortplay_native/danbo_shortplay_native.dart';
-import 'package:danbo/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_playback_controller.dart';
 import 'shortplay_playback_controller_test.dart' show FakePlayer, source;
 
 class MutedPlayer extends FakePlayer implements ShortplayMutedPlayback {
