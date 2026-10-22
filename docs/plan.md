@@ -66,7 +66,8 @@
 - [ ] **T5 认证配置**：新库 Auth 设置（邮件 OTP / SMTP、站点 URL、跳转白名单、注册开关）与旧库对齐或按新品牌重设。
   - 客户端认证方式：邮箱+密码注册/登录（`signUp` 兼容自动确认与邮件确认两种返回）、忘记密码走邮箱 6 位验证码（`signInWithOtp(shouldCreateUser: false)` + `verifyOTP(OtpType.email)`）、`updateUser` 改密码；未用手机号、OAuth、匿名登录。
   - 已完成（2026-10-22，用户确认方案）：`/www/supabase-project/.env` 备份为 `.env.bak-20261022112335` 后修改 `API_EXTERNAL_URL=https://supabase.zhenhewenyin.top/auth/v1`（该 compose 版本的新约定，JWT issuer 同步）、`SUPABASE_PUBLIC_URL`/`SITE_URL=https://supabase.zhenhewenyin.top`（官网上线后改 SITE_URL）、`ENABLE_EMAIL_AUTOCONFIRM=true`（与旧项目一致）、`ENABLE_PHONE_SIGNUP=false`、`SMTP_SENDER_NAME=帧盒文音`；仅重建 auth/studio/storage/functions，11 个容器健康，`/auth/v1/settings` 显示 email 开、phone 关、mailer_autoconfirm 开。邮件模板与旧项目一样用 GoTrue 默认模板。
-  - 待用户：在 `.env` 自行填写真实 SMTP（`SMTP_HOST/PORT/USER/PASS/ADMIN_EMAIL`，凭据不经聊天），之后重建 auth 并验证；真实注册/登录/验证码收信在 T12 冒烟验证。
+  - SMTP（2026-10-22）：用户自行在 `.env` 填写 QQ 邮箱 `smtp.qq.com:587`（凭据未经聊天）。在服务器用 Python `smtplib` STARTTLS 登录后直接退出（不发信）返回 `235 Authentication successful`；curl `-X NOOP` 方式会误报 `Login denied`，以后验证用 smtplib。随后仅重建 auth，容器健康、SMTP 配置已加载、日志无错误。
+  - 未验证：真实发信与收信（需要一个账号触发验证码邮件），与注册/登录一起在 T12 冒烟验证；验证通过后勾选 T5。
 - 验收：用 publishable key 以匿名和测试账号身份分别跑一遍客户端用到的查询（读 config/resource、写 favorite、调 `get_my_vip_access`），RLS 行为与旧库一致。
 
 ## 4. 阶段 3：客户端改名并切换后端（委派 Codex）
