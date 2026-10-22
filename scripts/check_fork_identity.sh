@@ -93,6 +93,9 @@ scan() {
       (my $content = $line) =~ s/^[^:]*:\d+://;
       $content =~ s/danbo_shortplay_native//gi;
       $content =~ s/\+danbo\.\d+//gi;
+      # 内部插件 danbo_shortplay_native 原生侧约定的通道名与预热 URL 前缀，插件改名前保持一致。
+      $content =~ s{danbo/shortplay_[a-z_/]+}{}g;
+      $content =~ s/danbo-prewarm-//g;
       my $re = $ENV{ICASE} ? qr/$ENV{PATTERN}/i : qr/$ENV{PATTERN}/;
       print $line if $content =~ $re;
     ')
@@ -191,8 +194,15 @@ check_platform() {
   # Windows
   expect_lines "Windows BINARY_NAME" windows/CMakeLists.txt 'set\(BINARY_NAME' "\"$BINARY_NAME\""
   expect_lines "Windows ProductName" windows/runner/Runner.rc '"ProductName"' "\"$DISPLAY_NAME\""
-  expect_lines "Windows 窗口标题" windows/runner/main.cpp 'window\.Create\(' "L\"$DISPLAY_NAME\""
+  # Windows 工程未启用 /utf-8，C++ 源码中的中文须写成 \u 转义，否则 MSVC 按本地代码页解析会乱码。
+  expect_lines "Windows 窗口标题（\\u 转义）" windows/runner/main.cpp 'window\.Create\(' 'L"\u5E27\u76D2\u6587\u97F3"'
   expect_lines "Windows 安装包 AppName" packaging/windows/setup.iss '^AppName=' "AppName=$DISPLAY_NAME"
+  # Inno Setup 只有带 BOM 时才按 UTF-8 读取 .iss，中文 AppName 需要 BOM。
+  if [ "$(head -c 3 packaging/windows/setup.iss 2>/dev/null | od -An -tx1 | tr -d ' \n')" = "efbbbf" ]; then
+    pass "setup.iss 为 UTF-8 BOM 编码"
+  else
+    fail "setup.iss 为 UTF-8 BOM 编码" "packaging/windows/setup.iss 缺少 UTF-8 BOM"
+  fi
   # Linux
   expect_lines "Linux BINARY_NAME" linux/CMakeLists.txt 'set\(BINARY_NAME' "\"$BINARY_NAME\""
   expect_lines "Linux APPLICATION_ID" linux/CMakeLists.txt 'set\(APPLICATION_ID' "\"$APP_ID\""
