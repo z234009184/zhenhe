@@ -62,7 +62,7 @@
 - [x] **T4 迁数据**：只迁确认的表（`pg_dump --data-only -t ...` / `COPY`），校验行数。
   - 结果见 `docs/migration/t4_data.md`：10 张运营表（config、config2、websides、data_center、resource、contribute、短剧源/解析器、阅读源/媒体源）共 57 行导入，逐行内容 md5 与旧库一致，序列同步，公网匿名读取符合 RLS。
   - ⚠️ `config` 的官网、下载链接、**VIP 收款码**，`config2` 直播源，`contribute`，以及 5 个托管在旧服务器 `38.76.202.248:8200–8204` 的 `resource` 仍指向旧项目，上线前需用户提供新值后修改。
-  - 待定：`custom_vod_resource`、`custom_live_resource` 为旧用户私有源，新库无对应用户，导入后无人可见，建议不迁。
+  - 决定：`custom_vod_resource`、`custom_live_resource` 为旧用户私有源，新库无对应用户，导入后无人可见，不迁（用户 2026-10-22 确认，新库保留空表）。
 - [ ] **T5 认证配置**：新库 Auth 设置（邮件 OTP / SMTP、站点 URL、跳转白名单、注册开关）与旧库对齐或按新品牌重设。
 - 验收：用 publishable key 以匿名和测试账号身份分别跑一遍客户端用到的查询（读 config/resource、写 favorite、调 `get_my_vip_access`），RLS 行为与旧库一致。
 
