@@ -7,10 +7,7 @@ import subprocess
 from pathlib import Path
 
 VARIANTS = {
-    "com.danbo.dbxq": "com.danbo.dbxq.shortplay",
-    "com.danbo.dbxq1": "com.danbo.dbxq1.shortplay",
-    "com.danbo.dbxq2": "com.danbo.dbxq2.shortplay",
-    "com.danbo.dbxq3": "danbo-shortplay",
+    "com.zhenhe.app": "com.zhenhe.app.shortplay",
 }
 
 
@@ -22,8 +19,8 @@ def verify_settings(path, bundle_id):
     for name, identity in expected.items():
         settings = targets[name]
         assert settings["PRODUCT_BUNDLE_IDENTIFIER"] == identity, f"{name} 包名不匹配"
-        assert settings.get("DANBO_RESUME_APP_GROUP") == f"group.{bundle_id}.shortplay", f"{name} 缺少当前包名的 App Group 配置"
-        assert settings.get("DANBO_RESUME_URL_SCHEME") == VARIANTS[bundle_id], f"{name} 缺少当前包名的点击协议配置"
+        assert settings.get("ZHENHE_RESUME_APP_GROUP") == f"group.{bundle_id}.shortplay", f"{name} 缺少当前包名的 App Group 配置"
+        assert settings.get("ZHENHE_RESUME_URL_SCHEME") == VARIANTS[bundle_id], f"{name} 缺少当前包名的点击协议配置"
 
 
 def verify_app(path, bundle_id, signed):
@@ -34,8 +31,8 @@ def verify_app(path, bundle_id, signed):
     for product, identity in [(path, bundle_id), (widget, bundle_id + ".ShortplayResumeWidget")]:
         info = plistlib.loads((product / "Info.plist").read_bytes())
         assert info["CFBundleIdentifier"] == identity, "成品包名不匹配"
-        assert info["DanboResumeAppGroup"] == group, "成品共享组不匹配"
-        assert info["DanboResumeURLScheme"] == VARIANTS[bundle_id], "成品点击协议不匹配"
+        assert info["ZhenheResumeAppGroup"] == group, "成品共享组不匹配"
+        assert info["ZhenheResumeURLScheme"] == VARIANTS[bundle_id], "成品点击协议不匹配"
         assert info["CFBundleVersion"] == app_info["CFBundleVersion"], "主/扩展构建号不一致"
         assert info["CFBundleShortVersionString"] == app_info["CFBundleShortVersionString"], "主/扩展版本不一致"
         if signed:

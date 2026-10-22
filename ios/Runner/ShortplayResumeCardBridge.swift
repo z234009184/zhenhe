@@ -16,7 +16,7 @@ final class ShortplayResumeCardBridge {
   private var hasExternalPlaybackSample = false
 
   init(messenger: FlutterBinaryMessenger) {
-    channel = FlutterMethodChannel(name: "danbo/shortplay_resume_card", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "zhenhe/shortplay_resume_card", binaryMessenger: messenger)
     if #available(iOS 16.2, *) { manager = ShortplayResumeActivityManager() }
     channel.setMethodCallHandler { [weak self] call, result in
       Task { @MainActor in self?.handle(call, result: result) }
@@ -100,7 +100,7 @@ final class ShortplayResumeCardBridge {
 }
 
 extension Notification.Name {
-  static let shortplayResumeClick = Notification.Name("danbo.shortplay.resume.click")
+  static let shortplayResumeClick = Notification.Name("zhenhe.shortplay.resume.click")
 }
 
 @available(iOS 16.2, *)

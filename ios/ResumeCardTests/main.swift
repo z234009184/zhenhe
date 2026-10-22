@@ -49,32 +49,29 @@ check(ShortplayExternalPlaybackRoute.active(outputs: nil) == nil, "无法读取�
 check(ShortplayExternalPlaybackRoute.active(outputs: []) == nil, "空输出路由不能误判本地播放")
 check(ShortplayExternalPlaybackRoute.active(outputs: [.other]) == false, "本地或蓝牙输出不视为AirPlay")
 check(ShortplayExternalPlaybackRoute.active(outputs: [.other, .airPlay]) == true, "任一AirPlay输出均排除续播卡片")
-let url = URL(string: "danbo-shortplay://resume?token=\(token)")!
-check(ShortplayResumeLink.token(from: url, expectedScheme: "danbo-shortplay") == token, "解析受控恢复 URL")
-for bad in ["https://resume?token=\(token)", "danbo-shortplay://other?token=\(token)", "danbo-shortplay://resume/path?token=\(token)", "danbo-shortplay://resume?token=\(token)&url=https://evil", "danbo-shortplay://resume?token=\(token)&token=other", "danbo-shortplay://resume?token=../../x"] {
-  check(ShortplayResumeLink.token(from: URL(string: bad)!, expectedScheme: "danbo-shortplay") == nil, "拒绝非协议 URL")
+let url = URL(string: "com.zhenhe.app.shortplay://resume?token=\(token)")!
+check(ShortplayResumeLink.token(from: url, expectedScheme: "com.zhenhe.app.shortplay") == token, "解析受控恢复 URL")
+for bad in ["https://resume?token=\(token)", "com.zhenhe.app.shortplay://other?token=\(token)", "com.zhenhe.app.shortplay://resume/path?token=\(token)", "com.zhenhe.app.shortplay://resume?token=\(token)&url=https://evil", "com.zhenhe.app.shortplay://resume?token=\(token)&token=other", "com.zhenhe.app.shortplay://resume?token=../../x"] {
+  check(ShortplayResumeLink.token(from: URL(string: bad)!, expectedScheme: "com.zhenhe.app.shortplay") == nil, "拒绝非协议 URL")
 }
 let variants = [
-  ("com.danbo.dbxq", "com.danbo.dbxq.shortplay"),
-  ("com.danbo.dbxq1", "com.danbo.dbxq1.shortplay"),
-  ("com.danbo.dbxq2", "com.danbo.dbxq2.shortplay"),
-  ("com.danbo.dbxq3", "danbo-shortplay"),
+  ("com.zhenhe.app", "com.zhenhe.app.shortplay"),
 ]
 for (bundleID, scheme) in variants {
   let configuration = ShortplayResumeConfiguration(info: [
-    "DanboResumeAppGroup": "group.\(bundleID).shortplay", "DanboResumeURLScheme": scheme,
+    "ZhenheResumeAppGroup": "group.\(bundleID).shortplay", "ZhenheResumeURLScheme": scheme,
   ])!
   check(configuration.appGroup == "group.\(bundleID).shortplay", "共享目录属于当前包名")
   let ownURL = configuration.resumeURL(token: token)!
   check(ownURL.scheme == scheme, "卡片生成当前版本的点击入口")
   check(ShortplayResumeLink.token(from: ownURL, expectedScheme: scheme) == token, "当前版本可消费自己的卡片")
-  for (_, foreignScheme) in variants where foreignScheme != scheme {
+  for foreignScheme in ["com.zhenhe.app.other.shortplay", "com.zhenhe.app.test.shortplay", "com.zhenhe.app.invalid.shortplay"] {
     check(ShortplayResumeLink.token(from: ownURL, expectedScheme: foreignScheme) == nil, "多个版本同装时拒绝其他版本的入口")
   }
   check(ShortplayResumeLink.token(from: ownURL, expectedScheme: nil) == nil, "缺少构建配置时不接收任意版本的点击")
 }
-for info: [String: Any] in [[:], ["DanboResumeAppGroup": "", "DanboResumeURLScheme": "bad scheme"],
-  ["DanboResumeAppGroup": "$(DANBO_RESUME_APP_GROUP)", "DanboResumeURLScheme": "$(DANBO_RESUME_URL_SCHEME)"]] {
+for info: [String: Any] in [[:], ["ZhenheResumeAppGroup": "", "ZhenheResumeURLScheme": "bad scheme"],
+  ["ZhenheResumeAppGroup": "$(ZHENHE_RESUME_APP_GROUP)", "ZhenheResumeURLScheme": "$(ZHENHE_RESUME_URL_SCHEME)"]] {
   check(ShortplayResumeConfiguration(info: info) == nil, "缺失或未展开的构建配置不可静默回退到其他包名")
 }
 let suite = "resume-card-tests-\(UUID().uuidString)"

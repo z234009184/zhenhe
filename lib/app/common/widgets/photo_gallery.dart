@@ -268,7 +268,7 @@ class _PhotoGalleryViewState extends State<PhotoGalleryView> {
       ToastUtil.show('正在保存图片...');
 
       final dio = Dio();
-      final fileName = 'Danbo_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final fileName = 'Zhenhe_${DateTime.now().millisecondsSinceEpoch}.jpg';
 
       if (GetPlatform.isMobile) {
         // 移动端：使用 gal 保存到相册
@@ -317,7 +317,7 @@ class _PhotoGalleryViewState extends State<PhotoGalleryView> {
         }
 
         // 创建图片保存目录
-        final imageDir = Directory('${directory.path}/Danbo/Images');
+        final imageDir = Directory('${directory.path}/Zhenhe/Images');
         if (!await imageDir.exists()) {
           await imageDir.create(recursive: true);
         }

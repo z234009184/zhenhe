@@ -86,7 +86,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('缓存路由保留完整真实目录且首次进入不调用目录解析自检', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    final dir = await Directory.systemTemp.createTemp('danbo_offline_route_');
+    final dir = await Directory.systemTemp.createTemp('zhenhe_offline_route_');
     final cache = ShortplayCacheService(
       directory: dir,
       reader: NoReader(),

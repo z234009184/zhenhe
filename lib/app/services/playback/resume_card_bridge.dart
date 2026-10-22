@@ -14,7 +14,7 @@ abstract interface class ShortplayResumeCardBridge {
 }
 
 class MethodChannelShortplayResumeCard implements ShortplayResumeCardBridge {
-  static const _channel = MethodChannel('danbo/shortplay_resume_card');
+  static const _channel = MethodChannel('zhenhe/shortplay_resume_card');
   final _clicks = StreamController<void>.broadcast();
   final externalPlayback = RxnBool();
   MethodChannelShortplayResumeCard() {

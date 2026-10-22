@@ -84,7 +84,7 @@ struct ShortplayResumeWidget: Widget {
 private struct ResumeAppIcon: View {
   var body: some View {
     // 实时活动按图片原始点数限制渲染，资源使用 20pt 的 1x/2x/3x，不能放入 1024pt 原图。
-    Image("DanboBrand", bundle: .main)
+    Image("ZhenheBrand", bundle: .main)
       .renderingMode(.original)
       .resizable().scaledToFit().frame(width: 20, height: 20)
       .clipShape(RoundedRectangle(cornerRadius: 5))

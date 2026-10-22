@@ -28,7 +28,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channels = [
     'plugins.flutter.io/path_provider',
-    'danbo/pip',
+    'zhenhe/pip',
     'dev.fluttercommunity.plus/battery',
     'dev.fluttercommunity.plus/charging',
     'com.kurenai7968.volume_controller.method',
@@ -52,7 +52,7 @@ void main() {
   String? identity;
 
   setUpAll(() async {
-    root = await Directory.systemTemp.createTemp('danbo_player_resume_');
+    root = await Directory.systemTemp.createTemp('zhenhe_player_resume_');
     messenger.setMockMethodCallHandler(
       MethodChannel(channels[0]),
       (_) async => root.path,

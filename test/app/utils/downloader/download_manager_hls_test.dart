@@ -48,7 +48,7 @@ void main() {
   late ControlledHlsDownloader downloader;
 
   setUpAll(() async {
-    directory = await Directory.systemTemp.createTemp('danbo_hls_manager_');
+    directory = await Directory.systemTemp.createTemp('zhenhe_hls_manager_');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (_) async => directory.path);
     await GetStorage.init('HlsManagerTest');

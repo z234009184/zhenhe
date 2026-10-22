@@ -34,7 +34,7 @@ void main() {
 
   setUpAll(() async {
     directory = await Directory.systemTemp.createTemp(
-      'danbo_ad_filter_player_',
+      'zhenhe_ad_filter_player_',
     );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
@@ -63,7 +63,7 @@ void main() {
       ];
     pipCalls.clear();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('danbo/pip'), (
+        .setMockMethodCallHandler(const MethodChannel('zhenhe/pip'), (
           call,
         ) async {
           pipCalls.add(call);
@@ -76,7 +76,7 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 650));
     dio.close(force: true);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('danbo/pip'), null);
+        .setMockMethodCallHandler(const MethodChannel('zhenhe/pip'), null);
   });
   tearDownAll(() async {
     await storage.erase();
@@ -301,7 +301,7 @@ void main() {
     final entered = Completer<void>();
     final native = Completer<bool>();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('danbo/pip'), (
+        .setMockMethodCallHandler(const MethodChannel('zhenhe/pip'), (
           call,
         ) async {
           pipCalls.add(call);
@@ -335,7 +335,7 @@ void main() {
     final entered = Completer<void>();
     final native = Completer<bool>();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('danbo/pip'), (
+        .setMockMethodCallHandler(const MethodChannel('zhenhe/pip'), (
           call,
         ) async {
           pipCalls.add(call);

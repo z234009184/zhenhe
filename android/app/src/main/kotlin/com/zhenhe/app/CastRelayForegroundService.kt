@@ -1,4 +1,4 @@
-package com.danbo.danbo
+package com.zhenhe.app
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -15,7 +15,7 @@ class CastRelayForegroundService : Service() {
     companion object {
         private const val CHANNEL_ID = "cast_relay"
         private const val NOTIFICATION_ID = 4102
-        private const val ACTION_STOP = "com.danbo.danbo.STOP_CAST_RELAY"
+        private const val ACTION_STOP = "com.zhenhe.app.STOP_CAST_RELAY"
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(

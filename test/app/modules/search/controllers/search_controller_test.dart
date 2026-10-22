@@ -17,7 +17,7 @@ void main() {
 
   const pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
   final tempPath = Directory.systemTemp
-      .createTempSync('danbo_search_test')
+      .createTempSync('zhenhe_search_test')
       .path;
 
   late SearchXController controller;

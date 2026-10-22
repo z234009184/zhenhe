@@ -69,7 +69,7 @@ class MessageController extends GetxController {
   // 保存图片到本地
   Future<void> saveImageToLocal(String imageUrl) async {
     try {
-      final fileName = 'Danbo_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final fileName = 'Zhenhe_${DateTime.now().millisecondsSinceEpoch}.jpg';
 
       if (GetPlatform.isMobile) {
         // 移动端：使用 gal 保存到相册
@@ -115,7 +115,7 @@ class MessageController extends GetxController {
         }
 
         // 创建图片保存目录
-        final imageDir = Directory('${directory.path}/Danbo/Images');
+        final imageDir = Directory('${directory.path}/Zhenhe/Images');
         if (!await imageDir.exists()) {
           await imageDir.create(recursive: true);
         }

@@ -1,6 +1,6 @@
 {
-    "name": "danbo",
-    "short_name": "danbo",
+    "name": "帧盒文音",
+    "short_name": "帧盒文音",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

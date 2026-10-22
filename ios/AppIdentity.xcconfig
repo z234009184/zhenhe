@@ -1,6 +1,6 @@
-// 打包时只需将下面这一行切换为四个包名之一，主应用与扩展会一起切换。
-// 支持 com.danbo.dbxq、com.danbo.dbxq1、com.danbo.dbxq2、com.danbo.dbxq3。
-#include "BundleIds/com.danbo.dbxq3.xcconfig"
+// 主应用与扩展共用同一份应用标识配置。
+// 应用统一使用 com.zhenhe.app。
+#include "BundleIds/com.zhenhe.app.xcconfig"
 
-DANBO_RESUME_APP_GROUP = group.$(DANBO_APP_BUNDLE_IDENTIFIER).shortplay
-DANBO_RESUME_WIDGET_BUNDLE_IDENTIFIER = $(DANBO_APP_BUNDLE_IDENTIFIER).ShortplayResumeWidget
+ZHENHE_RESUME_APP_GROUP = group.$(ZHENHE_APP_BUNDLE_IDENTIFIER).shortplay
+ZHENHE_RESUME_WIDGET_BUNDLE_IDENTIFIER = $(ZHENHE_APP_BUNDLE_IDENTIFIER).ShortplayResumeWidget

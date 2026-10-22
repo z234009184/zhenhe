@@ -43,11 +43,11 @@ def main():
     parser.add_argument("--library-name", required=True)
     args = parser.parse_args()
     project = Path(__file__).resolve().parents[2]
-    frameworks = project / "build/macos/Build/Products/Debug/danbo.app/Contents/Frameworks"
+    frameworks = project / "build/macos/Build/Products/Debug/zhenhe.app/Contents/Frameworks"
     if not (frameworks / "Mpv.framework").exists():
         parser.error("请先执行 fvm flutter build macos --debug")
 
-    with tempfile.TemporaryDirectory(prefix="danbo-mpv-identity-") as directory:
+    with tempfile.TemporaryDirectory(prefix="zhenhe-mpv-identity-") as directory:
         root = Path(directory)
         shutil.copytree(frameworks / "Mpv.framework", root / "Mpv.framework", symlinks=True)
         source = root / "probe.c"

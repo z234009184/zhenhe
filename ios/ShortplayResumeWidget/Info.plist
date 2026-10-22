@@ -2,10 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>DanboResumeAppGroup</key>
-	<string>$(DANBO_RESUME_APP_GROUP)</string>
-	<key>DanboResumeURLScheme</key>
-	<string>$(DANBO_RESUME_URL_SCHEME)</string>
+	<key>ZhenheResumeAppGroup</key>
+	<string>$(ZHENHE_RESUME_APP_GROUP)</string>
+	<key>ZhenheResumeURLScheme</key>
+	<string>$(ZHENHE_RESUME_URL_SCHEME)</string>
 	<key>CFBundleDisplayName</key>
 	<string>短剧继续观看</string>
 	<key>CFBundleShortVersionString</key>

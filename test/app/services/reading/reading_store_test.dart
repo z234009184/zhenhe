@@ -12,7 +12,7 @@ void main() {
   late Directory root;
   late ReadingStore a;
   setUp(() async {
-    root = await Directory.systemTemp.createTemp('danbo-reading-test-');
+    root = await Directory.systemTemp.createTemp('zhenhe-reading-test-');
     a = await ReadingStore.open(root, 'account-a');
   });
   tearDown(() async => root.delete(recursive: true));

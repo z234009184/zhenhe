@@ -81,7 +81,7 @@ abstract final class WebviewAdBlocker {
   static UnmodifiableListView<UserScript> get initialUserScripts =>
       UnmodifiableListView([
         UserScript(
-          groupName: 'danbo-ad-blocker',
+          groupName: 'zhenhe-ad-blocker',
           injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
           forMainFrameOnly: false,
           source: _documentStartScript,

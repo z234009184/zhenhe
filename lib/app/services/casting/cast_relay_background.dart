@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 class CastRelayBackground {
-  static const MethodChannel _channel = MethodChannel('danbo/cast_relay');
+  static const MethodChannel _channel = MethodChannel('zhenhe/cast_relay');
 
   static void configure(Future<void> Function() onStopRequested) {
     if (!Platform.isAndroid) return;

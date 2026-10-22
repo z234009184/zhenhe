@@ -1,4 +1,4 @@
-package com.danbo.danbo
+package com.zhenhe.app
 
 import android.content.Intent
 import android.content.res.Configuration
@@ -15,8 +15,8 @@ class MainActivity : AudioServiceActivity() {
         }
     }
     
-    private val CHANNEL = "danbo/pip"
-    private val CAST_RELAY_CHANNEL = "danbo/cast_relay"
+    private val CHANNEL = "zhenhe/pip"
+    private val CAST_RELAY_CHANNEL = "zhenhe/cast_relay"
     private var pipManager: PictureInPictureManager? = null
     private var shortplayResumeCard: ShortplayResumeCardManager? = null
     

@@ -98,7 +98,7 @@ void main() {
     definition: definition,
   );
   setUp(() async {
-    dir = await Directory.systemTemp.createTemp('danbo_cache_test_');
+    dir = await Directory.systemTemp.createTemp('zhenhe_cache_test_');
     reader = Reader();
     service = ShortplayCacheService(
       directory: dir,

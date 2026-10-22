@@ -43,7 +43,7 @@ void main() {
       expect(result.status, PlayerScreenshotStatus.savedToGallery);
       expect(snapshotter.requestedWidth, 1920);
       expect(snapshotter.requestedHeight, 1080);
-      expect(saver.fileName, 'Danbo_Screenshot_20260718_223015_012');
+      expect(saver.fileName, 'Zhenhe_Screenshot_20260718_223015_012');
       expect(saver.savedBytes, Uint8List.fromList([1, 2, 3]));
     });
 
@@ -166,7 +166,7 @@ void main() {
 
     setUp(() async {
       downloadsDirectory = await Directory.systemTemp.createTemp(
-        'danbo_screenshot_test_',
+        'zhenhe_screenshot_test_',
       );
     });
 
@@ -191,16 +191,16 @@ void main() {
 
         final result = await saver.savePng(
           Uint8List.fromList([1, 2, 3]),
-          fileNameWithoutExtension: 'Danbo_Screenshot_20260718_223015_012',
+          fileNameWithoutExtension: 'Zhenhe_Screenshot_20260718_223015_012',
         );
 
         final savedFile = File(result.savedPath!);
         expect(result.savedToGallery, isFalse);
         expect(
           savedFile.path,
-          '${downloadsDirectory.path}${Platform.pathSeparator}Danbo'
+          '${downloadsDirectory.path}${Platform.pathSeparator}Zhenhe'
           '${Platform.pathSeparator}Screenshots${Platform.pathSeparator}'
-          'Danbo_Screenshot_20260718_223015_012.png',
+          'Zhenhe_Screenshot_20260718_223015_012.png',
         );
         expect(await savedFile.readAsBytes(), [1, 2, 3]);
         expect(gallery.callCount, 0);
@@ -221,7 +221,7 @@ void main() {
       await expectLater(
         saver.savePng(
           Uint8List.fromList([1, 2, 3]),
-          fileNameWithoutExtension: 'Danbo_Screenshot_test',
+          fileNameWithoutExtension: 'Zhenhe_Screenshot_test',
         ),
         throwsA(isA<PlayerScreenshotPermissionDeniedException>()),
       );

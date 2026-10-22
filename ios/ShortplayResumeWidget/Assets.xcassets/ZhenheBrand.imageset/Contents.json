@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "DanboBrand.png",
+      "filename": "ZhenheBrand.png",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "DanboBrand@2x.png",
+      "filename": "ZhenheBrand@2x.png",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "DanboBrand@3x.png",
+      "filename": "ZhenheBrand@3x.png",
       "idiom": "universal",
       "scale": "3x"
     }

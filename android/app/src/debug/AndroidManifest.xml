@@ -25,7 +25,7 @@
     <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions"/>
 
     <application
-        android:label="蛋蛋不语"
+        android:label="帧盒文音"
         android:name="${applicationName}"
         android:icon="@mipmap/appicon"
         android:usesCleartextTraffic="true">

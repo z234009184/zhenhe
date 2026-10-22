@@ -8,7 +8,7 @@
 	<string>C7LBEA692G</string>
 	<key>provisioningProfiles</key>
 	<dict>
-		<key>com.danbo.dbxq</key>
+		<key>com.zhenhe.app</key>
 		<string>ios_dis_provision_profile</string>
 	</dict>
 	<key>uploadBitcode</key>

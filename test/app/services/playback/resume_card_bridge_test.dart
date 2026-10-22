@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('danbo/shortplay_resume_card');
+  const channel = MethodChannel('zhenhe/shortplay_resume_card');
   const codec = StandardMethodCodec();
   late MethodChannelShortplayResumeCard bridge;
   setUp(() {

@@ -74,6 +74,13 @@ fail() {
   fi
 }
 
+# 跟踪文件 + 未忽略的未跟踪文件，且只保留磁盘上仍存在的（排除已删除但未暂存的）。
+list_files() {
+  git ls-files -co --exclude-standard -- "$@" 2>/dev/null | while IFS= read -r f; do
+    [ -e "$f" ] && printf '%s\n' "$f"
+  done
+}
+
 # 在扫描范围内搜索正则，去掉允许名单 token 后仍命中的行才算违规。
 # 参数：描述 正则 [-i] -- pathspec...
 scan() {
@@ -174,7 +181,7 @@ check_platform() {
     fail "iOS 定义 ZHENHE_APP_BUNDLE_IDENTIFIER = $APP_ID" "ios/ 下未找到该 xcconfig 赋值"
   fi
   local variants
-  variants=$(git ls-files -co --exclude-standard ios/BundleIds 2>/dev/null | grep -c '\.xcconfig$')
+  variants=$(list_files ios/BundleIds | grep -c '\.xcconfig$')
   if [ "$variants" -le 1 ]; then
     pass "iOS 只保留一个包名变体（ios/BundleIds 下 $variants 个）"
   else
@@ -243,7 +250,7 @@ check_branding() {
 check_scripts() {
   echo "▶ scripts（T11 打包脚本）"
   local paths
-  paths=$(git ls-files -co --exclude-standard scripts | grep -i 'danbo')
+  paths=$(list_files scripts | grep -i 'danbo')
   if [ -z "$paths" ]; then
     pass "scripts/ 下无 danbo 命名的文件"
   else
@@ -255,7 +262,7 @@ check_scripts() {
 check_residual() {
   echo "▶ residual（全仓残留）"
   local paths
-  paths=$(git ls-files -co --exclude-standard | grep -i 'danbo' |
+  paths=$(list_files | grep -i 'danbo' |
     grep -vE '^(docs|openspec|third_party)/' | grep -v '^\.git/')
   if [ -z "$paths" ]; then
     pass "文件路径不含 danbo"

@@ -16,7 +16,7 @@ import UIKit
 
   private func setupPictureInPicture(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(
-      name: "danbo/pip",
+      name: "zhenhe/pip",
       binaryMessenger: messenger
     )
     

@@ -39,8 +39,9 @@ void main() {
       throwsFormatException,
     );
     expect(
-      ReadingMediaSource.fromRow(comicRow()..['min_engine_version'] = 2)
-          .minEngineVersion,
+      ReadingMediaSource.fromRow(
+        comicRow()..['min_engine_version'] = 2,
+      ).minEngineVersion,
       2,
     );
   });
@@ -91,7 +92,7 @@ void main() {
   });
 
   test('漫画缓存、进度和清理在账号间隔离', () async {
-    final root = await Directory.systemTemp.createTemp('danbo-comic-test-');
+    final root = await Directory.systemTemp.createTemp('zhenhe-comic-test-');
     addTearDown(() => root.delete(recursive: true));
     final first = await ReadingStore.open(root, 'account-a');
     final second = await ReadingStore.open(root, 'account-b');

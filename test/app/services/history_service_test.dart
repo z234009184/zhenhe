@@ -16,7 +16,7 @@ void main() {
   const sharedPreferencesChannel = MethodChannel(
     'plugins.flutter.io/shared_preferences',
   );
-  final tempDir = Directory.systemTemp.createTempSync('danbo_history_test');
+  final tempDir = Directory.systemTemp.createTempSync('zhenhe_history_test');
 
   setUpAll(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

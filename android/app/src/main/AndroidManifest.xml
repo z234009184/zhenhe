@@ -45,7 +45,7 @@
 
 
     <application
-        android:label="蛋蛋不语"
+        android:label="帧盒文音"
         android:name="${applicationName}"
         android:icon="@mipmap/appicon"
         android:requestLegacyExternalStorage="true"

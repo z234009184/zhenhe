@@ -214,7 +214,7 @@ class PlatformPlayerScreenshotSaver implements PlayerScreenshotSaver {
       throw StateError('无法访问下载目录');
     }
     final screenshotsDirectory = Directory(
-      '${downloadsDirectory.path}${Platform.pathSeparator}Danbo'
+      '${downloadsDirectory.path}${Platform.pathSeparator}Zhenhe'
       '${Platform.pathSeparator}Screenshots',
     );
     await screenshotsDirectory.create(recursive: true);
@@ -331,7 +331,7 @@ class PlayerScreenshotService {
       final timestamp = DateFormat('yyyyMMdd_HHmmss_SSS').format(_now());
       final saveResult = await _saver.savePng(
         pngBytes,
-        fileNameWithoutExtension: 'Danbo_Screenshot_$timestamp',
+        fileNameWithoutExtension: 'Zhenhe_Screenshot_$timestamp',
       );
       if (saveResult.savedToGallery) {
         return const PlayerScreenshotResult(

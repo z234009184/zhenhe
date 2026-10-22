@@ -19,7 +19,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
   final tempPath = Directory.systemTemp
-      .createTempSync('danbo_search_view_test')
+      .createTempSync('zhenhe_search_view_test')
       .path;
 
   late SearchXController controller;

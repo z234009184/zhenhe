@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 class QrLoginPayload {
-  static const typeName = 'danbo_qr_login';
+  static const typeName = 'zhenhe_qr_login';
   static const currentVersion = 1;
 
   QrLoginPayload({

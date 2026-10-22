@@ -988,7 +988,7 @@ class SuperWebviewController extends GetxController with StateMixin<bool> {
         }
 
         // 创建图片保存目录
-        final imageDir = Directory('${directory.path}/Danbo/Images');
+        final imageDir = Directory('${directory.path}/Zhenhe/Images');
         if (!await imageDir.exists()) {
           await imageDir.create(recursive: true);
         }

@@ -6,7 +6,7 @@ import 'package:logger/logger.dart';
 
 /// 画中画服务
 class PictureInPictureService {
-  static const MethodChannel _channel = MethodChannel('danbo/pip');
+  static const MethodChannel _channel = MethodChannel('zhenhe/pip');
 
   // 单例模式
   static final PictureInPictureService _instance =

@@ -86,7 +86,7 @@
   - 验收：`scripts/check_fork_identity.sh package` 通过；analyze 的 error 数不高于改名前且无新增诊断类型；全量测试通过/失败数与改名前一致；`git diff --stat` 只含上述文件。
   - 前置：本仓库 Fork 后从未执行过 `pub get`，2026-10-22 已执行 `fvm flutter pub get`（未改动跟踪文件）后重新记录基线。
   - 结果（2026-10-22，Codex `gpt-6-luna`/`low`，未打回）：改动 349 个 Dart 文件 + `pubspec.yaml`，1111 行全部为 `package:danbo/`→`package:zhenhe/` 纯替换，残留 0；`check_fork_identity.sh package` 通过。analyze 前后均 356 项（error 2 均为 `third_party/umeng_common_sdk_compat/example` 原有、warning 9、info 345），逐条比对仅 6 条 `library_prefixes` 列号 +1（包名长 1 字符）；全量测试前后均 +1025 ~1 -1，唯一失败为原有的 `test/app/modules/shortplay/shortplay_share_view_test.dart`「窄屏大字体识别页可滚动且不溢出」。
-- [ ] **T8 平台标识改名**（`gpt-6.1-sol` / `medium`）：
+- [x] **T8 平台标识改名**（`gpt-6.1-sol` / `medium`）：
   - Android：`namespace`/`applicationId`、Kotlin 包目录、`AndroidManifest` label、自定义 scheme。
   - iOS：`AppIdentity.xcconfig` + `BundleIds/`、`DANBO_*` 变量改为 `ZHENHE_*`、App Group、Widget 扩展 ID、`CFBundleDisplayName`、URL Scheme `danbo` → `zhenhe`、`ExportOptions.plist`。
   - macOS：Bundle ID、`PRODUCT_NAME`、entitlements 中的 group。
@@ -102,6 +102,9 @@
     - Dart：平台通道 `danbo/pip`、`danbo/cast_relay`、`danbo/shortplay_resume_card` 改 `zhenhe/*`（原生侧同步，含 `danbo.shortplay.resume.click` 通知名）；文件名前缀 `Danbo_` → `Zhenhe_`、图片目录 `Danbo/Images` → `Zhenhe/Images`、截图目录 `Danbo` → `Zhenhe`；`danbo-ad-blocker`、`danbo_qr_login` 改 `zhenhe-*`/`zhenhe_*`；测试中的通道名、断言期望与临时目录前缀同步（含 `test/native/*.py`）。
     - **保持不变**：内部插件 `danbo_shortplay_native` 的通道 `danbo/shortplay_*` 与 `danbo-prewarm-` 前缀（插件原生侧约定，检查脚本已放行）；用户可见中文品牌文案（T10）；`main.dart` 标题等 `Danbo` 英文文案与注释（T10/T11）；签名、Team ID、权限声明、最低系统版本。
   - 验收：`scripts/check_fork_identity.sh package platform` 全部通过；`fvm flutter test --no-pub` 与 T7 结果一致（+1025 ~1 -1）；`bash android/scripts/test-shortplay-resume-card.sh`、`ios/ResumeCardTests` README 中的两条检查通过；`fvm flutter build apk --debug`、`fvm flutter build ios --debug --no-codesign`、`fvm flutter build macos --debug` 通过，并核对产物的包名/Bundle ID/显示名；Windows/Linux 本机无法构建，关联远程后看 workflow。
+  - 结果（2026-10-22，Codex `gpt-6.1-sol`/`medium`，未打回）：73 个文件变更（各平台工程、`lib/`、`test/`、`packaging/`、`.github/`），未越界改动 `third_party/`、`docs/`、签名与 Team ID。Codex 沙箱无法构建，构建由 Claude 完成：`check_fork_identity.sh package platform` 28 项通过；全量测试 +1025 ~1 -1（与基线一致）；Android 续播卡片 39 项、iOS 续播协议测试、`ios/ResumeCardTests/check_build.py --app` 通过；apk/iOS no-codesign/macOS Debug 均构建成功。产物核对：Android `com.zhenhe.app.debug`（原有 debug 后缀）、标签「帧盒文音」；iOS `com.zhenhe.app`「帧盒文音」，Widget `com.zhenhe.app.ShortplayResumeWidget`；macOS `com.zhenhe.app` `zhenhe.app`。
+  - Claude 补充：macOS `Info.plist` 原本没有 `CFBundleDisplayName`（旧项目 Dock 显示 `danbo`），补为「帧盒文音」后重建确认；修正 `check_fork_identity.sh` 把“已删除未暂存”的文件算入的问题。
+  - 遗留：Windows/Linux 未构建（等关联远程看 workflow）；`ios/ExportOptions.plist` 的 `teamID` 仍为旧团队 `C7LBEA692G`、`method` 为 app-store，签名环境待用户决定；Widget 品牌图仍是旧图（T10 换）。
 - [ ] **T9 后端与外部服务切换**（`gpt-6-luna` / `low`）：
   - `AppConstants.supabaseUrl`/`supabaseAnonKey` 换新值（Claude 提供，publishable key 可进仓库）；
   - 默认官网 `z234009184.github.io`（`AppConstants.defaultWebsite` 及 4 处硬编码回退）改为新地址或集中到常量；
@@ -136,3 +139,4 @@
 |---|---|---|---|
 | T6 验收脚本 | Claude 亲自完成 | 0 | `scripts/check_fork_identity.sh`，基线 37 项失败（符合预期） |
 | T7 Dart 包改名 | `gpt-6-luna` / `low` | 0 | 349 个 Dart 文件纯替换，analyze 与测试结果与改名前一致 |
+| T8 平台标识改名 | `gpt-6.1-sol` / `medium` | 0 | 73 个文件；构建因 Codex 沙箱限制由 Claude 执行，三平台通过；Claude 补 macOS 显示名 |

@@ -1,4 +1,4 @@
-package com.danbo.danbo
+package com.zhenhe.app
 
 import android.Manifest
 import android.app.Activity
@@ -29,9 +29,9 @@ import java.util.concurrent.Future
 /** 安静的影视与短剧续播入口，不持有播放器，也不启动前台服务。 */
 class ShortplayResumeCardManager(private val activity: Activity, private val channel: MethodChannel) {
     companion object {
-        const val CHANNEL = "danbo/shortplay_resume_card"
-        const val CLICK_ACTION = "com.danbo.danbo.SHORTPLAY_RESUME"
-        const val DELETE_ACTION = "com.danbo.danbo.SHORTPLAY_RESUME_DISMISS"
+        const val CHANNEL = "zhenhe/shortplay_resume_card"
+        const val CLICK_ACTION = "com.zhenhe.app.SHORTPLAY_RESUME"
+        const val DELETE_ACTION = "com.zhenhe.app.SHORTPLAY_RESUME_DISMISS"
         const val TOKEN_EXTRA = "shortplay_resume_token"
         const val PERMISSION_REQUEST = 48127
         private const val NOTIFICATION_ID = 48128

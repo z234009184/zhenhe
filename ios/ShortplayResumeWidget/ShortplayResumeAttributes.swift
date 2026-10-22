@@ -8,9 +8,9 @@ struct ShortplayResumeConfiguration {
   static var current: Self? { Self(info: Bundle.main.infoDictionary ?? [:]) }
 
   init?(info: [String: Any]) {
-    guard let group = info["DanboResumeAppGroup"] as? String,
+    guard let group = info["ZhenheResumeAppGroup"] as? String,
       group.hasPrefix("group."), group.range(of: "^[A-Za-z0-9.-]+$", options: .regularExpression) != nil,
-      let scheme = info["DanboResumeURLScheme"] as? String,
+      let scheme = info["ZhenheResumeURLScheme"] as? String,
       scheme.range(of: "^[a-z][a-z0-9+.-]*$", options: .regularExpression) != nil
     else { return nil }
     appGroup = group
