@@ -82,6 +82,9 @@
   - `residual` 还会命中无任务归属的根目录残留（`README.md`、`AGENTS.md`、`.cursor/rules/danbo-rules.mdc`、`.vscode/launch.json`、`.codex/environments/environment.toml`、`analysis_output.txt`、`build-all.yml`、`danbo-v0.9.3-wechat-cover.png`、`android/app/build.gradle.kts.bak`），`AGENTS.md` 由 T0 处理，其余并入 T11 收尾。
 - [ ] **T7 Dart 包改名**（`gpt-6-luna` / `low`）：`pubspec.yaml` 改 `name: zhenhe`、`description`；全仓 `package:danbo/` → `package:zhenhe/`（约 480 个文件，纯机械替换）；`fvm flutter pub get`。
   - 自检：`fvm flutter analyze --no-fatal-infos --no-fatal-warnings` 0 error；`fvm flutter test --reporter compact` 与改名前结果一致。
+  - 委派边界：只改 `pubspec.yaml` 的 `name`/`description`（`description: "帧盒文音：跨平台影音应用。"`）和 `*.dart` 中的 `package:danbo/`（`lib/` 151、`test/` 188、`integration_test/` 5、`scripts/` 5 个文件，共 1125 处）；不改 import 顺序和其他代码；不碰 `third_party/`、`docs/`、`openspec/`、`README.md`、`analysis_output.txt`、`scripts/check_fork_identity.sh`；不执行 `pub upgrade`/格式化全仓。
+  - 验收：`scripts/check_fork_identity.sh package` 通过；analyze 的 error 数不高于改名前且无新增诊断类型；全量测试通过/失败数与改名前一致；`git diff --stat` 只含上述文件。
+  - 前置：本仓库 Fork 后从未执行过 `pub get`，2026-10-22 已执行 `fvm flutter pub get`（未改动跟踪文件）后重新记录基线。
 - [ ] **T8 平台标识改名**（`gpt-6.1-sol` / `medium`）：
   - Android：`namespace`/`applicationId`、Kotlin 包目录、`AndroidManifest` label、自定义 scheme。
   - iOS：`AppIdentity.xcconfig` + `BundleIds/`、`DANBO_*` 变量改为 `ZHENHE_*`、App Group、Widget 扩展 ID、`CFBundleDisplayName`、URL Scheme `danbo` → `zhenhe`、`ExportOptions.plist`。
