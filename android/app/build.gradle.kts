@@ -87,8 +87,6 @@ dependencies {
     implementation("androidx.multidex:multidex:2.0.1") // 更新新版依赖
     implementation("androidx.recyclerview:recyclerview:1.2.0")
     implementation("androidx.annotation:annotation:1.3.0") // 替代 support-annotations
-    implementation("com.umeng.umsdk:common:9.3.8")//必选
-    implementation("com.umeng.umsdk:asms:1.2.2")
 }
 
 flutter {

@@ -50,7 +50,6 @@ import 'app/utils/network/http_manager.dart';
 import 'app/utils/upgrade_manager.dart';
 import 'app/utils/skip_time_manager.dart';
 import 'app/utils/tv_remote_manager.dart';
-import 'package:umeng_common_sdk/umeng_common_sdk.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'app/utils/network/http_overrides.dart';
@@ -316,8 +315,6 @@ class AppSession extends GetxService with WidgetsBindingObserver {
 
     await refreshConnectivity(force: true, showOfflineToast: true);
 
-    initUmeng();
-
     isLargeScreenDevice = AppUtil.isLargeScreenDevice();
 
     // 全局设置 从存储中获取
@@ -575,17 +572,6 @@ class AppSession extends GetxService with WidgetsBindingObserver {
     }
   }
 
-  Future<void> initUmeng() async {
-    if (GetPlatform.isMobile) {
-      UmengCommonSdk.initCommon(
-        AppConstants.umengAndroidKey,
-        AppConstants.umengIosKey,
-        AppConstants.umengChannel,
-      );
-      UmengCommonSdk.setPageCollectionModeAuto();
-    }
-  }
-
   void switchPlayer() {
     // 根据播放器类型配置后端
     if (playerType.value == AppConstants.playerTypeStandard) {
@@ -759,7 +745,7 @@ class AppSession extends GetxService with WidgetsBindingObserver {
     if (email?.isBlank == true || pwd?.isBlank == true) return;
     final User? user = supabase.client.auth.currentUser;
     if (user == null) return;
-    final updates = {'id': user.id, 'email': email, 'password': pwd};
+    final updates = {'id': user.id, 'email': email};
     try {
       await supabase.client.from('profiles').upsert(updates);
     } on PostgrestException catch (e) {
@@ -851,9 +837,6 @@ class AppSession extends GetxService with WidgetsBindingObserver {
     try {
       unawaited(_removeDeviceSession());
       await supabase.client.auth.signOut();
-      if (GetPlatform.isMobile) {
-        UmengCommonSdk.onProfileSignOff();
-      }
     } on AuthException catch (error) {
       ToastUtil.show(error.message);
     } catch (error) {
@@ -1203,7 +1186,7 @@ class AppSession extends GetxService with WidgetsBindingObserver {
   }
 
   Future<String> getLiveM3uUrl() async {
-    String defaultM3u = 'https://danboxingqiu.cn/iptv.m3u';
+    const defaultM3u = AppConstants.defaultLiveM3uUrl;
     try {
       Map<String, dynamic> resMap = await supabase.client
           .from('config2')
@@ -1212,7 +1195,7 @@ class AppSession extends GetxService with WidgetsBindingObserver {
       String? m3uUrl = isVipUser.value
           ? resMap['live_m3u']
           : resMap['live_m3u_little'];
-      return m3uUrl ?? defaultM3u;
+      return m3uUrl?.trim() ?? defaultM3u;
     } catch (e) {
       logger.e(e.toString());
       return defaultM3u;
@@ -1222,6 +1205,7 @@ class AppSession extends GetxService with WidgetsBindingObserver {
   Future<Map<String, List<M3uItem>>> fetchLiveDetail({
     required String m3uUrl,
   }) async {
+    if (m3uUrl.trim().isEmpty) return {};
     try {
       String m3uString = await http.get(
         m3uUrl,

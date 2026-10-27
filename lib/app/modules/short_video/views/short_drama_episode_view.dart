@@ -1,3 +1,5 @@
+import 'package:zhenhe/app/utils/toast_util.dart';
+import 'package:zhenhe/app/utils/app_constants.dart';
 import 'package:zhenhe/app/design/colors/app_colors.dart';
 import 'package:zhenhe/app/modules/short_video/controllers/short_drama_episode_controller.dart';
 import 'package:zhenhe/app/modules/short_video/controllers/short_drama_player_controller.dart';
@@ -92,7 +94,11 @@ class _EpisodePageViewState extends State<_EpisodePageView> {
   }
 
   Future<void> _share() async {
-    final website = app.config?.webside ?? 'https://z234009184.github.io';
+    final website = app.config?.webside ?? AppConstants.defaultWebsite;
+    if (website.trim().isEmpty) {
+      ToastUtil.show('暂未开放');
+      return;
+    }
     await SharePlus.instance.share(
       ShareParams(
         text:

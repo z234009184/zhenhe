@@ -1,3 +1,4 @@
+import 'package:zhenhe/app/utils/app_constants.dart';
 import 'package:zhenhe/app_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
@@ -69,12 +70,12 @@ class UpgradeManager {
       title: '发现新版本（测试）',
       content: '1. 这是一条测试更新内容\n2. 用于验证更新对话框 UI\n3. 测试下载进度显示\n4. 测试失败后官网跳转',
       isForce: false,
-      androidUrl: 'https://danboxq.lanzouq.com/iTlFT3pbqdrg',
-      macosUrl: 'https://danboxq.lanzouq.com/i48843pbqmtc',
-      macosIntelUrl: 'https://danboxq.lanzouq.com/if07V3pbqp7i',
-      windowsUrl: 'https://danboxq.lanzouq.com/iNVid3pbqqfc',
-      iosTestflightUrl: 'https://testflight.apple.com/join/aX6mrETv',
-      websiteUrl: app.config?.webside ?? 'https://danboxq.github.io',
+      androidUrl: '',
+      macosUrl: '',
+      macosIntelUrl: '',
+      windowsUrl: '',
+      iosTestflightUrl: '',
+      websiteUrl: AppConstants.defaultWebsite,
     );
 
     _showUpgradeDialog(mockInfo);

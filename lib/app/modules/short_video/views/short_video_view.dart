@@ -1,3 +1,5 @@
+import 'package:zhenhe/app/utils/toast_util.dart';
+import 'package:zhenhe/app/utils/app_constants.dart';
 import 'dart:async';
 
 import 'package:zhenhe/app/common/liquid_glass_widget.dart';
@@ -306,7 +308,11 @@ class _RecommendationFeedState extends State<_RecommendationFeed> {
   }
 
   Future<void> _share(MovieDetailEntity drama) async {
-    final website = app.config?.webside ?? 'https://z234009184.github.io';
+    final website = app.config?.webside ?? AppConstants.defaultWebsite;
+    if (website.trim().isEmpty) {
+      ToastUtil.show('暂未开放');
+      return;
+    }
     await SharePlus.instance.share(
       ShareParams(text: '我正在蛋播看《${drama.vodName ?? '短剧'}》\n下载与了解蛋播：$website'),
     );

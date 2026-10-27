@@ -40,7 +40,7 @@ class MessageController extends GetxController {
 
       currentUser = await app.getProfile();
       final rows = await app.supabase.client
-          .from('profiles')
+          .from('profiles_public')
           .select('id,username,avatar_url,website,gender')
           .order('updated_at', ascending: false)
           .limit(100);

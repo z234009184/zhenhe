@@ -1,3 +1,4 @@
+import 'package:zhenhe/app/utils/toast_util.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -85,10 +86,7 @@ class UpdateDialog extends StatelessWidget {
             height: 56,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [
-                  AppColors.primary,
-                  AppColors.primary.withOpacity(0.8),
-                ],
+                colors: [AppColors.primary, AppColors.primary.withOpacity(0.8)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -246,9 +244,9 @@ class UpdateDialog extends StatelessWidget {
             progress.errorMessage?.contains('REQUEST_INSTALL_PACKAGES') == true;
         final isStoragePermissionError =
             progress.errorMessage?.contains('存储权限') == true;
-        final isSpaceError =
-            progress.errorMessage?.contains('存储空间不足') == true;
-        final canGoToSettings = isInstallPermissionError || isStoragePermissionError;
+        final isSpaceError = progress.errorMessage?.contains('存储空间不足') == true;
+        final canGoToSettings =
+            isInstallPermissionError || isStoragePermissionError;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -312,13 +310,22 @@ class UpdateDialog extends StatelessWidget {
                 ),
               ),
             ],
-            if (!canGoToSettings && !isSpaceError && controller.updateInfo?.websiteUrl != null) ...[
+            if (!canGoToSettings &&
+                !isSpaceError &&
+                controller.updateInfo?.websiteUrl != null) ...[
               const SizedBox(height: 12),
               GestureDetector(
                 onTap: () async {
                   final url = controller.updateInfo!.websiteUrl!;
+                  if (url.trim().isEmpty) {
+                    ToastUtil.show('暂未开放');
+                    return;
+                  }
                   if (await canLaunchUrl(Uri.parse(url))) {
-                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                    await launchUrl(
+                      Uri.parse(url),
+                      mode: LaunchMode.externalApplication,
+                    );
                   }
                 },
                 child: Container(
@@ -326,7 +333,9 @@ class UpdateDialog extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppColors.primary.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+                    border: Border.all(
+                      color: AppColors.primary.withOpacity(0.3),
+                    ),
                   ),
                   child: Row(
                     children: [
@@ -414,7 +423,7 @@ class UpdateDialog extends StatelessWidget {
             progress.errorMessage?.contains('安装权限') == true ||
             progress.errorMessage?.contains('REQUEST_INSTALL_PACKAGES') == true;
         final hasDownloadedFile = progress.filePath != null;
-        
+
         if (isInstallPermissionError && hasDownloadedFile) {
           text = '重试安装';
           onPressed = () {

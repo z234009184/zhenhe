@@ -481,7 +481,11 @@ class ProfileController extends GetxController {
 
   /// 显示分享对话框
   void _showShareDialog() {
-    final home = app.config?.webside ?? 'https://z234009184.github.io';
+    final home = app.config?.webside ?? AppConstants.defaultWebsite;
+    if (home.trim().isEmpty) {
+      ToastUtil.show('暂未开放');
+      return;
+    }
 
     Get.bottomSheet(
       Container(
@@ -842,7 +846,11 @@ $url
   }
 
   void onAifadian() async {
-    final url = 'https://afdian.com/a/danbo';
+    const url = AppConstants.sponsorUrl;
+    if (url.trim().isEmpty) {
+      ToastUtil.show('暂未开放');
+      return;
+    }
     Get.toNamed(Routes.SUPER_WEBVIEW, arguments: url);
   }
 
@@ -869,7 +877,11 @@ $url
 
   void onTapDanboWeb() async {
     HapticFeedback.lightImpact();
-    final home = app.config?.webside ?? 'https://z234009184.github.io';
+    final home = app.config?.webside ?? AppConstants.defaultWebsite;
+    if (home.trim().isEmpty) {
+      ToastUtil.show('暂未开放');
+      return;
+    }
     Get.toNamed(Routes.SUPER_WEBVIEW, arguments: home);
   }
 

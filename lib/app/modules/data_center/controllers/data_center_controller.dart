@@ -11,12 +11,17 @@ class DataCenterController extends GetxController {
     super.onInit();
     requestData();
   }
-  
+
   Future<void> requestData() async {
     try {
-      Map<String, dynamic> resMap = await app.supabase.client.from('data_center').select().single();
+      Map<String, dynamic> resMap = await app.supabase.client
+          .from('data_center')
+          .select()
+          .single();
       entity = DataCenterEntity.fromJson(resMap);
-      int usersCount = await app.supabase.client.from('profiles').count();
+      int usersCount = await app.supabase.client
+          .from('profiles_public')
+          .count();
       entity.accounts = usersCount;
       update();
     } on PostgrestException catch (e) {
@@ -25,7 +30,4 @@ class DataCenterController extends GetxController {
       logger.e(e.toString());
     }
   }
-
-
-  
 }

@@ -22,11 +22,6 @@ class AppConstants {
   static const String supabaseAnonKey =
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzg1NjY4MjcyLCJleHAiOjE5NDMzNDgyNzJ9.A4jaTTpK20G2IlA7r7TA7k25MT-4avPx5GCrknXmGzo';
 
-  /// 友盟统计 AppKey
-  static const String umengAndroidKey = '5ede12b90cafb291830003ab';
-  static const String umengIosKey = '5ede13260cafb2b85c00003a';
-  static const String umengChannel = 'Umeng';
-
   // ==================== 播放器相关 ====================
   /// 播放速度选项
   static const List<double> playbackSpeeds = [
@@ -142,14 +137,20 @@ class AppConstants {
 
   // ==================== 其他常量 ====================
   /// 默认网站地址
-  static const String defaultWebsite = 'https://z234009184.github.io';
+  static const String defaultWebsite = '';
+
+  /// 赞助入口，未配置时不跳转。
+  static const String sponsorUrl = '';
+
+  /// 默认直播源，未配置时显示无直播源。
+  static const String defaultLiveM3uUrl = '';
 
   /// 默认用户昵称
   static const String defaultUserName = '我是小白';
 
   /// 默认头像地址
   static const String defaultAvatarUrl =
-      'https://api.dicebear.com/7.x/adventurer/png?seed=danbo_default';
+      'https://api.dicebear.com/7.x/adventurer/png?seed=zhenhe_default';
 
   /// 默认描述
   static const String defaultDescription = '今天天气真好,我有点想你了.';

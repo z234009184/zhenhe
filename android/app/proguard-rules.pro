@@ -176,9 +176,3 @@ public static valueOf(java.lang.String);
 
 -keep class com.meishu.sdk.**{*;}
 -keep class com.sxwl.ads.** {*;}
-
-# 友盟 SDK 内部和 Flutter 插件会通过反射检查类名，release 混淆时必须保留。
--keep class com.umeng.** { *; }
--keep class com.uc.** { *; }
--dontwarn com.umeng.**
--dontwarn com.uc.**

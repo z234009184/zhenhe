@@ -6,12 +6,6 @@ allprojects {
         mavenCentral()
     }
 
-    configurations.all {
-        resolutionStrategy {
-            force("com.umeng.umsdk:common:9.3.8")
-            force("com.umeng.umsdk:asms:1.2.2")
-        }
-    }
 }
 
 val newBuildDir: Directory = rootProject.layout.buildDirectory.dir("../../build").get()

@@ -172,7 +172,7 @@ class LiveController extends GetxController with GetTickerProviderStateMixin {
       errorMessage.value = '';
 
       String? m3uUrl = await _getM3uUrl();
-      if (m3uUrl == null || m3uUrl.isEmpty) {
+      if (m3uUrl == null || m3uUrl.trim().isEmpty) {
         errorMessage.value = '暂无直播源';
         isLoading.value = false;
         return;
@@ -270,7 +270,10 @@ class LiveController extends GetxController with GetTickerProviderStateMixin {
       if (app.isReviewing.isFalse) {
         m3uUrl = await app.getLiveM3uUrl();
       }
-      if (m3uUrl == null || m3uUrl.isEmpty) return;
+      if (m3uUrl == null || m3uUrl.trim().isEmpty) {
+        errorMessage.value = '暂无直播源';
+        return;
+      }
 
       final fetchedData = await app.fetchLiveDetail(m3uUrl: m3uUrl);
       liveMapList.value = groupChannelsByTvgId(fetchedData);
