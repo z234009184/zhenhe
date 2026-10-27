@@ -234,6 +234,10 @@ check_backend() {
   else
     pass "AppConstants.supabaseAnonKey 已更换"
   fi
+  scan "不含旧品牌外部地址（官网/下载/赞助/TestFlight/直播源）" 'danboxq|danboxingqiu|afdian\.com/a/danbo|aX6mrETv' -i -- lib test
+  # 新库 profiles 仅本人可读（T2），他人资料与用户数须经 profiles_public 视图；且不再向 profiles 写密码。
+  scan "用户列表与用户数改查 profiles_public" "from\\('profiles'\\)" -- lib/app/modules/message/controllers/message_controller.dart lib/app/modules/data_center/controllers/data_center_controller.dart
+  scan "不再向 profiles 写入 password" "'password':[[:space:]]*pwd" -- lib/app_session.dart
   scan "不再使用友盟（umeng）" 'umeng' -i -- lib test pubspec.yaml android ios macos
   if [ -e third_party/umeng_common_sdk_compat ]; then
     fail "已移除 third_party/umeng_common_sdk_compat" "目录仍存在"

@@ -105,12 +105,14 @@
   - 结果（2026-10-22，Codex `gpt-6.1-sol`/`medium`，未打回）：73 个文件变更（各平台工程、`lib/`、`test/`、`packaging/`、`.github/`），未越界改动 `third_party/`、`docs/`、签名与 Team ID。Codex 沙箱无法构建，构建由 Claude 完成：`check_fork_identity.sh package platform` 28 项通过；全量测试 +1025 ~1 -1（与基线一致）；Android 续播卡片 39 项、iOS 续播协议测试、`ios/ResumeCardTests/check_build.py --app` 通过；apk/iOS no-codesign/macOS Debug 均构建成功。产物核对：Android `com.zhenhe.app.debug`（原有 debug 后缀）、标签「帧盒文音」；iOS `com.zhenhe.app`「帧盒文音」，Widget `com.zhenhe.app.ShortplayResumeWidget`；macOS `com.zhenhe.app` `zhenhe.app`。
   - Claude 补充：macOS `Info.plist` 原本没有 `CFBundleDisplayName`（旧项目 Dock 显示 `danbo`），补为「帧盒文音」后重建确认；修正 `check_fork_identity.sh` 把“已删除未暂存”的文件算入的问题。
   - 遗留：Windows/Linux 未构建（等关联远程看 workflow）；`ios/ExportOptions.plist` 的 `teamID` 仍为旧团队 `C7LBEA692G`、`method` 为 app-store，签名环境待用户决定；Widget 品牌图仍是旧图（T10 换）。
-- [ ] **T9 后端与外部服务切换**（`gpt-6-luna` / `low`）：
-  - `AppConstants.supabaseUrl`/`supabaseAnonKey` 换新值（Claude 提供，publishable key 可进仓库）；
-  - 默认官网 `z234009184.github.io`（`AppConstants.defaultWebsite` 及 4 处硬编码回退）改为新地址或集中到常量；
-  - 头像默认 seed、更新检查地址、分享文案中的品牌名；
-  - 友盟：没有新 Key 前先门禁关闭初始化，不能继续上报到旧 Key。
-  - 自检：T6 脚本通过；相关单测通过。
+- [ ] **T9 后端与外部服务切换**（`gpt-6-astra` / `medium`）：
+  - Claude 已完成（2026-10-27）：`AppConstants.supabaseUrl` 改为 `https://supabase.zhenhewenyin.top/`，`supabaseAnonKey` 换为新服务器 `ANON_KEY`（legacy JWT，role=anon，与 T3 公网验证所用一致）；`check_fork_identity.sh backend` 新增旧品牌外部地址、`profiles_public`、不写密码三项检查。
+  - **委派规格**：
+    - 移除友盟：`pubspec.yaml` 删 `umeng_common_sdk`；`git rm -r third_party/umeng_common_sdk_compat`；`lib/app_session.dart` 删 import、`initUmeng()` 及调用、`onProfileSignOff()` 调用；`AppConstants` 删 `umeng*` 常量；`android/app/build.gradle.kts` 删 `com.umeng.umsdk` 依赖、`android/build.gradle.kts` 删对应 `force`、`proguard-rules.pro` 删 umeng 规则；执行 `fvm flutter pub get`。`ios/Podfile.lock` 由 Claude 构建时重新生成。
+    - 旧地址集中为常量并置空（用户未给新值，采用推荐方案）：`AppConstants.defaultWebsite = ''`，4 处 `?? 'https://z234009184.github.io'` 改用该常量；新增 `AppConstants.sponsorUrl = ''`（替换 `afdian.com/a/danbo`）、`AppConstants.defaultLiveM3uUrl = ''`（替换 `getLiveM3uUrl()` 中的旧直播源）。外链入口遇到空地址时 `ToastUtil.show('暂未开放')` 不跳转；`getLiveM3uUrl()` 在 config2 无值且默认为空时返回空串，调用方须按“无直播源”处理而不是请求空 URL。`upgrade_manager.dart` 的 `debugTestUpdate()`（仅 Debug）中旧下载链接改为空串、`websiteUrl` 用 `AppConstants.defaultWebsite`。默认头像 seed `danbo_default` 改 `zhenhe_default`。
+    - 配合新库 RLS（T2）：`message_controller.dart` 用户列表改查 `profiles_public`；`data_center_controller.dart` 用户数改统计 `profiles_public`；`updateProfileAccount()` 的 upsert 去掉 `password`（保留 `id`、`email`）。
+    - 不做：用户可见中文品牌文案（T10）；扫码登录本地明文密码（另行评估）；数据库 `config` 中的旧值（等用户提供新值）。
+  - 验收：`scripts/check_fork_identity.sh package platform backend` 全部通过；analyze 的 error 从 2 降为 0（两处 umeng example 随目录删除），且无新增 warning/info；全量测试除原有失败外全部通过（umeng 测试随目录删除）；为空地址提示、空直播源分支补单元测试；`fvm flutter build apk --debug`、`ios --debug --no-codesign`、`macos --debug` 通过；启动 App 确认请求只打到 `supabase.zhenhewenyin.top`（T12 冒烟再全面验证）。
 - [ ] **T10 文案与图标**（`gpt-6-luna` / `low`）：用户可见的「蛋播/danbo」文案改为「帧盒文音」；App 图标、启动图先用占位图（用户提供正式素材后替换）。
 - [ ] **T11 打包脚本**（`gpt-6-luna` / `low`）：`scripts/build-danbo.sh`、`build_danbo.py` 改名为 zhenhe 版本，输出目录改为 `~/Downloads/帧盒文音安装包/`；Android 签名改为读取新的 `key.properties`（新 keystore 由用户生成，不入库）。
 - [ ] **T12 跑通验证**（Claude）：

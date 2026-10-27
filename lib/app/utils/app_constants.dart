@@ -16,11 +16,11 @@ class AppConstants {
 
   // ==================== 网络相关 ====================
   /// Supabase 服务器地址
-  static const String supabaseUrl = 'http://38.76.202.248:8000/';
+  static const String supabaseUrl = 'https://supabase.zhenhewenyin.top/';
 
   /// Supabase 匿名密钥
   static const String supabaseAnonKey =
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzQ5NjU3NjAwLCJleHAiOjE5MDc0MjQwMDB9.ZvM46YdsMqk6eW85lg-nJG2JqEr-HK80TilGQDbLCM8';
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzg1NjY4MjcyLCJleHAiOjE5NDMzNDgyNzJ9.A4jaTTpK20G2IlA7r7TA7k25MT-4avPx5GCrknXmGzo';
 
   /// 友盟统计 AppKey
   static const String umengAndroidKey = '5ede12b90cafb291830003ab';
