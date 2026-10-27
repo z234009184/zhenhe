@@ -153,6 +153,38 @@ check_bundle_ids() {
   fi
 }
 
+# 旧项目图标文件的 SHA-1 指纹（T10b 前的 28 个图标/启动图/小组件品牌图）。
+readonly OLD_ICON_SHAS="01480d04a700702ce43f7aa4716aca4e4133afe6 0322e4c518014094ed2c99d9628d2ef97be26f14 09e8116d41fd01d1833b8abeeac2432f29a732df 2476313aa0aa1495c403a7e4fcd1a5bd497bdcec 293b2825c89d2abd4b17e2f5ac30c30f5ba3724f 30c191b148e071d77027b273e3561c5fb830fbcd 3579e9de38dd79ac73889eef2d0c4a21424dfcf9 43dcada8f4a072b8f80b55e708750adb22c993bd 44fa28fa033467b5c36dea4fb1bd6b32c68b5bc5 5c1b425945e90cdefe220d5a17969cd33549e8e2 613a0486109f718abddaae6b39e49ad3fbee8492 61a67757ed3e0129ddccda6e9fa0df255ee92962 6227b6d0855993fa6405a1a82b66a5d3d3b041d0 6d7757f577761df5c82c9f0833b48d20098e673b 70adb9602667790e7721f83cd2b8f1ced7799b56 8ebfc904ef64ba7e31090996babc64e212542d91 9a193da5a4e84248c507a4714b0fe3d55fb2c229 9fbdaf552f93eb2bebd16c2efb27a0d7e2099899 a4759db21d09fed87f4841bb4fca88b532ebb5d7 a8044cae56587f27111b8249b1c72a0331fd1a10 afcb011cfe6b924f202ee9544f17f631b32a01b1 b3fc122b12b47f9925deaf8158a8e630b610d622 ba78bfa00ba94149c9864a7082e39fd7211922a6 bcf1efec0dd90e584781bb3cc2a7183ef1743922 e1c09e35e9fdf92687ec67eddaf41a9cd7a743dd e28e493a7357cd5d2ff5118fea906b38ef24c117 ec156766f8d77e967f35bdc122336b46d7067998 f99e9e49e4ed44fe08f0ce40745c61da429088ad"
+
+check_icons_replaced() {
+  local files f sum bad="" n=0
+  files=$(list_files 'android/app/src/main/res/mipmap-*/*.png' 'ios/Runner/Assets.xcassets/*.png' \
+    'ios/ShortplayResumeWidget/Assets.xcassets/*.png' 'macos/Runner/Assets.xcassets/*.png' \
+    'web/icons/*.png' web/favicon.png windows/runner/resources/app_icon.ico 'assets/images/*.png')
+  while IFS= read -r f; do
+    [ -z "$f" ] && continue
+    n=$((n + 1))
+    sum=$(shasum "$f" | cut -d' ' -f1)
+    case " $OLD_ICON_SHAS " in *" $sum "*) bad="$bad$f"$'\n' ;; esac
+  done <<< "$files"
+  if [ -z "$bad" ]; then
+    pass "图标、启动图与品牌图均已替换（检查 $n 个文件）"
+  else
+    fail "图标、启动图与品牌图均已替换" "${bad%$'\n'}（仍为旧图）"
+  fi
+}
+
+# App Store / iOS 要求 1024 图标不透明。
+check_ios_app_icon() {
+  local icon=ios/Runner/Assets.xcassets/AppIcon.appiconset/AppIcon.png info
+  info=$(sips -g pixelWidth -g pixelHeight -g hasAlpha "$icon" 2>/dev/null | awk '/pixelWidth|pixelHeight|hasAlpha/{printf "%s ", $2}')
+  if [ "$info" = "1024 1024 no " ]; then
+    pass "iOS AppIcon 为 1024×1024 且不透明"
+  else
+    fail "iOS AppIcon 为 1024×1024 且不透明" "$icon：宽 高 透明 = $info"
+  fi
+}
+
 check_package() {
   echo "▶ package（T7 Dart 包名）"
   expect_lines "pubspec.yaml name 为 $BINARY_NAME" pubspec.yaml '^name:' "name: $BINARY_NAME"
@@ -255,6 +287,9 @@ check_branding() {
   scan "不再引导搜索/关注公众号" '公众号' -- lib
   scan "lib 中无 danbo 字样（含英文文案与注释）" 'danbo' -i -- lib
   scan "不再引用旧品牌蛋形 logo" 'logo_egg' -- lib ios/Runner android/app/src/main macos/Runner
+  scan "不再使用蛋形加载动画与蛋形图标" 'egg_loading|LoadingEggWidget|Icons\.egg' -- lib
+  check_icons_replaced
+  check_ios_app_icon
 }
 
 check_scripts() {

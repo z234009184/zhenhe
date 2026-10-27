@@ -124,7 +124,13 @@
     - 不做：图标/logo/启动图（T10b）；蛋形 loading 动画 `assets/other/egg_loading.json` 与 `Icons.egg_rounded`（随 T10b 处理）；内部插件 `danbo_shortplay_native` 相关标识。
     - 验收：`scripts/check_fork_identity.sh branding backend` 中除「不再引用旧品牌蛋形 logo」外全部通过，`package platform` 保持通过；analyze 无新增诊断；全量测试除原有失败外通过（`vip_admin_controller_test` 输入样例中的旧品牌名可同步改为帧盒文音）。
     - 结果（2026-10-27，Codex `gpt-6.1-terra`/`low`，未打回）：37 个文件（`lib/` 32、iOS 小组件、macOS Info.plist、3 个测试只改期望文案、1 个 T9 测试跟随方法改名）；另删除数据中心页「公众号粉丝数」一行（旧公众号数据）。Claude 验收：身份检查 42 项中仅 T10b 的蛋形 logo 一项未通过；analyze 0 error / 9 warning / 342 info；全量测试 +1033 ~1 -1（与基线一致）。首轮全量测试另有 `test/app/services/casting/cast_service_test.dart`「Android 首选无设备时先释放再启动 Dart Provider」失败，单独连跑 5 次均通过、本次未改投屏代码，再跑全量恢复基线，判定为并发下的不稳定用例（记入遗留）。
-  - **T10b 图标与 logo**（待 T10a 验收后规划）：从新图标生成 Android mipmap、iOS/macOS AppIcon、Windows `app_icon.ico`、Web 图标与 favicon；新 `assets/images/app_logo.png` 替换 9 处 `logo_egg.png` 与 iOS 启动图、续播小组件品牌图；蛋形 loading 动画与 `Icons.egg_rounded` 换成中性样式；原图移入 `assets/branding/` 并删除根目录图片。
+  - **T10b 图标与 logo**（`gpt-6.1-terra` / `high`）：
+    - 原图：根目录 `ChatGPT 图像 2026年10月27日 19_09_18.png`（1254×1254、不透明）`git mv`/移动为 `assets/branding/zhenhe_app_icon_source.png`；`assets/images/zhenhe_app_icon_concept_1024.png` 移为 `assets/branding/zhenhe_app_icon_concept_1024.png`（`assets/branding/` 不在 pubspec assets 中，不打进包）。
+    - 新增可重复执行的 `scripts/generate_brand_assets.sh`（只用 macOS 自带 `sips`；圆角透明版用 `swift` 脚本或同等系统工具生成，不新增 pub/pip 依赖），以源图生成两种母版：**满版不透明**（图标）与**圆角透明**（圆角半径约 22%，用于 logo/启动图/小组件）。以后换正式素材只需替换源图再运行脚本。
+    - 产物：Android `mipmap-*/appicon.png`（48/72/96/144/192，满版）与 `mipmap-*/launch.png`（200/250/300/450/600，圆角透明，启动背景保持黑色）；iOS `AppIcon.appiconset/AppIcon.png` 1024 满版**不透明**；iOS 启动图 imageset `logo_egg` 改名 `app_logo`（圆角透明，`LaunchScreen.storyboard` 两处引用同步）；续播小组件 `ZhenheBrand` 20/40/60（圆角透明）；macOS `AppIcon.appiconset` 按其 Contents.json 全部尺寸（圆角透明）；Windows `windows/runner/resources/app_icon.ico`（`sips -s format ico`，至少 256）；Web `icons/Icon-192/512`（圆角透明）、`Icon-maskable-192/512`（满版）、`favicon.png`（32，圆角透明）。
+    - Flutter：新增 `assets/images/app_logo.png`（512，圆角透明），9 处 `assets/images/logo_egg.png` 改为它并删除 `logo_egg.png`；关于页、设置页的 `Icons.egg_rounded` 改为显示 `app_logo.png`（保持原尺寸与布局）；删除 `LoadingEggWidget` 与 `assets/other/egg_loading.json`，调用处改用现有 `LoadingCircleWidget`。
+    - 不做：Linux 图标（工程未配置）；更改主题色、页面布局；Android adaptive icon（阶段 4 设计时再做）。
+    - 验收：`scripts/check_fork_identity.sh` 全部分类中，除 `scripts`、`residual` 外全部通过（含「图标已全部替换」「iOS AppIcon 1024 不透明」）；脚本可重复运行且第二次运行不产生 diff；全量测试除原有失败外通过；apk/iOS/macOS Debug 构建通过；Claude 人工查看各尺寸产物。
 - [ ] **T11 打包脚本**（`gpt-6-luna` / `low`）：`scripts/build-danbo.sh`、`build_danbo.py` 改名为 zhenhe 版本，输出目录改为 `~/Downloads/帧盒文音安装包/`；Android 签名改为读取新的 `key.properties`（新 keystore 由用户生成，不入库）。
 - [ ] **T12 跑通验证**（Claude）：
   - iOS 27.0 模拟器、macOS、Android 模拟器分别 `fvm flutter run`；
