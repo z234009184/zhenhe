@@ -115,7 +115,7 @@
   - 验收：`scripts/check_fork_identity.sh package platform backend` 全部通过；analyze 的 error 从 2 降为 0（两处 umeng example 随目录删除），且无新增 warning/info；全量测试除原有失败外全部通过（umeng 测试随目录删除）；为空地址提示、空直播源分支补单元测试；`fvm flutter build apk --debug`、`ios --debug --no-codesign`、`macos --debug` 通过；启动 App 确认请求只打到 `supabase.zhenhewenyin.top`（T12 冒烟再全面验证）。
   - 结果（2026-10-27，Codex `gpt-6-astra`/`medium`，未打回）：153 个文件（删除 `third_party/umeng_common_sdk_compat` 137 个文件，`lib/` 11、`android/` 3、`pubspec.*`，新增 `test/app/backend/external_services_test.dart` 8 个用例）。Claude 验收：`check_fork_identity.sh package platform backend` 36 项通过；analyze 0 error / 9 warning / 342 info（error 2 与 info 3 随 umeng example 删除，改动文件中仅原有类型诊断）；全量测试 +1033 ~1 -1（新增 8 个通过，唯一失败仍为原有用例）；apk/iOS/macOS Debug 构建通过，构建时 `ios/Podfile.lock` 自动移除 UMCommon/UMDevice/umeng_common_sdk；三端产物 kernel 中旧 IP 0 处、新域名存在、无友盟代码（仅 intl 加泰罗尼亚语 “diumenge” 误命中）。
   - 遗留：Codex 把新 import 放在 `dart:` 之前、并格式化了改动文件的其余部分（允许范围内）；真实请求只打到新服务器需在 T12 运行 App 抓日志确认。
-- [ ] **T10 文案与图标**：用户可见的「蛋播/danbo」文案改为「帧盒文音」；App 图标、启动图使用用户提供的新图标（2026-10-27 放入仓库根目录的 `ChatGPT 图像 2026年10月27日 19_09_18.png`，1254×1254，与 `assets/images/zhenhe_app_icon_concept_1024.png` 同一设计）。拆为两个独立任务：
+- [x] **T10 文案与图标**：用户可见的「蛋播/danbo」文案改为「帧盒文音」；App 图标、启动图使用用户提供的新图标（2026-10-27 放入仓库根目录的 `ChatGPT 图像 2026年10月27日 19_09_18.png`，1254×1254，与 `assets/images/zhenhe_app_icon_concept_1024.png` 同一设计）。拆为两个独立任务：
   - **T10a 文案与品牌残留**（`gpt-6.1-terra` / `low`）：
     - 「蛋播」「蛋蛋不语」「蛋蛋通知」统一改为「帧盒文音」（含关于页、用户协议/隐私政策正文、分享文案、VIP 页、工具箱、音乐模式入口、通知渠道名、iOS 续播小组件三处文字、macOS 相机权限说明）；`© 2024 蛋蛋不语` 改为 `© 2026 帧盒文音`。
     - 公众号（帧盒文音暂无公众号）：「联系开发者」入口点击改为 `ToastUtil.show('暂未开放')`，副标题改「暂未开放」，不再复制名称或拉起微信；通知弹窗去掉「蛋蛋不语公众号」链接特判（普通链接照常打开），空通知文案改为「暂无新通知」；致谢页去掉「详情请关注公众号…」一句；VIP 付款弹窗删除「客服：搜索公众号…」一行。
@@ -131,6 +131,8 @@
     - Flutter：新增 `assets/images/app_logo.png`（512，圆角透明），9 处 `assets/images/logo_egg.png` 改为它并删除 `logo_egg.png`；关于页、设置页的 `Icons.egg_rounded` 改为显示 `app_logo.png`（保持原尺寸与布局）；删除 `LoadingEggWidget` 与 `assets/other/egg_loading.json`，调用处改用现有 `LoadingCircleWidget`。
     - 不做：Linux 图标（工程未配置）；更改主题色、页面布局；Android adaptive icon（阶段 4 设计时再做）。
     - 验收：`scripts/check_fork_identity.sh` 全部分类中，除 `scripts`、`residual` 外全部通过（含「图标已全部替换」「iOS AppIcon 1024 不透明」）；脚本可重复运行且第二次运行不产生 diff；全量测试除原有失败外通过；apk/iOS/macOS Debug 构建通过；Claude 人工查看各尺寸产物。
+    - 结果（2026-10-27，Codex `gpt-6.1-terra`/`high`，未打回）：新增 `scripts/generate_brand_assets.sh`（90 行，sips + swift/CoreGraphics，圆角 22%）与 `assets/branding/` 两张原图；重新生成 Android/iOS/macOS/Windows/Web 全部图标、iOS 启动图 `app_logo` 与小组件品牌图、`assets/images/app_logo.png`（512，388 KB）；9 处 `logo_egg` 与 2 处 `Icons.egg_rounded` 改为新 logo，删除 `logo_egg.png`、`egg_loading.json`、未被引用的 `LoadingEggWidget` 与 Flutter 默认 1×1 `LaunchImage.imageset`（无引用）。Claude 验收：身份检查 45 项通过（37 个图片文件均非旧图，iOS AppIcon 1024 不透明）；再连续运行生成脚本两次所有文件逐字节不变；analyze 0/9/342；全量测试 +1033 ~1 -1；apk/iOS/macOS Debug 构建通过，APK 标签「帧盒文音」且无 egg 资源；查看圆角 logo 与 iOS 编译后图标均为新设计。
+    - 遗留：未在真机/模拟器上看启动屏与页面效果（T12）；Android 未做 adaptive icon、Linux 无图标（阶段 4）。
 - [ ] **T11 打包脚本**（`gpt-6-luna` / `low`）：`scripts/build-danbo.sh`、`build_danbo.py` 改名为 zhenhe 版本，输出目录改为 `~/Downloads/帧盒文音安装包/`；Android 签名改为读取新的 `key.properties`（新 keystore 由用户生成，不入库）。
 - [ ] **T12 跑通验证**（Claude）：
   - iOS 27.0 模拟器、macOS、Android 模拟器分别 `fvm flutter run`；
@@ -161,3 +163,4 @@
 | T8 平台标识改名 | `gpt-6.1-sol` / `medium` | 0 | 73 个文件；构建因 Codex 沙箱限制由 Claude 执行，三平台通过；Claude 补 macOS 显示名 |
 | T9 后端与外部服务切换 | `gpt-6-astra` / `medium` | 0 | 移除友盟、旧地址置空集中、profiles_public；三平台构建由 Claude 执行通过 |
 | T10a 文案与品牌残留 | `gpt-6.1-terra` / `low` | 0 | 37 个文件；公众号入口改「暂未开放」；cast_service_test 有并发不稳定 |
+| T10b 图标与 logo | `gpt-6.1-terra` / `high` | 0 | 可重复的图标生成脚本，全平台图标与 logo 换新；三平台构建由 Claude 执行通过 |

@@ -86,7 +86,7 @@ class RegisterPage extends GetView<AuthController> {
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Image.asset(
-                  'assets/images/logo_egg.png',
+                  'assets/images/app_logo.png',
                   width: 45,
                   height: 45,
                 ),

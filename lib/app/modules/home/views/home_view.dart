@@ -313,7 +313,7 @@ class HomeView extends GetView<HomeController> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Image.asset(
-                      'assets/images/logo_egg.png',
+                      'assets/images/app_logo.png',
                       width: 35,
                       height: 35,
                     ),

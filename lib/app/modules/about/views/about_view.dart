@@ -157,7 +157,11 @@ class AboutView extends GetView<AboutController> {
                       ),
                     ],
                   ),
-                  child: Icon(Icons.egg_rounded, size: 60, color: Colors.white),
+                  child: Image.asset(
+                    'assets/images/app_logo.png',
+                    width: 60,
+                    height: 60,
+                  ),
                 ),
 
                 const SizedBox(height: 20),

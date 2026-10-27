@@ -13,21 +13,6 @@ class LoadingWidget extends StatelessWidget {
   }
 }
 
-class LoadingEggWidget extends StatelessWidget {
-  const LoadingEggWidget({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Lottie.asset(
-        'assets/other/egg_loading.json',
-        width: 120.pt,
-        height: 120.pt,
-      ),
-    );
-  }
-}
-
 class LoadingCircleWidget extends StatelessWidget {
   const LoadingCircleWidget({super.key});
 

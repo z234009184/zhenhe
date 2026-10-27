@@ -310,7 +310,7 @@ class _VinylRecord extends StatelessWidget {
               border: Border.all(color: Colors.white.withValues(alpha: 0.58)),
             ),
             child: Image.asset(
-              'assets/images/logo_egg.png',
+              'assets/images/app_logo.png',
               excludeFromSemantics: true,
             ),
           ),

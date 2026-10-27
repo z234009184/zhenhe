@@ -39,7 +39,7 @@ class AppLockView extends GetView<AppLockController> {
                     borderRadius: BorderRadius.all(Radius.circular(10)),
                   ),
                   child: Image.asset(
-                    'assets/images/logo_egg.png',
+                    'assets/images/app_logo.png',
                     width: 48,
                     height: 48,
                   ),

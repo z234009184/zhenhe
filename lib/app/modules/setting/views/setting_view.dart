@@ -230,9 +230,10 @@ class SettingView extends GetView<SettingController> {
                           if (app.isReviewing.isFalse)
                             CupertinoListTile(
                               backgroundColor: AppColors.cardBackground,
-                              leading: Icon(
-                                Icons.egg_rounded,
-                                color: AppColors.primary,
+                              leading: Image.asset(
+                                'assets/images/app_logo.png',
+                                width: 24,
+                                height: 24,
                               ),
                               title: Text(
                                 '关于帧盒文音',

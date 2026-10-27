@@ -324,7 +324,7 @@ class LoginPage extends GetView<AuthController> {
       ),
       child: Padding(
         padding: EdgeInsets.all(size * 0.18),
-        child: Image.asset('assets/images/logo_egg.png'),
+        child: Image.asset('assets/images/app_logo.png'),
       ),
     );
   }

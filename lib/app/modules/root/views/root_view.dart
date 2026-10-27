@@ -80,7 +80,7 @@ class RootView extends GetView<RootController> {
                           padding: EdgeInsets.all(3),
                           tooltip: '系统通知',
                           icon: Image.asset(
-                            'assets/images/logo_egg.png',
+                            'assets/images/app_logo.png',
                             width: 35,
                             height: 35,
                           ),

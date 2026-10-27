@@ -256,7 +256,7 @@ class MusicHomeView extends GetView<MusicBrowseController> {
                       color: AppColors.primary.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Image.asset('assets/images/logo_egg.png'),
+                    child: Image.asset('assets/images/app_logo.png'),
                   ),
                   const SizedBox(width: 11),
                   Expanded(
