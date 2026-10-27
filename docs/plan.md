@@ -115,7 +115,15 @@
   - 验收：`scripts/check_fork_identity.sh package platform backend` 全部通过；analyze 的 error 从 2 降为 0（两处 umeng example 随目录删除），且无新增 warning/info；全量测试除原有失败外全部通过（umeng 测试随目录删除）；为空地址提示、空直播源分支补单元测试；`fvm flutter build apk --debug`、`ios --debug --no-codesign`、`macos --debug` 通过；启动 App 确认请求只打到 `supabase.zhenhewenyin.top`（T12 冒烟再全面验证）。
   - 结果（2026-10-27，Codex `gpt-6-astra`/`medium`，未打回）：153 个文件（删除 `third_party/umeng_common_sdk_compat` 137 个文件，`lib/` 11、`android/` 3、`pubspec.*`，新增 `test/app/backend/external_services_test.dart` 8 个用例）。Claude 验收：`check_fork_identity.sh package platform backend` 36 项通过；analyze 0 error / 9 warning / 342 info（error 2 与 info 3 随 umeng example 删除，改动文件中仅原有类型诊断）；全量测试 +1033 ~1 -1（新增 8 个通过，唯一失败仍为原有用例）；apk/iOS/macOS Debug 构建通过，构建时 `ios/Podfile.lock` 自动移除 UMCommon/UMDevice/umeng_common_sdk；三端产物 kernel 中旧 IP 0 处、新域名存在、无友盟代码（仅 intl 加泰罗尼亚语 “diumenge” 误命中）。
   - 遗留：Codex 把新 import 放在 `dart:` 之前、并格式化了改动文件的其余部分（允许范围内）；真实请求只打到新服务器需在 T12 运行 App 抓日志确认。
-- [ ] **T10 文案与图标**（`gpt-6-luna` / `low`）：用户可见的「蛋播/danbo」文案改为「帧盒文音」；App 图标、启动图先用占位图（用户提供正式素材后替换）。
+- [ ] **T10 文案与图标**：用户可见的「蛋播/danbo」文案改为「帧盒文音」；App 图标、启动图使用用户提供的新图标（2026-10-27 放入仓库根目录的 `ChatGPT 图像 2026年10月27日 19_09_18.png`，1254×1254，与 `assets/images/zhenhe_app_icon_concept_1024.png` 同一设计）。拆为两个独立任务：
+  - **T10a 文案与品牌残留**（`gpt-6.1-terra` / `low`）：
+    - 「蛋播」「蛋蛋不语」「蛋蛋通知」统一改为「帧盒文音」（含关于页、用户协议/隐私政策正文、分享文案、VIP 页、工具箱、音乐模式入口、通知渠道名、iOS 续播小组件三处文字、macOS 相机权限说明）；`© 2024 蛋蛋不语` 改为 `© 2026 帧盒文音`。
+    - 公众号（帧盒文音暂无公众号）：「联系开发者」入口点击改为 `ToastUtil.show('暂未开放')`，副标题改「暂未开放」，不再复制名称或拉起微信；通知弹窗去掉「蛋蛋不语公众号」链接特判（普通链接照常打开），空通知文案改为「暂无新通知」；致谢页去掉「详情请关注公众号…」一句；VIP 付款弹窗删除「客服：搜索公众号…」一行。
+    - 英文与标识：`main.dart` 应用标题 `帧盒文音`；`Danbo Music`/`DANBO MUSIC`/`DANBO READING`/`DANBO` 改为 `Zhenhe Music`/`ZHENHE MUSIC`/`ZHENHE READING`/`ZHENHE`；`onTapDanboWeb` 改名 `onTapOfficialWeb`；注释中的 Danbo 改「帧盒文音」；`__danboAdBlockerInstalled` 改 `__zhenheAdBlockerInstalled`；临时文件 `danbo_vip_qrcode.png`、`danbo_update` 改 `zhenhe_*`；Android 通知渠道 ID `com.danbo.media.channel.playback` 改 `com.zhenhe.app.media.channel.playback`；缓存目录 `danboCache` 改 `zhenheCache`，`cache_util.dart` 两处与 `http_manager.dart` 改用 `AppConstants.cachePath`。
+    - 删除 `request_interceptor.dart` 中判断旧 MemFireDB 域名的死分支（Supabase 不经过该 Dio）。
+    - 不做：图标/logo/启动图（T10b）；蛋形 loading 动画 `assets/other/egg_loading.json` 与 `Icons.egg_rounded`（随 T10b 处理）；内部插件 `danbo_shortplay_native` 相关标识。
+    - 验收：`scripts/check_fork_identity.sh branding backend` 中除「不再引用旧品牌蛋形 logo」外全部通过，`package platform` 保持通过；analyze 无新增诊断；全量测试除原有失败外通过（`vip_admin_controller_test` 输入样例中的旧品牌名可同步改为帧盒文音）。
+  - **T10b 图标与 logo**（待 T10a 验收后规划）：从新图标生成 Android mipmap、iOS/macOS AppIcon、Windows `app_icon.ico`、Web 图标与 favicon；新 `assets/images/app_logo.png` 替换 9 处 `logo_egg.png` 与 iOS 启动图、续播小组件品牌图；蛋形 loading 动画与 `Icons.egg_rounded` 换成中性样式；原图移入 `assets/branding/` 并删除根目录图片。
 - [ ] **T11 打包脚本**（`gpt-6-luna` / `low`）：`scripts/build-danbo.sh`、`build_danbo.py` 改名为 zhenhe 版本，输出目录改为 `~/Downloads/帧盒文音安装包/`；Android 签名改为读取新的 `key.properties`（新 keystore 由用户生成，不入库）。
 - [ ] **T12 跑通验证**（Claude）：
   - iOS 27.0 模拟器、macOS、Android 模拟器分别 `fvm flutter run`；

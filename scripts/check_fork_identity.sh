@@ -225,6 +225,7 @@ check_backend() {
   echo "▶ backend（T9 后端与外部服务）"
   scan "不含旧服务器 38.76.202.248" '38\.76\.202\.248' -- .
   scan "不含旧官网 z234009184" 'z234009184' -i -- .
+  scan "不含旧 MemFireDB 后端" 'memfiredb' -i -- lib test
   local key
   key=$(perl -0ne "print \$1 if /supabaseAnonKey\s*=\s*'([^']+)'/" lib/app/utils/app_constants.dart 2>/dev/null)
   if [ -z "$key" ]; then
@@ -249,6 +250,11 @@ check_backend() {
 check_branding() {
   echo "▶ branding（T10 用户可见品牌名）"
   scan "不含旧品牌名「蛋播」「蛋蛋不语」" '蛋播|蛋蛋不语' -- lib test integration_test android ios macos windows linux web packaging assets
+  scan "不含旧品牌名「蛋蛋通知」" '蛋蛋通知' -- lib
+  # 帧盒文音暂无公众号，不能把用户引导到旧项目的公众号。
+  scan "不再引导搜索/关注公众号" '公众号' -- lib
+  scan "lib 中无 danbo 字样（含英文文案与注释）" 'danbo' -i -- lib
+  scan "不再引用旧品牌蛋形 logo" 'logo_egg' -- lib ios/Runner android/app/src/main macos/Runner
 }
 
 check_scripts() {
