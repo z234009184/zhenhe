@@ -51,7 +51,7 @@ class MusicModeEntryCard extends StatelessWidget {
                 },
                 child: Semantics(
                   button: true,
-                  label: isVip ? '进入蛋播音乐模式' : '解锁蛋播音乐模式，VIP 专属',
+                  label: isVip ? '进入帧盒文音音乐模式' : '解锁帧盒文音音乐模式，VIP 专属',
                   child: Container(
                     height: cardHeight,
                     decoration: BoxDecoration(
@@ -188,7 +188,7 @@ class _CardContent extends StatelessWidget {
           mainAxisSize: MainAxisSize.max,
           children: [
             Text(
-              'DANBO MUSIC',
+              'ZHENHE MUSIC',
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.78),
                 fontSize: 10,

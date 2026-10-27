@@ -733,7 +733,7 @@ class SettingController extends GetxController {
         Get.back();
         ToastUtil.show(isUpdate ? '视频源更新成功' : '视频源添加成功');
       } else {
-        ToastUtil.show('当前添加源蛋播无法解析');
+        ToastUtil.show('当前添加源帧盒文音无法解析');
       }
     } catch (e) {
       logger.e(e.toString());

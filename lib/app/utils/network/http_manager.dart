@@ -1,3 +1,4 @@
+import 'package:zhenhe/app/utils/app_constants.dart';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -100,7 +101,7 @@ class Http {
     // 使用 await 替代 .then()，确保 Dio 实例在 setup() 返回前完成创建
     // 修复：之前 .then() 不会被 await 等待，导致 Dio 未初始化就开始发送请求
     final documentDir = await getApplicationDocumentsDirectory();
-    final cachePath = '${documentDir.path}/danboCache';
+    final cachePath = '${documentDir.path}/${AppConstants.cachePath}';
 
     cacheStore = await _createCacheStore(cachePath);
 

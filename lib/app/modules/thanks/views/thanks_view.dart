@@ -174,22 +174,14 @@ class ThanksView extends GetView<ThanksController> {
                       children: [
                         const TextSpan(text: '贡献者是自愿打赏给'),
                         TextSpan(
-                          text: '蛋蛋不语',
+                          text: '帧盒文音',
                           style: TextStyle(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         const TextSpan(text: '的铁粉，他们的贡献将会让App变得更好。\n\n'),
-                        const TextSpan(text: '贡献者将会永久留存在这里，详情请关注公众号'),
-                        TextSpan(
-                          text: '"蛋蛋不语"',
-                          style: TextStyle(
-                            color: AppColors.success,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const TextSpan(text: '。'),
+                        const TextSpan(text: '贡献者将会永久留存在这里。'),
                       ],
                     ),
                   ),

@@ -153,7 +153,7 @@ class MusicDiscoverView extends GetView<MusicBrowseController> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  isCurrent ? 'NOW PLAYING' : 'DANBO MUSIC',
+                  isCurrent ? 'NOW PLAYING' : 'ZHENHE MUSIC',
                   style: AppTextStyle.labelSmall.copyWith(
                     color: AppColors.primary,
                     letterSpacing: 1.4,

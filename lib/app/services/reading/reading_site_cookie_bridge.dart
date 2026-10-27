@@ -48,7 +48,7 @@ class ReadingSiteCookieBridge {
         }
       }
     }
-    // 设备 CookieJar 是会话真源，避免另一个 Danbo 账号退出站点后恢复旧快照。
+    // 设备 CookieJar 是会话真源，避免另一个帧盒文音账号退出站点后恢复旧快照。
     await sessions.clear(source);
     if (collected.isNotEmpty) await sessions.save(source, collected.values);
     return collected.length;

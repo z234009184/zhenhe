@@ -347,11 +347,6 @@ class VipController extends GetxController {
                     ),
                     const SizedBox(height: 8),
                     _buildInfoRow(CupertinoIcons.mail, '支付备注请填写邮箱：$email'),
-                    const SizedBox(height: 8),
-                    _buildInfoRow(
-                      CupertinoIcons.chat_bubble_text,
-                      '客服：搜索公众号「蛋蛋不语」',
-                    ),
                   ],
                 ),
               ),
@@ -595,10 +590,10 @@ class VipController extends GetxController {
   Future<void> _saveQrcode(String url) async {
     try {
       final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/danbo_vip_qrcode.png');
+      final file = File('${dir.path}/zhenhe_vip_qrcode.png');
       await Dio().download(url, file.path);
       await SharePlus.instance.share(
-        ShareParams(files: [XFile(file.path)], text: '蛋蛋不语 VIP 收款二维码'),
+        ShareParams(files: [XFile(file.path)], text: '帧盒文音 VIP 收款二维码'),
       );
       ToastUtil.show('已打开保存/分享面板');
     } catch (e) {

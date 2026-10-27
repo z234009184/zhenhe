@@ -14,7 +14,10 @@ class UpdateInstallException implements Exception {
   final String message;
   final UpdateInstallErrorType type;
 
-  UpdateInstallException(this.message, {this.type = UpdateInstallErrorType.unknown});
+  UpdateInstallException(
+    this.message, {
+    this.type = UpdateInstallErrorType.unknown,
+  });
 
   @override
   String toString() => message;
@@ -23,14 +26,19 @@ class UpdateInstallException implements Exception {
 enum UpdateInstallErrorType {
   /// 缺少 REQUEST_INSTALL_PACKAGES 权限
   missingInstallPermission,
+
   /// 存储空间不足
   insufficientStorage,
+
   /// 存储权限被拒绝（Android 10 以下）
   storagePermissionDenied,
+
   /// 下载文件无效或损坏
   invalidDownloadFile,
+
   /// 打开 APK 失败（可能为 FileProvider 未配置或 ROM 限制）
   openApkFailed,
+
   /// 其他未知错误
   unknown,
 }
@@ -133,12 +141,14 @@ class UpdateService extends GetxService {
           if (total <= 0) return;
           final percentage = received / total;
           // 通过全局状态更新进度（Stream 无法在回调中 yield）
-          _updateProgress(DownloadProgress(
-            bytesReceived: received,
-            totalBytes: total,
-            percentage: percentage,
-            status: DownloadStatus.downloading,
-          ));
+          _updateProgress(
+            DownloadProgress(
+              bytesReceived: received,
+              totalBytes: total,
+              percentage: percentage,
+              status: DownloadStatus.downloading,
+            ),
+          );
         },
       );
 
@@ -233,7 +243,9 @@ class UpdateService extends GetxService {
       type: 'application/vnd.android.package-archive',
     );
     if (result.type != ResultType.done) {
-      _logger.e('OpenFile 打开 APK 失败: type=${result.type}, message=${result.message}');
+      _logger.e(
+        'OpenFile 打开 APK 失败: type=${result.type}, message=${result.message}',
+      );
       // 区分常见失败场景
       final msg = result.message.toLowerCase();
       if (msg.contains('permission') || msg.contains('denied')) {
@@ -267,10 +279,14 @@ class UpdateService extends GetxService {
     final newVersion = config.upgradeVersion ?? '1.0.0';
     final newBuild = config.upgradeBuild;
 
-    final currentParts =
-        current.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-    final newParts =
-        newVersion.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+    final currentParts = current
+        .split('.')
+        .map((e) => int.tryParse(e) ?? 0)
+        .toList();
+    final newParts = newVersion
+        .split('.')
+        .map((e) => int.tryParse(e) ?? 0)
+        .toList();
 
     while (currentParts.length < 3) {
       currentParts.add(0);
@@ -299,7 +315,7 @@ class UpdateService extends GetxService {
     } else {
       ext = '.bin';
     }
-    return '${tempDir.path}/danbo_update$ext';
+    return '${tempDir.path}/zhenhe_update$ext';
   }
 
   /// 获取 Android SDK 版本号，仅用于区分权限策略

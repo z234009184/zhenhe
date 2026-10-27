@@ -104,7 +104,7 @@ class ReadingEntryCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          'DANBO READING',
+                          'ZHENHE READING',
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: .8),
                             fontSize: 10,

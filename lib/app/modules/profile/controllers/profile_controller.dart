@@ -16,7 +16,6 @@ import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 import '../../../common/cached_network_image_widget.dart';
 import '../../../common/ios26_dialog.dart';
@@ -519,7 +518,7 @@ class ProfileController extends GetxController {
 
               // 标题
               Text(
-                '分享蛋播给好友',
+                '分享帧盒文音给好友',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -696,7 +695,7 @@ class ProfileController extends GetxController {
   Future<void> _shareLink(String url) async {
     try {
       await SharePlus.instance.share(
-        ShareParams(text: url, subject: '蛋播 - 免费追剧神器'),
+        ShareParams(text: url, subject: '帧盒文音 - 免费追剧神器'),
       );
       ToastUtil.show('链接已复制到剪贴板');
     } catch (e) {
@@ -710,7 +709,7 @@ class ProfileController extends GetxController {
     try {
       final shareText =
           '''
-🎬 推荐一个超棒的追剧App - 蛋播！
+🎬 推荐一个超棒的追剧App - 帧盒文音！
 
 ✨ 特色功能：
 • 海量影视资源，更新及时
@@ -721,11 +720,11 @@ class ProfileController extends GetxController {
 📱 立即下载体验：
 $url
 
-#追剧神器 #免费观影 #蛋播
+#追剧神器 #免费观影 #帧盒文音
       ''';
 
       await SharePlus.instance.share(
-        ShareParams(text: shareText, subject: '推荐蛋播追剧App'),
+        ShareParams(text: shareText, subject: '推荐帧盒文音追剧App'),
       );
     } catch (e) {
       logger.e('分享文本失败: $e');
@@ -755,7 +754,7 @@ $url
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '扫码下载蛋播',
+                '扫码下载帧盒文音',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -875,7 +874,7 @@ $url
     app.fetchConfig(type: 2);
   }
 
-  void onTapDanboWeb() async {
+  void onTapOfficialWeb() async {
     HapticFeedback.lightImpact();
     final home = app.config?.webside ?? AppConstants.defaultWebsite;
     if (home.trim().isEmpty) {
@@ -887,24 +886,7 @@ $url
 
   void onTapContactDeveloper() {
     HapticFeedback.lightImpact();
-    Clipboard.setData(const ClipboardData(text: '蛋蛋不语')).then((_) {
-      showIOS26Dialog(
-        context: Get.context!,
-        title: '联系开发者',
-        content: "已拷贝'蛋蛋不语'，请点击确定并拉起微信搜索蛋蛋不语公众号",
-        actions: [
-          iOS26DialogAction(label: '取消', onPressed: () => Get.back()),
-          iOS26DialogAction(
-            label: '确定',
-            isPrimary: true,
-            onPressed: () {
-              Get.back();
-              launchUrlString('weixin://');
-            },
-          ),
-        ],
-      );
-    });
+    ToastUtil.show('暂未开放');
   }
 
   void onTapRank() async {

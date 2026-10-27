@@ -52,7 +52,7 @@ void main() {
       brightness: Brightness.light,
     );
 
-    expect(find.text('DANBO MUSIC'), findsOneWidget);
+    expect(find.text('ZHENHE MUSIC'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

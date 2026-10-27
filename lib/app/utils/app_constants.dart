@@ -94,7 +94,7 @@ class AppConstants {
   static const Duration cacheMaxStale = Duration(days: 3);
 
   /// 缓存目录名称
-  static const String cachePath = 'danboCache';
+  static const String cachePath = 'zhenheCache';
 
   /// 下载缓存目录名称
   static const String downloadCachePath = 'DownloadBox';

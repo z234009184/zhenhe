@@ -559,7 +559,7 @@ class HistoryView extends GetView<HistoryController> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              '请放心蛋蛋不语非常注重您的隐私。最近的观看记录会同步到你的账号，用于多端续播。最多保存 ${HistoryService.maxCount} 条记录，超出后自动移除最早的观看记录',
+              '请放心帧盒文音非常注重您的隐私。最近的观看记录会同步到你的账号，用于多端续播。最多保存 ${HistoryService.maxCount} 条记录，超出后自动移除最早的观看记录',
               style: AppTextStyles.bodySmall.copyWith(
                 color: AppColors.textSecondary,
               ),

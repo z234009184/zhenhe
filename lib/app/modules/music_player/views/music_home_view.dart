@@ -16,7 +16,7 @@ import 'music_full_player_view.dart';
 import 'music_library_view.dart';
 import 'music_search_view.dart';
 
-/// Danbo 音乐模式 2.0 响应式壳层。
+/// 帧盒文音音乐模式 2.0 响应式壳层。
 class MusicHomeView extends GetView<MusicBrowseController> {
   const MusicHomeView({super.key});
 
@@ -264,7 +264,7 @@ class MusicHomeView extends GetView<MusicBrowseController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'DANBO',
+                          'ZHENHE',
                           style: AppTextStyle.labelSmall.copyWith(
                             letterSpacing: 1.2,
                             fontWeight: FontWeight.w800,
@@ -373,7 +373,7 @@ class _MusicTopBar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  compact ? '沉浸聆听' : 'Danbo Music',
+                  compact ? '沉浸聆听' : 'Zhenhe Music',
                   style: AppTextStyle.headlineSmall.copyWith(
                     fontWeight: FontWeight.w900,
                   ),

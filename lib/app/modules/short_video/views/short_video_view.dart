@@ -314,7 +314,9 @@ class _RecommendationFeedState extends State<_RecommendationFeed> {
       return;
     }
     await SharePlus.instance.share(
-      ShareParams(text: '我正在蛋播看《${drama.vodName ?? '短剧'}》\n下载与了解蛋播：$website'),
+      ShareParams(
+        text: '我正在帧盒文音看《${drama.vodName ?? '短剧'}》\n下载与了解帧盒文音：$website',
+      ),
     );
   }
 

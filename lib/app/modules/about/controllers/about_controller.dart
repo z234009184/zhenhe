@@ -52,7 +52,7 @@ class AboutController extends GetxController with GetTickerProviderStateMixin {
   // 开发者寄语
   final developerMessages = [
     '每一次更新，都源于您的支持与建议',
-    '愿蛋蛋不语能为您带来快乐的观影时光',
+    '愿帧盒文音能为您带来快乐的观影时光',
     '如果喜欢，请推荐给您的朋友们',
     '如果哪天我不在了,一定要记得我~',
   ];

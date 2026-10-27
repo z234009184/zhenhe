@@ -48,7 +48,7 @@ void main() async {
           GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
-        title: 'Danbo',
+        title: '帧盒文音',
         theme: AppTheme.theme(),
         darkTheme: AppTheme.theme(),
         themeMode: ThemeManager.currentBrightness.value == Brightness.dark

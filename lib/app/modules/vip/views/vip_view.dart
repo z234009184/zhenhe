@@ -188,7 +188,7 @@ class VipView extends GetView<VipController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      '蛋蛋不语 VIP',
+                      '帧盒文音 VIP',
                       style: TextStyle(
                         color: _text,
                         fontSize: 26,
@@ -376,7 +376,7 @@ class VipView extends GetView<VipController> {
         '影视工具箱完整版',
         '开放更多实用工具，后续优先补充高频影视辅助能力',
       ),
-      _Benefit(CupertinoIcons.tv, '蛋蛋不语 TV 版', '提供 TV 版本下载、使用说明和持续维护'),
+      _Benefit(CupertinoIcons.tv, '帧盒文音 TV 版', '提供 TV 版本下载、使用说明和持续维护'),
     ];
 
     return Container(

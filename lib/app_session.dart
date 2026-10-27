@@ -1282,7 +1282,7 @@ class AppSession extends GetxService with WidgetsBindingObserver {
         actionsPadding: EdgeInsets.only(bottom: 20),
         actionsAlignment: MainAxisAlignment.spaceEvenly,
         backgroundColor: AppColors.background,
-        title: Text('蛋蛋通知📢', textAlign: TextAlign.center),
+        title: Text('帧盒文音📢', textAlign: TextAlign.center),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20),
         content: SingleChildScrollView(
           child: noticeContent.isNotEmpty
@@ -1290,24 +1290,11 @@ class AppSession extends GetxService with WidgetsBindingObserver {
                   data: noticeContent,
                   onLinkTap: (url, attr, obj) {
                     if (url?.isNotEmpty == true) {
-                      if (url!.contains('蛋蛋不语公众号')) {
-                        Clipboard.setData(ClipboardData(text: '蛋蛋不语')).then((
-                          _,
-                        ) async {
-                          ToastUtil.show('已拷贝"蛋蛋不语"，即将打开微信');
-                          await Future.delayed(Duration(seconds: 3));
-                          launchUrlString('weixin://');
-                        });
-                      } else {
-                        launchUrlString(url);
-                      }
+                      launchUrlString(url!);
                     }
                   },
                 )
-              : const Text(
-                  '暂无新通知，请关注公众号「蛋蛋不语」获取最新动态',
-                  style: TextStyle(fontSize: 15),
-                ),
+              : const Text('暂无新通知', style: TextStyle(fontSize: 15)),
         ),
         actions: [
           SizedBox(

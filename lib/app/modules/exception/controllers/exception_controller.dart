@@ -10,7 +10,7 @@ class ExceptionController extends GetxController {
   final List<PrivacyPolicySection> sections = [];
 
   final String _policyText = '''
-蛋蛋不语隐私政策
+帧盒文音隐私政策
 生效日期：本政策自用户首次使用本App时生效，用户继续使用即视为接受最新版本条款。
 
 一、数据收集范围

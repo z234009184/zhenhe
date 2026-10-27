@@ -1,3 +1,4 @@
+import 'package:zhenhe/app/utils/app_constants.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:get/get.dart';
@@ -127,7 +128,7 @@ class CacheUtil {
 
       // 计算网络缓存大小
       final directory = await getApplicationDocumentsDirectory();
-      final cachePath = '${directory.path}/danboCache';
+      final cachePath = '${directory.path}/${AppConstants.cachePath}';
       final cacheDir = Directory(cachePath);
       if (await cacheDir.exists()) {
         totalSize += await _getDirectorySize(cacheDir);
@@ -189,7 +190,7 @@ class CacheUtil {
   static Future<String> getNetworkCacheSize() async {
     try {
       final directory = await getApplicationDocumentsDirectory();
-      final cachePath = '${directory.path}/danboCache';
+      final cachePath = '${directory.path}/${AppConstants.cachePath}';
       final cacheDir = Directory(cachePath);
       if (await cacheDir.exists()) {
         int size = await _getDirectorySize(cacheDir);

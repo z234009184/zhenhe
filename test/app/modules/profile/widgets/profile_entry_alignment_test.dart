@@ -33,7 +33,7 @@ void main() {
       await tester.pumpAndSettle();
 
       for (final pair in [
-        ['DANBO MUSIC', 'DANBO READING'],
+        ['ZHENHE MUSIC', 'ZHENHE READING'],
         ['打开音乐模式', '打开阅读世界'],
         ['热歌榜 · 多平台搜索 · 收藏与下载', '文字 · 漫画 · 有声 · 离线阅读'],
         ['进入音乐世界', '开始阅读'],

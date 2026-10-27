@@ -102,7 +102,7 @@ class _EpisodePageViewState extends State<_EpisodePageView> {
     await SharePlus.instance.share(
       ShareParams(
         text:
-            '我正在蛋播看《${widget.controller.drama.vodName ?? '短剧'}》\n下载与了解蛋播：$website',
+            '我正在帧盒文音看《${widget.controller.drama.vodName ?? '短剧'}》\n下载与了解帧盒文音：$website',
       ),
     );
   }

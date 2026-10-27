@@ -235,7 +235,7 @@ class SettingView extends GetView<SettingController> {
                                 color: AppColors.primary,
                               ),
                               title: Text(
-                                '关于蛋蛋不语',
+                                '关于帧盒文音',
                                 style: app_text_style.AppTextStyle.bodyLarge,
                               ),
                               trailing: Icon(

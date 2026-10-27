@@ -14,7 +14,7 @@ struct ShortplayResumeWidget: Widget {
       VStack(alignment: .leading, spacing: 10) {
         HStack(spacing: 6) {
           ResumeAppIcon()
-          Text("蛋蛋不语").font(.caption.weight(.semibold))
+          Text("帧盒文音").font(.caption.weight(.semibold))
           Spacer(minLength: 0)
         }
         HStack(spacing: 12) {
@@ -60,7 +60,7 @@ struct ShortplayResumeWidget: Widget {
         DynamicIslandExpandedRegion(.bottom) {
           VStack(alignment: .leading, spacing: 3) {
             Text(context.state.title).font(.headline).lineLimit(1)
-            Text("蛋蛋不语 · \(context.state.displaySubtitle)")
+            Text("帧盒文音 · \(context.state.displaySubtitle)")
               .font(.caption).foregroundStyle(.secondary).lineLimit(1)
           }.frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -88,7 +88,7 @@ private struct ResumeAppIcon: View {
       .renderingMode(.original)
       .resizable().scaledToFit().frame(width: 20, height: 20)
       .clipShape(RoundedRectangle(cornerRadius: 5))
-      .accessibilityLabel("蛋蛋不语")
+      .accessibilityLabel("帧盒文音")
   }
 }
 

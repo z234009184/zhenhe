@@ -4,11 +4,11 @@ class PrivacyController extends GetxController {
   final List<PrivacySection> sections = [];
 
   final String _privacyText = '''
-蛋蛋不语用户协议
+帧盒文音用户协议
 生效日期：本协议自用户首次使用本App时生效，用户继续使用即视为接受最新版本条款。
 
 一、协议主体
-服务方（以下简称“我们”）：蛋蛋不语开发者及运营主体。
+服务方（以下简称“我们”）：帧盒文音开发者及运营主体。
 用户（以下简称“您”）：下载、安装并使用本App的自然人或法人。
 
 二、服务内容

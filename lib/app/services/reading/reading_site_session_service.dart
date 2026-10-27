@@ -88,7 +88,7 @@ class ReadingSiteCookie {
       );
 }
 
-/// 一次阅读会话只属于固定 Danbo 用户；站点 Cookie 持久化由 WebView 负责。
+/// 一次阅读会话只属于固定帧盒文音用户；站点 Cookie 持久化由 WebView 负责。
 class ReadingSiteSessionService {
   ReadingSiteSessionService({
     required this.userId,

@@ -238,9 +238,9 @@ class ProfileView extends GetView<ProfileController> {
       ProfileServiceItem(
         icon: Icons.language_rounded,
         title: '官网地址',
-        subtitle: '访问蛋播官方网站',
+        subtitle: '访问帧盒文音官方网站',
         color: const Color(0xFF4A8DF6),
-        onTap: controller.onTapDanboWeb,
+        onTap: controller.onTapOfficialWeb,
       ),
       if (!GetPlatform.isWeb)
         ProfileServiceItem(
@@ -258,14 +258,14 @@ class ProfileView extends GetView<ProfileController> {
       ProfileServiceItem(
         icon: Icons.contact_support_rounded,
         title: '联系开发者',
-        subtitle: '复制公众号名称并打开微信',
+        subtitle: '暂未开放',
         color: AppColors.success,
         onTap: controller.onTapContactDeveloper,
       ),
       ProfileServiceItem(
         icon: Icons.volunteer_activism_rounded,
         title: '贡献者',
-        subtitle: '感谢每一位支持蛋播的用户',
+        subtitle: '感谢每一位支持帧盒文音的用户',
         color: AppColors.warning,
         onTap: controller.onTapRank,
       ),

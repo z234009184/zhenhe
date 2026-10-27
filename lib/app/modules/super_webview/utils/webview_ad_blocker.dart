@@ -101,8 +101,8 @@ abstract final class WebviewAdBlocker {
   static String get _documentStartScript =>
       '''
     (function() {
-      if (window.__danboAdBlockerInstalled) return;
-      window.__danboAdBlockerInstalled = true;
+      if (window.__zhenheAdBlockerInstalled) return;
+      window.__zhenheAdBlockerInstalled = true;
 
       const blockedHosts = new Set(${jsonEncode(blockedHosts.toList())});
 

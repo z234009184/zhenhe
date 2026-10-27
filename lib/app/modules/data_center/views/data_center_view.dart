@@ -65,13 +65,6 @@ class DataCenterView extends GetView<DataCenterController> {
                   style: AppTextStyle.bodyMedium,
                 ),
               ),
-              ListTile(
-                title: Text('公众号粉丝数(人)', style: AppTextStyle.xiBodyLarge),
-                trailing: Text(
-                  '${controller.entity.wechatCount}',
-                  style: AppTextStyle.bodyMedium,
-                ),
-              ),
 
               Padding(
                 padding: const EdgeInsets.all(15.0),

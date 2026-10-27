@@ -100,8 +100,8 @@ class MediaPlaybackCoordinator extends GetxService {
                 builder: SwitchAudioHandler.new,
                 config: const AudioServiceConfig(
                   androidNotificationChannelId:
-                      'com.danbo.media.channel.playback',
-                  androidNotificationChannelName: '蛋蛋不语媒体播放',
+                      'com.zhenhe.app.media.channel.playback',
+                  androidNotificationChannelName: '帧盒文音媒体播放',
                   androidNotificationIcon: 'drawable/ic_stat_media_playback',
                   androidNotificationOngoing: false,
                   androidStopForegroundOnPause: false,

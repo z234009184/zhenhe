@@ -79,7 +79,7 @@ void main() {
               onPressed: () {
                 switch (entry) {
                   case '官网':
-                    controller.onTapDanboWeb();
+                    controller.onTapOfficialWeb();
                   case '赞助':
                     controller.onAifadian();
                   case '分享':
@@ -117,7 +117,7 @@ void main() {
         ],
         home: Scaffold(
           body: TextButton(
-            onPressed: controller.onTapDanboWeb,
+            onPressed: controller.onTapOfficialWeb,
             child: const Text('入口'),
           ),
         ),

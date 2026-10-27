@@ -123,6 +123,7 @@
     - 删除 `request_interceptor.dart` 中判断旧 MemFireDB 域名的死分支（Supabase 不经过该 Dio）。
     - 不做：图标/logo/启动图（T10b）；蛋形 loading 动画 `assets/other/egg_loading.json` 与 `Icons.egg_rounded`（随 T10b 处理）；内部插件 `danbo_shortplay_native` 相关标识。
     - 验收：`scripts/check_fork_identity.sh branding backend` 中除「不再引用旧品牌蛋形 logo」外全部通过，`package platform` 保持通过；analyze 无新增诊断；全量测试除原有失败外通过（`vip_admin_controller_test` 输入样例中的旧品牌名可同步改为帧盒文音）。
+    - 结果（2026-10-27，Codex `gpt-6.1-terra`/`low`，未打回）：37 个文件（`lib/` 32、iOS 小组件、macOS Info.plist、3 个测试只改期望文案、1 个 T9 测试跟随方法改名）；另删除数据中心页「公众号粉丝数」一行（旧公众号数据）。Claude 验收：身份检查 42 项中仅 T10b 的蛋形 logo 一项未通过；analyze 0 error / 9 warning / 342 info；全量测试 +1033 ~1 -1（与基线一致）。首轮全量测试另有 `test/app/services/casting/cast_service_test.dart`「Android 首选无设备时先释放再启动 Dart Provider」失败，单独连跑 5 次均通过、本次未改投屏代码，再跑全量恢复基线，判定为并发下的不稳定用例（记入遗留）。
   - **T10b 图标与 logo**（待 T10a 验收后规划）：从新图标生成 Android mipmap、iOS/macOS AppIcon、Windows `app_icon.ico`、Web 图标与 favicon；新 `assets/images/app_logo.png` 替换 9 处 `logo_egg.png` 与 iOS 启动图、续播小组件品牌图；蛋形 loading 动画与 `Icons.egg_rounded` 换成中性样式；原图移入 `assets/branding/` 并删除根目录图片。
 - [ ] **T11 打包脚本**（`gpt-6-luna` / `low`）：`scripts/build-danbo.sh`、`build_danbo.py` 改名为 zhenhe 版本，输出目录改为 `~/Downloads/帧盒文音安装包/`；Android 签名改为读取新的 `key.properties`（新 keystore 由用户生成，不入库）。
 - [ ] **T12 跑通验证**（Claude）：
@@ -153,3 +154,4 @@
 | T7 Dart 包改名 | `gpt-6-luna` / `low` | 0 | 349 个 Dart 文件纯替换，analyze 与测试结果与改名前一致 |
 | T8 平台标识改名 | `gpt-6.1-sol` / `medium` | 0 | 73 个文件；构建因 Codex 沙箱限制由 Claude 执行，三平台通过；Claude 补 macOS 显示名 |
 | T9 后端与外部服务切换 | `gpt-6-astra` / `medium` | 0 | 移除友盟、旧地址置空集中、profiles_public；三平台构建由 Claude 执行通过 |
+| T10a 文案与品牌残留 | `gpt-6.1-terra` / `low` | 0 | 37 个文件；公众号入口改「暂未开放」；cast_service_test 有并发不稳定 |

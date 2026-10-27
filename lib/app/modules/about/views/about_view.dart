@@ -63,7 +63,7 @@ class AboutView extends GetView<AboutController> {
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
-            '蛋蛋不语',
+            '帧盒文音',
             style: AppTextStyle.headlineSmall.copyWith(
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
@@ -163,7 +163,7 @@ class AboutView extends GetView<AboutController> {
                 const SizedBox(height: 20),
 
                 Text(
-                  '蛋蛋不语',
+                  '帧盒文音',
                   style: AppTextStyle.displaySmall.copyWith(
                     fontWeight: FontWeight.bold,
                     color: AppColors.primary,
@@ -413,7 +413,7 @@ class AboutView extends GetView<AboutController> {
           ),
           const SizedBox(height: 12),
           Text(
-            '© 2024 蛋蛋不语 All Rights Reserved',
+            '© 2026 帧盒文音 All Rights Reserved',
             style: AppTextStyle.labelSmall.copyWith(
               color: AppColors.textTertiary,
             ),

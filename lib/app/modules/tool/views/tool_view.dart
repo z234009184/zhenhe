@@ -98,7 +98,7 @@ class ToolView extends GetView<ToolController> {
                               ],
                             ),
                             child: Text(
-                              '蛋播工具箱',
+                              '帧盒文音工具箱',
                               style: AppTextStyle.AppTextStyle.headlineSmall
                                   .copyWith(
                                     color: AppColors.white,

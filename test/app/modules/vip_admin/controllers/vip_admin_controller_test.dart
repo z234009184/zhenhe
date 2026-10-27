@@ -6,7 +6,7 @@ void main() {
   group('VipAdminController.sanitizeEmailInput', () {
     test('提取微信备注里的邮箱', () {
       expect(
-        VipAdminController.sanitizeEmailInput('蛋蛋不语邮箱：1984523285@qq.com'),
+        VipAdminController.sanitizeEmailInput('帧盒文音邮箱：1984523285@qq.com'),
         '1984523285@qq.com',
       );
     });
