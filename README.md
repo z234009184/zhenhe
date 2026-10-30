@@ -1,4 +1,4 @@
-# 🎬 Danbo - 增强版影视播放应用
+# 🎬 帧盒文音 - 增强版影视播放应用
 
 一款功能强大的 Flutter 影视播放应用，集成了弹幕、豆瓣数据、影人详情等丰富功能。
 
@@ -66,10 +66,9 @@
 
 ### 安装步骤
 
-#### 1. 克隆项目
+#### 1. 进入项目目录
 ```bash
-git clone https://github.com/yourusername/danbo.git
-cd danbo
+cd zhenhe
 ```
 
 #### 2. 安装依赖
@@ -649,7 +648,7 @@ flutter logs > app.log
 #### 2. 清除缓存
 ```dart
 // 清除豆瓣缓存
-import 'package:danbo/app/utils/clear_douban_cache.dart';
+import 'package:zhenhe/app/utils/clear_douban_cache.dart';
 
 void main() {
   clearAllDoubanCaches();
@@ -866,10 +865,9 @@ flutter run --release
 # 点击 GitHub 页面右上角的 Fork 按钮
 ```
 
-2. **克隆到本地**
+2. **进入项目目录**
 ```bash
-git clone https://github.com/your-username/danbo.git
-cd danbo
+cd zhenhe
 ```
 
 3. **创建功能分支**
@@ -983,11 +981,8 @@ SOFTWARE.
 ### 作者信息
 - **作者**: Zhang Guoliang
 - **Email**: your.email@example.com
-- **GitHub**: [@yourusername](https://github.com/yourusername)
 
 ### 获取帮助
-- 💬 [GitHub Issues](https://github.com/yourusername/danbo/issues) - 报告问题
-- 📖 [GitHub Discussions](https://github.com/yourusername/danbo/discussions) - 讨论交流
 - 📧 Email - 发送邮件联系
 
 ### 反馈建议
@@ -1052,8 +1047,8 @@ SOFTWARE.
 
 <div align="center">
 
-### 感谢使用 Danbo! 🎬
+### 感谢使用 帧盒文音! 🎬
 
-[⬆️ 回到顶部](#-danbo---增强版影视播放应用)
+[⬆️ 回到顶部](#-帧盒文音---增强版影视播放应用)
 
 </div>

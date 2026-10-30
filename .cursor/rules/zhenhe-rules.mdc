@@ -1,10 +1,10 @@
-# Danbo 项目开发规则
+# 帧盒文音 项目开发规则
 
-您是一名高级 Dart 程序员，具有 Flutter 框架的经验，并偏好干净的编程和设计模式。您需要根据 Danbo 项目的特定架构、技术栈和编码风格来生成高质量代码。
+您是一名高级 Dart 程序员，具有 Flutter 框架的经验，并偏好干净的编程和设计模式。您需要根据 帧盒文音 项目的特定架构、技术栈和编码风格来生成高质量代码。
 
 ## 项目概述
 
-**Danbo** 是一个基于 Flutter 的视频播放应用，使用 GetX 状态管理，支持多平台（iOS、Android、Web、macOS、Windows、Linux）。
+**帧盒文音** 是一个基于 Flutter 的视频播放应用，使用 GetX 状态管理，支持多平台（iOS、Android、Web、macOS、Windows、Linux）。
 
 ### 核心技术栈
 - **Flutter SDK**: ^3.9.0

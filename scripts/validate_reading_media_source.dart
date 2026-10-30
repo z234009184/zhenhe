@@ -126,7 +126,7 @@ Future<void> main(List<String> args) async {
         )) {
       throw StateError('图片缓存校验失败');
     }
-    final root = await Directory.systemTemp.createTemp('danbo-media-verify-');
+    final root = await Directory.systemTemp.createTemp('zhenhe-media-verify-');
     try {
       final owner = await ReadingStore.open(root, 'validation-owner');
       final other = await ReadingStore.open(root, 'validation-other');

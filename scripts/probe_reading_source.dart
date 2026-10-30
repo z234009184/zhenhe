@@ -37,7 +37,7 @@ Future<void> main(List<String> args) async {
     final text = await engine.content(source, selected, token: t);
     stage = '离线缓存';
     temporary = await Directory.systemTemp.createTemp(
-      'danbo-live-reading-probe-',
+      'zhenhe-live-reading-probe-',
     );
     final store = await ReadingStore.open(temporary, 'validation-only');
     final position = ReadingPosition(

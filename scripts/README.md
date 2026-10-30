@@ -1,12 +1,12 @@
-# Danbo 一键多平台打包
+# 帧盒文音 一键多平台打包
 
 在 Mac 上执行一个入口，生成本地安装包、提交发布快照、推送标签，并收集 GitHub Actions 的安装包：
 
 ```bash
-./scripts/build-danbo.sh
+./scripts/build-zhenhe.sh
 ```
 
-可从任意目录使用脚本的绝对路径执行。入口调用同目录的 `build_danbo.py`，仅使用 Python 标准库。
+可从任意目录使用脚本的绝对路径执行。入口调用同目录的 `build_zhenhe.py`，仅使用 Python 标准库。
 
 ## 使用前检查
 
@@ -19,7 +19,7 @@
 先只读预演：
 
 ```bash
-./scripts/build-danbo.sh --dry-run
+./scripts/build-zhenhe.sh --dry-run
 ```
 
 预演展示日期、版本、上游、业务文件范围及步骤；不安装依赖、不修改版本、不构建、不提交/推送，不创建输出目录。有未跟踪文件或无上游等问题时返回非零。预演不代替正式运行的工具链、网络和构建检查。
@@ -37,7 +37,7 @@
 
 ## 版本与标签
 
-主版本沿用 `pubspec.yaml`。构建号默认 `YYMMDD01`，例如 `1.0.2+26092901`；当天已有 `26092908` 时继续用 `08`，不会降到 `01`。旧 `~/.danbo_build_count_*` 文件保留，但不再读取或递增。系统日期早于现有版本时停止，避免降级。
+主版本沿用 `pubspec.yaml`。构建号默认 `YYMMDD01`，例如 `1.0.2+26092901`；当天已有 `26092908` 时继续用 `08`，不会降到 `01`。旧 `~/.zhenhe_build_count_*` 文件保留，但不再读取或递增。系统日期早于现有版本时停止，避免降级。
 
 iOS 的 Debug/Profile/Release 均继承 Flutter 写入 `Generated.xcconfig` 的 `FLUTTER_BUILD_NAME` 和 `FLUTTER_BUILD_NUMBER`；Runner 工程不再单独写死版本，`Info.plist` 和 Xcode 的版本字段都使用这两个变量。产物校验失败时会显示期望版本和实际版本。
 
@@ -47,16 +47,16 @@ iOS 的 Debug/Profile/Release 均继承 Flutter 写入 `Generated.xcconfig` 的 
 
 ## 产物目录
 
-所有包保存到 `~/Downloads/danbo安装包/{MM-dd}/`。以 09-29 为例：
+所有包保存到 `~/Downloads/帧盒文音安装包/{MM-dd}/`。以 09-29 为例：
 
 | 平台 | 文件 | 必需 |
 | --- | --- | --- |
-| Android 通用 APK | `danbo_android_09-29.apk` | 是 |
-| Mac Apple Silicon | `danbo_mac_arm64_09-29.dmg` | 是 |
-| Mac Intel | `danbo_mac_intel_x64_09-29.dmg` | 是 |
-| iOS 自签名包 | `danbo_ios_09-29.ipa.zip` | 是 |
-| Windows x64 安装器 | `danbo_windows_x64_09-29.exe` | 是 |
-| Linux x64 bundle | `danbo_linux_x64_09-29.tar.gz` | 否 |
+| Android 通用 APK | `zhenhe_android_09-29.apk` | 是 |
+| Mac Apple Silicon | `zhenhe_mac_arm64_09-29.dmg` | 是 |
+| Mac Intel | `zhenhe_mac_intel_x64_09-29.dmg` | 是 |
+| iOS 自签名包 | `zhenhe_ios_09-29.ipa.zip` | 是 |
+| Windows x64 安装器 | `zhenhe_windows_x64_09-29.exe` | 是 |
+| Linux x64 bundle | `zhenhe_linux_x64_09-29.tar.gz` | 否 |
 
 Android APK 包含 armeabi-v7a、arm64-v8a、x86_64，仍受项目最低 Android 版本等要求约束。Mac 保留现有临时签名机制，没有新增公证。iOS 下载 ZIP 后解压得到 IPA，需用户自行签名安装；脚本不提供可直接安装的开发者/企业签名。
 
@@ -82,7 +82,7 @@ Android APK 包含 armeabi-v7a、arm64-v8a、x86_64，仍受项目最低 Android
 ## 验证与维护
 
 ```bash
-bash -n scripts/build-danbo.sh
+bash -n scripts/build-zhenhe.sh
 python3 -B -m unittest discover -s scripts/tests -v
 openspec validate automate-multiplatform-packaging --strict
 ```

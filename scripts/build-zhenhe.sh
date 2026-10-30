@@ -6,4 +6,4 @@ if ! command -v python3 >/dev/null 2>&1; then
     echo "需要 Python 3.9 或更新版本（仅使用标准库）。" >&2
     exit 1
 fi
-exec python3 -B "$SCRIPT_DIR/build_danbo.py" "$@"
+exec python3 -B "$SCRIPT_DIR/build_zhenhe.py" "$@"

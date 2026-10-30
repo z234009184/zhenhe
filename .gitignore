@@ -52,3 +52,10 @@ ios/build/
 .fvm/
 # Gradle 缓存
 .gradle/
+
+# 签名证书与密钥永不入库（见 docs/android_signing.md）
+.zhenhe-keys/
+*.jks
+*.keystore
+*.p12
+key.properties

@@ -33,11 +33,11 @@ void main() {
   test('POST 参数与请求头', () {
     final raw = sourceFixture()
       ..['searchUrl'] = '/search,{"method":"POST","body":"q={{key}}"}'
-      ..['header'] = '{"User-Agent":"Danbo"}';
+      ..['header'] = '{"User-Agent":"Zhenhe"}';
     final request = ReadingSource.fromDefinition(raw).buildSearchRequest('甲&乙');
     expect(request.method, 'POST');
     expect(Uri.splitQueryString(request.body!)['q'], '甲&乙');
-    expect(request.headers['User-Agent'], 'Danbo');
+    expect(request.headers['User-Agent'], 'Zhenhe');
   });
 
   test('GBK 中文参数和单引号字面量配置', () {

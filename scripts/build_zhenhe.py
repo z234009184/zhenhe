@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Danbo 发布编排；仅用标准库，正式副作用集中于 main 的非预演分支。"""
+"""帧盒文音发布编排；仅用标准库，正式副作用集中于 main 的非预演分支。"""
 import argparse
 from contextlib import contextmanager
 import datetime
@@ -154,7 +154,7 @@ class Repository:
         paths = self.changes()
         if paths:
             say('自动提交业务文件：\n  ' + '\n  '.join(paths))
-            with tempfile.TemporaryDirectory(prefix='danbo-index-') as temp:
+            with tempfile.TemporaryDirectory(prefix='zhenhe-index-') as temp:
                 env = {'GIT_INDEX_FILE': str(Path(temp) / 'index')}
                 self.git('read-tree', 'HEAD', env=env)
                 # 分批传显式路径，支持空格/删除文件，不提交用户索引里的缓存。
@@ -233,7 +233,7 @@ def validate_artifact(kind, path):
                     raise ReleaseError('Windows 产物不是 EXE')
         elif kind == 'linux':
             with tarfile.open(path, 'r:gz') as archive:
-                if not any(n.rstrip('/') == 'bundle/danbo' for n in archive.getnames()):
+                if not any(n.rstrip('/') == 'bundle/zhenhe' for n in archive.getnames()):
                     raise ReleaseError('Linux 产物缺少主程序')
     except (zipfile.BadZipFile, tarfile.TarError, KeyError, plistlib.InvalidFileException) as exc:
         raise ReleaseError(f'{kind} 产物结构校验失败（{type(exc).__name__}）') from None
@@ -241,15 +241,15 @@ def validate_artifact(kind, path):
 
 class Release:
     LOCAL = ('android', 'mac_arm64', 'mac_intel_x64', 'ios')
-    REMOTE = {'windows': ('build-windows.yml', 'windows-installer', 'Danbo_Setup.exe'),
-              'linux': ('build-linux.yml', 'linux-x64-bundle', 'danbo_linux_x64.tar.gz')}
+    REMOTE = {'windows': ('build-windows.yml', 'windows-installer', 'Zhenhe_Setup.exe'),
+              'linux': ('build-linux.yml', 'linux-x64-bundle', 'zhenhe_linux_x64.tar.gz')}
 
     def __init__(self, root, output_base=None, today=None):
         self.root = Path(root).resolve()
         self.repo = Repository(self.root)
         self.day = today or datetime.datetime.now().astimezone().date()
         self.date = self.day.strftime('%m-%d')
-        self.output = (Path(output_base) if output_base else Path.home() / 'Downloads/danbo安装包') / self.date
+        self.output = (Path(output_base) if output_base else Path.home() / 'Downloads/帧盒文音安装包') / self.date
         self.state = {'artifacts': {}, 'runs': {}}
         self.state_path = None
         self.env = {}
@@ -269,7 +269,7 @@ class Release:
     def filename(self, kind):
         ext = {'android': 'apk', 'ios': 'ipa.zip', 'windows': 'exe', 'linux': 'tar.gz'}
         label = {'windows': 'windows_x64', 'linux': 'linux_x64'}.get(kind, kind)
-        return f'danbo_{label}_{self.date}.{ext.get(kind, "dmg")}'
+        return f'zhenhe_{label}_{self.date}.{ext.get(kind, "dmg")}'
 
     def preflight(self, dry_run=False):
         pubspec = (self.root / 'pubspec.yaml').read_text()
@@ -428,7 +428,7 @@ class Release:
                 continue
             say(f'开始构建：{kind}')
             try:
-                with tempfile.TemporaryDirectory(prefix='.danbo-', dir=self.output) as temp:
+                with tempfile.TemporaryDirectory(prefix='.zhenhe-', dir=self.output) as temp:
                     result = self.build(kind, Path(temp))
                     self.assert_inputs()
                     self.publish_artifact(kind, result)
@@ -463,14 +463,14 @@ class Release:
             if len(apps) != 1:
                 raise ReleaseError('必须存在唯一 iOS 真机 .app 产物')
             self.check_app_version(apps[0] / 'Info.plist')
-            ipa = temp / f'danbo_ios_{self.date}.ipa'
+            ipa = temp / f'zhenhe_ios_{self.date}.ipa'
             package_ipa(apps[0], ipa)
             with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as outer:
                 outer.write(ipa, ipa.name)
         else:
             self.cmd(*self.flutter, 'build', 'macos', '--release', '--config-only', stream=True)
             arch = 'arm64' if kind == 'mac_arm64' else 'x86_64'
-            app = self.root / 'build/macos/Build/Products/Release/danbo.app'
+            app = self.root / 'build/macos/Build/Products/Release/zhenhe.app'
             if app.exists():
                 shutil.rmtree(app)
             self.cmd('xcodebuild', '-workspace', 'macos/Runner.xcworkspace', '-scheme', 'Runner',
@@ -487,7 +487,7 @@ class Release:
             staging.mkdir()
             self.cmd('ditto', app, staging / app.name)
             (staging / 'Applications').symlink_to('/Applications')
-            self.cmd('hdiutil', 'create', '-volname', f'Danbo {arch}', '-srcfolder', staging,
+            self.cmd('hdiutil', 'create', '-volname', f'帧盒文音 {arch}', '-srcfolder', staging,
                      '-ov', '-format', 'UDZO', target, stream=True)
             self.cmd('hdiutil', 'verify', target)
         return target
@@ -534,7 +534,7 @@ class Release:
 
     def download(self, kind, run):
         _, artifact, filename = self.REMOTE[kind]
-        with tempfile.TemporaryDirectory(prefix='.danbo-download-', dir=self.output) as temp:
+        with tempfile.TemporaryDirectory(prefix='.zhenhe-download-', dir=self.output) as temp:
             self.cmd('gh', 'run', 'download', str(run['id']), '--repo', self.github_repo,
                      '--name', artifact, '--dir', temp, timeout=300)
             source = Path(temp) / filename
@@ -602,7 +602,7 @@ class Release:
                 say(f'  已校验：{self.filename(kind)}')
             else:
                 say(f'  未完成：{kind}' + ('（可选）' if kind == 'linux' else ''))
-        for path in sorted(self.output.glob('danbo_*')):
+        for path in sorted(self.output.glob('zhenhe_*')):
             if path.is_file() and path.name not in current:
                 say(f'  旧文件，不属于本批次：{path.name}')
 
@@ -627,7 +627,7 @@ class Release:
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Danbo 一键多平台打包（会自动提交和推送业务改动）')
+    parser = argparse.ArgumentParser(description='帧盒文音 一键多平台打包（会自动提交和推送业务改动）')
     parser.add_argument('--dry-run', action='store_true', help='只读预演，不改文件或触发构建')
     args = parser.parse_args(argv)
     root = Path(__file__).resolve().parent.parent
@@ -642,7 +642,7 @@ def main(argv=None):
         lock_path = Path(release.repo.git('rev-parse', '--git-common-dir'))
         if not lock_path.is_absolute():
             lock_path = root / lock_path
-        with release_lock(lock_path / 'danbo-release.lock'):
+        with release_lock(lock_path / 'zhenhe-release.lock'):
             release.preflight()
             with release_lock(release.output / '.build-state' / 'release.lock'):
                 release.execute()

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -5,20 +7,28 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val signingPropertiesFile = rootProject.file("key.properties")
+val signingProperties = Properties()
+if (signingPropertiesFile.isFile) {
+    signingPropertiesFile.inputStream().use { signingProperties.load(it) }
+}
+
+gradle.taskGraph.whenReady {
+    if (!signingPropertiesFile.isFile && allTasks.any { it.name.endsWith("Release", ignoreCase = true) }) {
+        throw GradleException("缺少 android/key.properties，见 docs/android_signing.md")
+    }
+}
+
 android {
     signingConfigs {
         create("release") {
-            storeFile = file("key.jks")
-            storePassword = "123456"
-            keyPassword = "123456"
-            keyAlias = "key"
+            if (signingPropertiesFile.isFile) {
+                storeFile = file(signingProperties.getProperty("storeFile"))
+                storePassword = signingProperties.getProperty("storePassword")
+                keyAlias = signingProperties.getProperty("keyAlias")
+                keyPassword = signingProperties.getProperty("keyPassword")
+            }
         }
-//        getByName("debug") {
-//            storeFile = file("key.jks")
-//            storePassword = "123456"
-//            keyPassword = "123456"
-//            keyAlias = "key"
-//        }
     }
     namespace = "com.zhenhe.app"
     compileSdk = flutter.compileSdkVersion
@@ -53,9 +63,6 @@ android {
             applicationIdSuffix = ".debug"
         }
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-//            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

@@ -1,0 +1,4 @@
+storeFile=/绝对路径/zhenhe-release.jks
+storePassword=
+keyAlias=zhenhe
+keyPassword=

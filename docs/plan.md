@@ -133,7 +133,7 @@
     - 验收：`scripts/check_fork_identity.sh` 全部分类中，除 `scripts`、`residual` 外全部通过（含「图标已全部替换」「iOS AppIcon 1024 不透明」）；脚本可重复运行且第二次运行不产生 diff；全量测试除原有失败外通过；apk/iOS/macOS Debug 构建通过；Claude 人工查看各尺寸产物。
     - 结果（2026-10-27，Codex `gpt-6.1-terra`/`high`，未打回）：新增 `scripts/generate_brand_assets.sh`（90 行，sips + swift/CoreGraphics，圆角 22%）与 `assets/branding/` 两张原图；重新生成 Android/iOS/macOS/Windows/Web 全部图标、iOS 启动图 `app_logo` 与小组件品牌图、`assets/images/app_logo.png`（512，388 KB）；9 处 `logo_egg` 与 2 处 `Icons.egg_rounded` 改为新 logo，删除 `logo_egg.png`、`egg_loading.json`、未被引用的 `LoadingEggWidget` 与 Flutter 默认 1×1 `LaunchImage.imageset`（无引用）。Claude 验收：身份检查 45 项通过（37 个图片文件均非旧图，iOS AppIcon 1024 不透明）；再连续运行生成脚本两次所有文件逐字节不变；analyze 0/9/342；全量测试 +1033 ~1 -1；apk/iOS/macOS Debug 构建通过，APK 标签「帧盒文音」且无 egg 资源；查看圆角 logo 与 iOS 编译后图标均为新设计。
     - 遗留：未在真机/模拟器上看启动屏与页面效果（T12）；Android 未做 adaptive icon、Linux 无图标（阶段 4）。
-- [ ] **T11 打包脚本、签名与残留清理**（`gpt-6.1-terra` / `xhigh`）：
+- [x] **T11 打包脚本、签名与残留清理**（`gpt-6.1-terra` / `xhigh`）：
   - Claude 已完成（2026-10-30）：`docs/android_signing.md`（keystore 生成、`key.properties` 填写与备份说明）；`AGENTS.md` §13 改为 `build-zhenhe.sh`、`~/Downloads/帧盒文音安装包/`，删去 `build-all.yml` 条目并新增签名约定；旧 VIP SQL 脚本 `scripts/vip_*.sql` 归档到 `docs/migration/legacy_migrations/`；检查脚本 residual 放行 AGENTS.md（需写明旧服务器边界），新增「build.gradle.kts 无写死签名密码」「有 key.properties.example 且 key.properties 被忽略」。
   - **委派规格**：
     - 签名：`android/app/build.gradle.kts` 改为从 `rootProject.file("key.properties")`（即 `android/key.properties`）读取 `storeFile`/`storePassword`/`keyAlias`/`keyPassword`，删除写死的旧密码与注释掉的 debug 签名块；缺少该文件时 Debug 构建不受影响，Release 构建（任何 `*Release` 任务）失败并给出中文提示「缺少 android/key.properties，见 docs/android_signing.md」。新增不含密钥的 `android/key.properties.example`（`storeFile=/绝对路径/zhenhe-release.jks`、`storePassword=`、`keyAlias=zhenhe`、`keyPassword=`），确认它不被忽略而 `key.properties` 被忽略。
@@ -141,6 +141,8 @@
     - 残留清理：删除 `analysis_output.txt`、`danbo-v0.9.3-wechat-cover.png`、`build-all.yml`（非活跃 CI）；`.cursor/rules/danbo-rules.mdc` 改名 `zhenhe-rules.mdc` 并替换项目名；`.vscode/launch.json` 配置名改为 zhenhe/帧盒文音；`README.md` 中的项目名、命令与链接改为帧盒文音/zhenhe（旧仓库或旧服务器链接删除）；`scripts/probe_reading_source.dart`、`scripts/validate_reading_media_source.dart` 临时目录前缀改 zhenhe；`test/app/services/reading/reading_source_test.dart` 示例 UA `Danbo` 改 `Zhenhe`。
     - 不做：生成真实 keystore（由用户按文档本机生成）；运行正式打包脚本；改 `third_party/danbo_shortplay_native`。
   - 验收：`scripts/check_fork_identity.sh`（全部分类）通过；`python3 -m unittest discover -s scripts/tests` 通过；全量 Flutter 测试除原有失败外通过；无 `key.properties` 时 `fvm flutter build apk --debug` 成功、`--release` 以中文提示失败；Claude 用临时测试 keystore（仅会话临时目录，不入库）构建 release 并用 `apksigner verify --print-certs` 确认使用该证书，验证后删除临时文件。
+  - 结果（2026-10-30，Codex `gpt-6.1-terra`/`xhigh`，未打回）：`build.gradle.kts` 改为读取 `android/key.properties` 并删除旧签名密码，新增 `android/key.properties.example`；三个打包脚本/测试改名为 zhenhe 并替换内容；删除 `analysis_output.txt`、旧封面图、`build-all.yml`；`.cursor`、`.vscode`、`README.md`、两个 reading 脚本与 1 个测试示例 UA 改名。Codex 沙箱不能写 `.git` 与构建，改名在提交时由 git 识别。Claude 验收：`check_fork_identity.sh` 全部 51 项通过（6 个分类全部通过）；`python3 -m unittest discover -s scripts/tests` 40 项通过；全量 Flutter 测试 +1033 ~1 -1；无 `key.properties` 时 debug APK 构建成功、release 以「缺少 android/key.properties，见 docs/android_signing.md」失败；用会话临时目录的测试 keystore（随机密码，不入库）构建 release，`apksigner` 证书 SHA-256 与测试证书一致，随后删除测试 keystore、`key.properties` 与测试签名 APK。
+  - 待用户：按 `docs/android_signing.md` 在本机生成正式 keystore 并填写 `android/key.properties`。
 - [ ] **T12 跑通验证**（Claude）：
   - iOS 27.0 模拟器、macOS、Android 模拟器分别 `fvm flutter run`；
   - 冒烟：启动 → 拉取 config → 首页资源 → 搜索/播放 → 注册/登录 → 收藏增删 → VIP 判定 → 短剧播放 → 退出登录；
@@ -171,3 +173,4 @@
 | T9 后端与外部服务切换 | `gpt-6-astra` / `medium` | 0 | 移除友盟、旧地址置空集中、profiles_public；三平台构建由 Claude 执行通过 |
 | T10a 文案与品牌残留 | `gpt-6.1-terra` / `low` | 0 | 37 个文件；公众号入口改「暂未开放」；cast_service_test 有并发不稳定 |
 | T10b 图标与 logo | `gpt-6.1-terra` / `high` | 0 | 可重复的图标生成脚本，全平台图标与 logo 换新；三平台构建由 Claude 执行通过 |
+| T11 打包脚本、签名与残留清理 | `gpt-6.1-terra` / `xhigh` | 0 | 签名改读 key.properties；脚本改名；全仓身份检查 51 项通过；签名由 Claude 用临时 keystore 验证 |

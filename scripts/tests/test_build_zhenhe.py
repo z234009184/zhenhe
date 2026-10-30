@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-SPEC = importlib.util.spec_from_file_location('build_danbo', Path(__file__).parents[1] / 'build_danbo.py')
+SPEC = importlib.util.spec_from_file_location('build_zhenhe', Path(__file__).parents[1] / 'build_zhenhe.py')
 m = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(m)
 
@@ -46,7 +46,7 @@ class RepositoryFixture(unittest.TestCase):
         self.git('init', '-b', 'master')
         self.git('config', 'user.name', 'Test')
         self.git('config', 'user.email', 'test@example.invalid')
-        self.write('pubspec.yaml', 'name: danbo\nversion: 1.0.2+26092801\n')
+        self.write('pubspec.yaml', 'name: zhenhe\nversion: 1.0.2+26092801\n')
         self.write('lib/main.dart', 'old')
         self.write('android/.gradle/cache', 'old cache')
         self.git('add', '.')
@@ -148,9 +148,9 @@ class ArtifactTests(unittest.TestCase):
             app.mkdir()
             (app / 'Info.plist').write_bytes(plistlib.dumps({'CFBundleExecutable': 'Runner'}))
             (app / 'Runner').write_bytes(b'executable')
-            ipa = root / 'danbo_ios_09-29.ipa'
+            ipa = root / 'zhenhe_ios_09-29.ipa'
             m.package_ipa(app, ipa)
-            outer = root / 'danbo_ios_09-29.ipa.zip'
+            outer = root / 'zhenhe_ios_09-29.ipa.zip'
             with zipfile.ZipFile(outer, 'w') as z:
                 z.write(ipa, ipa.name)
             m.validate_artifact('ios', outer)
@@ -171,7 +171,7 @@ class SimulatedRelease(m.Release):
         self.sha = self.repo.git('rev-parse', 'HEAD')
         self.tag = f'v1.0.2-build26092901-{self.sha[:12]}'
         self.input_digest = 'test-inputs'
-        self.github_repo = 'test/danbo'
+        self.github_repo = 'test/zhenhe'
         self.builds = []
         self.commands = []
         self.fail_builds = set()
@@ -210,7 +210,7 @@ class SimulatedRelease(m.Release):
                      'head_branch': self.tag, 'event': 'push', 'run_attempt': attempt,
                      'status': status, 'conclusion': conclusion,
                      'path': '.github/workflows/' + self.REMOTE[kind][0],
-                     'html_url': 'https://github.com/test/danbo/actions/runs/10'}, **kwargs)
+                     'html_url': 'https://github.com/test/zhenhe/actions/runs/10'}, **kwargs)
 
     def cmd(self, *args, **kwargs):
         self.commands.append(args)
@@ -239,7 +239,7 @@ class SimulatedRelease(m.Release):
         elif kind == 'linux':
             import tarfile
             with tarfile.open(target, 'w:gz') as z:
-                info = tarfile.TarInfo('bundle/danbo')
+                info = tarfile.TarInfo('bundle/zhenhe')
                 info.size = 3
                 z.addfile(info, io.BytesIO(b'elf'))
         else:
@@ -551,11 +551,11 @@ class BuildCommandTests(RepositoryFixture):
             calls.append(args)
             if args[0] == 'xcodebuild':
                 active_arch[0] = next(a.split('=')[1] for a in args if str(a).startswith('ARCHS='))
-                app = self.root / 'build/macos/Build/Products/Release/danbo.app/Contents'
+                app = self.root / 'build/macos/Build/Products/Release/zhenhe.app/Contents'
                 (app / 'MacOS').mkdir(parents=True)
-                (app / 'MacOS/danbo').write_bytes(b'fake-mach-o')
+                (app / 'MacOS/zhenhe').write_bytes(b'fake-mach-o')
                 (app / 'Info.plist').write_bytes(plistlib.dumps({
-                    'CFBundleExecutable': 'danbo', 'CFBundleVersion': '26092901',
+                    'CFBundleExecutable': 'zhenhe', 'CFBundleVersion': '26092901',
                     'CFBundleShortVersionString': '1.0.2'}))
             if args[0] == 'lipo':
                 return active_arch[0]
@@ -586,7 +586,7 @@ class BuildCommandTests(RepositoryFixture):
 
     def test_stale_output_not_reported_as_current(self):
         release = SimulatedRelease(self.root, Path(self.tmp.name) / 'output')
-        (release.output / 'danbo_android_old.apk').write_bytes(b'old')
+        (release.output / 'zhenhe_android_old.apk').write_bytes(b'old')
         with patch('sys.stdout', new_callable=io.StringIO) as output:
             release.summary()
         self.assertIn('旧文件，不属于本批次', output.getvalue())
@@ -603,13 +603,13 @@ class BuildCommandTests(RepositoryFixture):
         import shutil
         scripts = self.root / 'scripts'
         scripts.mkdir()
-        for name in ('build-danbo.sh', 'build_danbo.py'):
+        for name in ('build-zhenhe.sh', 'build_zhenhe.py'):
             shutil.copy2(Path(__file__).parents[1] / name, scripts / name)
         self.git('add', 'scripts')
         self.git('commit', '-m', 'test script')
         self.git('config', 'branch.master.remote', 'origin')
         self.git('config', 'branch.master.merge', 'refs/heads/master')
-        result = subprocess.run(['bash', str(scripts / 'build-danbo.sh'), '--dry-run'],
+        result = subprocess.run(['bash', str(scripts / 'build-zhenhe.sh'), '--dry-run'],
                                 cwd=self.tmp.name, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('预演', result.stdout)
