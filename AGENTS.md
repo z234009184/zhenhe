@@ -145,10 +145,11 @@
 
 ## 13. 构建发布禁区
 
-- `scripts/build-danbo.sh` 是会修改状态的正式打包脚本，不是验证命令。它会执行 `flutter clean`、`pub get`、修改 `pubspec.yaml` 版本、构建 Android split APK 与 macOS ARM64 DMG，并写入 `~/Downloads/danbo安装包/{MM-dd}/`。没有用户明确要求不得运行。
+- `scripts/build-zhenhe.sh` 是会修改状态的正式打包脚本，不是验证命令。它会执行 `flutter clean`、`pub get`、修改 `pubspec.yaml` 版本、构建 Android split APK 与 macOS ARM64 DMG，并写入 `~/Downloads/帧盒文音安装包/{MM-dd}/`。没有用户明确要求不得运行。
 - 该脚本还会同步 `android/local.properties` 的 Flutter SDK 并使用代理环境变量；执行前必须再次确认工作区、版本号、签名环境和输出目录。
 - Apple Silicon 本地不构建 Windows；正式 Windows 安装包以 `.github/workflows/build-windows.yml` 和 `packaging/windows/setup.iss` 为准。Linux 以 `.github/workflows/build-linux.yml` 为准。
-- 根目录 `build-all.yml` 不在 `.github/workflows/`，不能默认视为活跃 CI。Flutter 版本调整时至少同步 `.fvmrc` 与活跃 workflows，并检查本地打包脚本是否还有硬编码。
+- Flutter 版本调整时至少同步 `.fvmrc` 与活跃 workflows，并检查本地打包脚本是否还有硬编码。
+- Android 发布签名只从本机 `android/key.properties` 读取（见 `docs/android_signing.md`）；keystore、密码和 `key.properties` 不得写入仓库、日志或回复，也不得为了能出包把签名值写回 `build.gradle.kts`。
 - 不执行 `flutter clean`、删除 Pods/lockfile、清空缓存、重建平台目录或升级全部依赖来解决普通代码问题，除非证据表明它是必要步骤且不会破坏用户现有工作。
 
 ## 14. AI 交付标准

@@ -314,7 +314,18 @@ check_residual() {
   else
     fail "文件路径不含 danbo" "$paths"
   fi
-  scan "全仓内容不含 danbo（允许名单外）" 'danbo' -i -- .
+  # AGENTS.md 需写明旧项目服务器边界（SSH 别名 danbo-server），属于有意保留。
+  scan "全仓内容不含 danbo（允许名单外）" 'danbo' -i -- . ':(exclude)AGENTS.md'
+  if grep -qE '^[[:space:]]*(storePassword|keyPassword)[[:space:]]*=[[:space:]]*"' android/app/build.gradle.kts 2>/dev/null; then
+    fail "build.gradle.kts 不含写死的签名密码" "android/app/build.gradle.kts 仍有字面量 storePassword/keyPassword"
+  else
+    pass "build.gradle.kts 不含写死的签名密码"
+  fi
+  if [ -f android/key.properties.example ] && ! git check-ignore -q android/key.properties.example && git check-ignore -q android/key.properties; then
+    pass "提供 key.properties.example 且 key.properties 被忽略"
+  else
+    fail "提供 key.properties.example 且 key.properties 被忽略" "缺少模板或忽略规则不正确"
+  fi
 }
 
 for c in "${CATEGORIES[@]}"; do
