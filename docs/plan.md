@@ -156,10 +156,74 @@
     - 收尾（2026-11-01）：用户决定跳过 Android 登录后流程，T12 按上述证据收尾；未验证项：取消收藏（DELETE favorite）、Android/macOS 账号链路、验证码邮件实际到达收件箱（用户按已收到处理，T5 一并勾选）。
     - 顺带发现：`supabaseUrl` 末尾带 `/`，请求路径为 `//rest/v1/...`，服务端正常返回，暂不改。
 
-## 5. 阶段 4 / 5（跑通后再规划）
+## 5. 阶段 4：UI 重做（规范 `docs/design/zhenhe_design.md`，2026-11-01 用户确认）
 
-- 阶段 4 UI 重做：先用 brainstorming 讨论新风格（色系、布局、导航结构），产出设计规范替换 `docs/design/liquid_glass.md` 与 `AGENTS.md` §15，再按页面分批委派。
-- 阶段 5 逻辑优化与新功能：另行讨论。
+规范定稿：沉浸影院风格、一套品牌色 + 浅色/深色/跟随系统、五个一级入口（影视、短剧、直播、文音、我的）、全平台自绘、七个批次。每批流程：Claude 写验收测试并提交 → 委派 Codex（一次一个任务）→ Claude 验收 → 用户设备验收 → 下一批。
+
+### 批次 1：设计令牌与基础组件
+
+**目标**：落地令牌与 `Zh` 组件，全 App 统一换色；页面结构与导航不动（导航在批次 2）。
+
+**全局约束**（每个任务都适用）：
+- 令牌值、对比度规则、字号、间距、圆角、动效时长以规范 §2 为准，不得自行改值；需要改值时停下来报告。
+- 新文件：令牌在 `lib/app/design/tokens/`，组件在 `lib/app/design/components/`，一个组件一个文件，统一前缀 `Zh`；组件只读令牌，不写字面色值。
+- 不新增依赖；不改 `liquid_glass_widgets` / `adaptive_platform_ui` 的现有用法（批次 2、7 再处理）。
+- 不得改 `test/` 下 Claude 已写的验收测试与 `docs/`；只格式化本任务涉及的 Dart 文件。
+- 用户可见文案用简体中文。
+
+**风险关注**（测试已覆盖）：老用户的 `selected_brightness` 必须保留明暗选择；`selected_theme` 只读不删；跟随系统时系统切换明暗要即时生效；组件禁用态不得触发回调；海报标题在窄屏 + 最大字体缩放下不溢出。
+
+- [ ] **T13 设计令牌**（`gpt-6-astra` / `medium`）
+  - 新建 `zh_colors.dart`：`class ZhColors extends ThemeExtension<ZhColors>`，字段 `bg, surface, elevated, brand, onBrand, textPrimary, textSecondary, textTertiary, divider, success, warning, error, scrim`（均为 `Color`），`static const ZhColors dark`、`static const ZhColors light`（值取规范 §2.1；`divider` 深色 `Color(0x14FFFFFF)`、浅色 `Color(0x14000000)`；`scrim` 深色 `Color(0x99000000)`、浅色 `Color(0x66000000)`），`static ZhColors of(BuildContext)`（取不到扩展时按 `Theme.of(context).brightness` 回落 dark/light），实现 `copyWith`、`lerp`。
+  - 新建 `zh_typography.dart`：`class ZhTypography`，`static TextStyle display/title/headline/body/callout/caption(ZhColors c)`，字号 28/20/17/15/13/12，`display/title/headline` 用 `FontWeight.w600` 行高 1.3，其余 `w400` 行高 1.5，颜色 `textPrimary`（`callout`、`caption` 用 `textSecondary`）。
+  - 新建 `zh_metrics.dart`：`abstract final class ZhSpace { xs=4, sm=8, md=12, lg=16, xl=24, xxl=32, pagePhone=16, pageWide=24 }`，`ZhRadius { poster=8, card=12, sheet=16 }`，`ZhSize { minTap=44, button=48, input=48, navBar=64, formMaxWidth=480, contentMaxWidth=1200 }`，`ZhMotion { fast=150ms, normal=250ms, curve=Curves.easeOut }`，`ZhBlur { sigma=20, overlayOpacity=0.8 }`。
+  - `AppTheme.theme()` 注册 `extensions: [当前明暗对应的 ZhColors]`。
+  - 验收测试（Claude 先写）：`test/app/design/tokens/zh_tokens_test.dart`
+    - `dark/light 色值与规范一致`：逐字段断言规范表中的十六进制值。
+    - `对比度满足规范`：用 WCAG 相对亮度公式断言 §2.1 的全部对比度规则（深浅各一遍）。
+    - `lerp 两端与中点`：`lerp(other, 0)==this`、`lerp(other, 1)==other`。
+    - `of 在无扩展时按亮度回落`。
+    - `字号与字重`：六级字号、字重、行高逐一断言。
+
+- [ ] **T14 主题精简与外观迁移**（`gpt-6-astra` / `medium`；依赖 T13）
+  - `lib/app/design/theme/theme_manager.dart`：删除 `AppThemeMode` 与 `currentTheme`、`switchTheme`、`getThemeName`；新增 `enum AppAppearance { system, light, dark }`、`static final Rx<AppAppearance> currentAppearance`、`static void setAppearance(AppAppearance)`（写入新键 `appearance_mode`，值为枚举名）、`static String getAppearanceName(AppAppearance)`（跟随系统 / 浅色 / 深色）。`currentBrightness` 保留为「生效亮度」：`system` 时取 `PlatformDispatcher.instance.platformBrightness` 并监听 `onPlatformBrightnessChanged` 即时更新。`switchBrightness` 删除，调用方改用 `setAppearance`。
+  - 初始化迁移：`appearance_mode` 存在则用之；否则读旧键 `selected_brightness`（`dark`/`light` → 对应外观），并写入新键；两者都没有时默认 `dark`。旧键 `selected_theme`、`selected_brightness` 只读不删。
+  - `AppColorScheme.getScheme(Brightness)` 改为从 `ZhColors` 映射：`primary=brand`、`secondary=brand`、`background=bg`、`cardBackground=surface`、`surface=elevated`、`textPrimary/Secondary/Tertiary`、`success/error/warning`、`divider`、`mask=scrim`。`AppColors` 公共 getter 不变。
+  - `lib/main.dart` 的 `themeMode` 与 `AppAppearanceScope` 继续读 `currentBrightness`；`setting_view.dart` 的明暗开关与八色选择器替换为三选一外观选项（暂用现有列表样式，批次 7 再换 `Zh` 组件）；`account_security_view.dart` 改为观察 `currentBrightness`；删除 `player_controller.dart:987` 的注释残留。
+  - 验收测试（Claude 先写）：`test/app/design/theme/theme_manager_test.dart`（GetStorage 独立临时目录，每例前后清理）
+    - `新用户默认深色`、`旧键 light 迁移为浅色并写入新键`、`旧键 selected_theme 保留不删`、`setAppearance 持久化`、`跟随系统随平台亮度变化`（通过 `tester.platformDispatcher.platformBrightnessTestValue` 切换）、`AppColors 映射到 ZhColors`。
+  - Claude 同步修改依赖旧主题的 6 个现有测试（`app_glass_ui_test`、`app_appearance_scope_test`、`reading_widgets_test`、`profile_hero_section_test`、`shortplay_cache_ui_theme_test`、`shortplay_catalog_view_test`）：遍历 `AppThemeMode.values` 改为遍历 `Brightness.values`，`currentTheme` 改为 `currentAppearance`。
+
+- [ ] **T15 操作类组件**（`gpt-6-astra` / `medium`；依赖 T13）
+  - `ZhButton({required String label, VoidCallback? onPressed, ZhButtonVariant variant = primary, bool loading = false, IconData? icon})`，`enum ZhButtonVariant { primary, secondary, text }`：高 48；`onPressed == null` 为禁用；`loading` 时显示进度且不响应点击。
+  - `ZhIconButton({required IconData icon, required String tooltip, VoidCallback? onPressed, double size = 24})`：点击区 44×44，`tooltip` 同时作语义标签。
+  - `ZhTextField({TextEditingController? controller, String? hint, IconData? prefixIcon, Widget? suffix, String? errorText, bool obscureText = false, TextInputType? keyboardType, ValueChanged<String>? onChanged, ValueChanged<String>? onSubmitted, FocusNode? focusNode})`：高 48，聚焦时 `brand` 描边，`errorText` 非空时 `error` 描边并显示文字。
+  - `ZhSegmented<T>({required List<(T, String)> segments, required T selected, required ValueChanged<T> onChanged})`。
+  - `ZhChip({required String label, bool selected = false, VoidCallback? onTap})`。
+  - 验收测试：`test/app/design/components/zh_action_components_test.dart`，每个组件在深、浅两种 `ZhColors` 下渲染；断言：主按钮背景为 `brand`、禁用不触发回调、`loading` 不触发回调、`ZhIconButton` 尺寸 ≥ 44 且语义标签等于 `tooltip`、`ZhTextField` 聚焦描边为 `brand` 且错误态显示 `errorText`、`ZhSegmented` 点击未选中项回调对应值、`ZhChip` 选中态文字色为 `onBrand`、键盘 Tab 可聚焦按钮并按 Enter 触发。
+
+- [ ] **T16 内容类组件**（`gpt-6-astra` / `medium`；依赖 T13）
+  - `ZhPosterCard({required String title, String? subtitle, String? imageUrl, double? progress, String? badge, ZhPosterAspect aspect = portrait, VoidCallback? onTap})`，`enum ZhPosterAspect { portrait, landscape }`（2:3 / 16:9），圆角 8，标题最多 2 行省略，`progress`（0–1）显示在图片底部，图片加载失败显示占位；图片用项目现有的 `CachedNetworkImageWidget`（`lib/app/common/` 下）。
+  - `ZhSection({required String title, VoidCallback? onMore, required Widget child})`，`onMore` 非空时显示「更多」。
+  - `ZhListTile({required String title, String? subtitle, IconData? leading, Widget? trailing, VoidCallback? onTap, bool destructive = false})`，`destructive` 标题用 `error`。
+  - `ZhEmptyState({required String title, String? message, IconData icon = Icons.inbox_outlined, String? actionLabel, VoidCallback? onAction})`、`ZhLoading({String? message})`、`ZhSkeleton({double? width, required double height, double radius = ZhRadius.card})`（尊重减少动态效果：关闭闪烁动画）、`ZhErrorRetry({String message = '加载失败', required VoidCallback onRetry})`。
+  - 验收测试：`test/app/design/components/zh_content_components_test.dart`：海报 2:3 / 16:9 比例、`progress` 0.5 时进度条宽度为一半、长标题在 320 宽 + `textScaler 2.0` 下无溢出异常、无 `imageUrl` 显示占位、`ZhSection` 无 `onMore` 时无「更多」、`ZhErrorRetry` 点击重试回调、`ZhSkeleton` 在 `disableAnimations: true` 时无持续动画（`pumpAndSettle` 能结束）、深浅两模式均渲染。
+
+- [ ] **T17 框架与弹层组件**（`gpt-6-astra` / `medium`；依赖 T13、T15）
+  - `ZhNavigationBar({String? title, bool showBack = true, VoidCallback? onBack, List<Widget> actions = const [], ScrollController? scrollController})`：实现 `PreferredSizeWidget`，高 64；未滚动时背景透明，`scrollController.offset > 0` 时为 `bg` × `ZhBlur.overlayOpacity` + 模糊；返回按钮用 `ZhIconButton`，默认 `Get.back()`。
+  - `ZhBottomBar({required List<ZhNavItem> items, required int currentIndex, required ValueChanged<int> onTap})` 与 `ZhSideRail({同上, bool extended = false})`，`class ZhNavItem { final String label; final IconData icon; final IconData selectedIcon; }`：选中项用 `selectedIcon` 与 `brand`，未选中 `textTertiary`；悬浮层样式。
+  - `Future<bool> showZhConfirm({required String title, String? message, String confirmLabel = '确定', String cancelLabel = '取消', bool destructive = false})`、`Future<String?> showZhInput({required String title, String? initialValue, String? hint, String confirmLabel = '确定'})`（控制器在退出动画结束后释放）、`Future<T?> showZhSheet<T>({required Widget Function(BuildContext) builder, String? title})`、`void showZhToast(String message)`；弹层基于 `elevated` 与圆角 16，沿用 SmartDialog 位于最上层的约定。
+  - 验收测试：`test/app/design/components/zh_frame_components_test.dart`：导航栏高 64、滚动后背景不透明度变化、底栏点击回调索引与选中色、侧栏 `extended` 显示文字、`showZhConfirm` 取消返回 false / 确定返回 true、`showZhInput` 返回输入值且关闭后无控制器已释放异常、`showZhToast` 显示文字。
+
+**批次 1 收尾（Claude）**：全量测试、目标文件 analyze、三端 Debug 构建；iOS 27.0 与 Android 模拟器深浅两模式截图交用户验收；通过后进入批次 2 计划。
+
+### 批次 2–7
+
+批次 1 验收后逐批写计划，内容与顺序见规范 §5。
+
+## 5b. 阶段 5
+
+逻辑优化与新功能：另行讨论。
 
 ## 6. 其他注意点
 

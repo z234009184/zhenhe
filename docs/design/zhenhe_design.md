@@ -26,14 +26,18 @@
 | `onBrand` | `#14102E` | `#FFFFFF` | 品牌色上的文字与图标 |
 | `textPrimary` | `#F2F1FA` | `#17161D` | 正文、标题 |
 | `textSecondary` | `#B3AFC6` | `#5E5B6B` | 辅助信息 |
-| `textTertiary` | `#7D7A8C` | `#8E8B9B` | 说明、占位、禁用 |
+| `textTertiary` | `#7D7A8C` | `#7A7789` | 说明、占位、禁用 |
 | `divider` | 白色 8% | 黑色 8% | 分隔线、描边 |
-| `success` | `#3DD68C` | `#12A867` | 成功状态 |
-| `warning` | `#F5B544` | `#C27C0E` | 警告状态 |
-| `error` | `#FF5C6C` | `#E0303F` | 错误状态 |
+| `success` | `#3DD68C` | `#0A7F4C` | 成功状态 |
+| `warning` | `#F5B544` | `#9A600A` | 警告状态 |
+| `error` | `#FF5C6C` | `#D02A38` | 错误状态 |
 | `scrim` | 黑色 60% | 黑色 40% | 弹层遮罩、海报文字压暗 |
 
-- 对比度要求：正文与背景 ≥ 4.5:1，大字（≥ 17）与图标 ≥ 3:1。落地时用测试逐对核对；不达标时调整色值并回写本表。
+- 对比度要求（相对 `bg`、`surface`、`elevated` 三层，由令牌测试逐对核对；不达标时调整色值并回写本表）：
+  - `textPrimary`、`textSecondary` ≥ 4.5:1；`textTertiary`、`brand` ≥ 3:1；
+  - `onBrand` 相对 `brand` ≥ 4.5:1；
+  - `success`、`warning`、`error` 相对 `surface` ≥ 4.5:1（可用作错误文字），相对 `bg`、`elevated` ≥ 3:1。
+- 2026-11-01 核对后已将浅色 `textTertiary`、`success`、`warning`、`error` 调深以满足上述要求。
 - 海报上的文字一律叠 `scrim` 渐隐，不直接压在图片上。
 
 ### 2.2 字体
