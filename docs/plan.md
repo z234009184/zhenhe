@@ -63,7 +63,7 @@
   - 结果见 `docs/migration/t4_data.md`：10 张运营表（config、config2、websides、data_center、resource、contribute、短剧源/解析器、阅读源/媒体源）共 57 行导入，逐行内容 md5 与旧库一致，序列同步，公网匿名读取符合 RLS。
   - ⚠️ `config` 的官网、下载链接、**VIP 收款码**，`config2` 直播源，`contribute`，以及 5 个托管在旧服务器 `38.76.202.248:8200–8204` 的 `resource` 仍指向旧项目，上线前需用户提供新值后修改。
   - 决定：`custom_vod_resource`、`custom_live_resource` 为旧用户私有源，新库无对应用户，导入后无人可见，不迁（用户 2026-10-22 确认，新库保留空表）。
-- [ ] **T5 认证配置**：新库 Auth 设置（邮件 OTP / SMTP、站点 URL、跳转白名单、注册开关）与旧库对齐或按新品牌重设。
+- [x] **T5 认证配置**：新库 Auth 设置（邮件 OTP / SMTP、站点 URL、跳转白名单、注册开关）与旧库对齐或按新品牌重设。
   - 客户端认证方式：邮箱+密码注册/登录（`signUp` 兼容自动确认与邮件确认两种返回）、忘记密码走邮箱 6 位验证码（`signInWithOtp(shouldCreateUser: false)` + `verifyOTP(OtpType.email)`）、`updateUser` 改密码；未用手机号、OAuth、匿名登录。
   - 已完成（2026-10-22，用户确认方案）：`/www/supabase-project/.env` 备份为 `.env.bak-20261022112335` 后修改 `API_EXTERNAL_URL=https://supabase.zhenhewenyin.top/auth/v1`（该 compose 版本的新约定，JWT issuer 同步）、`SUPABASE_PUBLIC_URL`/`SITE_URL=https://supabase.zhenhewenyin.top`（官网上线后改 SITE_URL）、`ENABLE_EMAIL_AUTOCONFIRM=true`（与旧项目一致）、`ENABLE_PHONE_SIGNUP=false`、`SMTP_SENDER_NAME=帧盒文音`；仅重建 auth/studio/storage/functions，11 个容器健康，`/auth/v1/settings` 显示 email 开、phone 关、mailer_autoconfirm 开。邮件模板与旧项目一样用 GoTrue 默认模板。
   - SMTP（2026-10-22）：用户自行在 `.env` 填写 QQ 邮箱 `smtp.qq.com:587`（凭据未经聊天）。在服务器用 Python `smtplib` STARTTLS 登录后直接退出（不发信）返回 `235 Authentication successful`；curl `-X NOOP` 方式会误报 `Login denied`，以后验证用 smtplib。随后仅重建 auth，容器健康、SMTP 配置已加载、日志无错误。
@@ -143,11 +143,18 @@
   - 验收：`scripts/check_fork_identity.sh`（全部分类）通过；`python3 -m unittest discover -s scripts/tests` 通过；全量 Flutter 测试除原有失败外通过；无 `key.properties` 时 `fvm flutter build apk --debug` 成功、`--release` 以中文提示失败；Claude 用临时测试 keystore（仅会话临时目录，不入库）构建 release 并用 `apksigner verify --print-certs` 确认使用该证书，验证后删除临时文件。
   - 结果（2026-10-30，Codex `gpt-6.1-terra`/`xhigh`，未打回）：`build.gradle.kts` 改为读取 `android/key.properties` 并删除旧签名密码，新增 `android/key.properties.example`；三个打包脚本/测试改名为 zhenhe 并替换内容；删除 `analysis_output.txt`、旧封面图、`build-all.yml`；`.cursor`、`.vscode`、`README.md`、两个 reading 脚本与 1 个测试示例 UA 改名。Codex 沙箱不能写 `.git` 与构建，改名在提交时由 git 识别。Claude 验收：`check_fork_identity.sh` 全部 51 项通过（6 个分类全部通过）；`python3 -m unittest discover -s scripts/tests` 40 项通过；全量 Flutter 测试 +1033 ~1 -1；无 `key.properties` 时 debug APK 构建成功、release 以「缺少 android/key.properties，见 docs/android_signing.md」失败；用会话临时目录的测试 keystore（随机密码，不入库）构建 release，`apksigner` 证书 SHA-256 与测试证书一致，随后删除测试 keystore、`key.properties` 与测试签名 APK。
   - 待用户：按 `docs/android_signing.md` 在本机生成正式 keystore 并填写 `android/key.properties`。
-- [ ] **T12 跑通验证**（Claude）：
+- [x] **T12 跑通验证**（Claude）：
   - iOS 27.0 模拟器、macOS、Android 模拟器分别 `fvm flutter run`；
   - 冒烟：启动 → 拉取 config → 首页资源 → 搜索/播放 → 注册/登录 → 收藏增删 → VIP 判定 → 短剧播放 → 退出登录；
   - 确认网络请求只打到新服务器（抓日志检查域名/IP）。
   - Windows/Linux 本机无法验证，关联远程后看 GitHub workflow。
+  - 进展（2026-11-01）：
+    - iOS 27.0 模拟器（iPhone 18 Pro）首次运行链接失败 `Library 'shortplay_crypto' not found`：`ShortplayCrypto.xcframework` 模拟器切片只有 arm64，模拟器同时构建 x86_64 时 CocoaPods 找不到切片（danbo 遗留，T8 只做了真机构建故未发现）。`ios/Podfile` 的 `post_install` 对 Pods 排除模拟器 x86_64 后 `flutter run` 通过；`flutter build ios --simulator`（ONLY_ACTIVE_ARCH=NO）仍会失败，冒烟不依赖，暂不处理。
+    - iOS（用户操作，服务器日志佐证）：注册 `/auth/v1/signup` 200、profiles 建档、读 config/config2/resource/观看进度/收藏、`get_my_vip_access`、收藏新增（POST/PATCH favorite）、登出 `/auth/v1/logout` 204、再次登录 `/auth/v1/token` 200、忘记密码 `/auth/v1/otp` 200（GoTrue 已交给 SMTP，收件未确认）；短剧可播放（用户确认）。取消收藏未操作。
+    - macOS Debug 运行正常，登录态下加载 16 个资源源；Android（新建 AVD `Zhenhe_Phone_API_36`，原 `Medium_Phone_API_36` 目录丢失）运行到登录页正常。
+    - 请求去向：服务器 Kong 日志中业务请求全部到达新服务器；客户端日志中其余域名均为 `resource` 表配置的第三方资源/解析接口；旧标识仅命中内部插件名 `danbo_shortplay_native`（允许）。
+    - 收尾（2026-11-01）：用户决定跳过 Android 登录后流程，T12 按上述证据收尾；未验证项：取消收藏（DELETE favorite）、Android/macOS 账号链路、验证码邮件实际到达收件箱（用户按已收到处理，T5 一并勾选）。
+    - 顺带发现：`supabaseUrl` 末尾带 `/`，请求路径为 `//rest/v1/...`，服务端正常返回，暂不改。
 
 ## 5. 阶段 4 / 5（跑通后再规划）
 
