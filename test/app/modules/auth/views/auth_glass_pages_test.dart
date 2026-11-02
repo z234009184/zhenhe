@@ -2,7 +2,6 @@ import 'package:zhenhe/app/modules/auth/controllers/auth_controller.dart';
 import 'package:zhenhe/app/modules/auth/views/forgot_password_page.dart';
 import 'package:zhenhe/app/modules/auth/views/login_page.dart';
 import 'package:zhenhe/app/modules/auth/views/register_page.dart';
-import 'package:zhenhe/app/common/power_aware_lottie.dart';
 import 'package:zhenhe/app/design/components/zh_navigation_bar.dart';
 import 'package:zhenhe/app/design/components/zh_segmented.dart';
 import 'package:zhenhe/app/design/theme/theme_manager.dart';
@@ -102,7 +101,12 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const GetMaterialApp(home: LoginPage()));
     await tester.pump();
-    expect(find.byType(PowerAwareLottie), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w.runtimeType.toString().contains('Lottie'),
+      ),
+      findsNothing,
+    );
     expect(
       find.byWidgetPredicate(
         (w) =>

@@ -341,6 +341,18 @@
 - [x] **T29 规范收尾**（Claude）：删除 `docs/design/liquid_glass.md`，更新 `AGENTS.md` §15 指向 `zhenhe_design.md`。
   - 结果（2026-11-02）：删除 `docs/design/liquid_glass.md`；`AGENTS.md` §15 改为「视觉与导航规范」，§9 去掉 `adaptive_platform_ui` 与液态玻璃表述；规范状态更新为已实施。
 
+### 验收调整（2026-11-02 用户验收后提出）
+
+- [ ] **T30 移除 Lottie 与自带字体**（`gpt-6-astra` / `medium`）
+  - 用户要求：所有 Lottie 换掉；我的页顶部背景用渐变色代替；加载用其他方式代替；登录页 Lottie 删除（批次 3 已删，补测试防回归）；自定义字体换系统自带字体。
+  - 删除 `lottie` 依赖、`lib/app/common/power_aware_lottie.dart`、`lib/app/utils/lottie_util.dart`、`assets/other/` 目录（17 个 Lottie JSON）及 pubspec 中的 `- assets/other/`；删除 `assets/fonts/` 与 pubspec 的 `fonts:` 段；执行 `fvm flutter pub get`。
+  - `ProfileAmbientBackdrop(hero: true)`：纯渐变，`LinearGradient(begin: topCenter, end: bottomCenter, colors: [brand.withValues(alpha: 0.45), bg])`，高对比度模式下降低透明度；非 hero 背景保持静态。
+  - `LoadingWidget`、`LoadingCircleWidget` 保留类名，内部为 `ZhLoading()`；`ErrorAnimateWidget` 保留类名与 `onPressed`，内部为错误图标 + 文案「加载失败」+ `ZhButton(label: '重试')`（播放器内使用，文字与图标可用白色语义）。
+  - 关于、资料编辑、工具页、我的控制器中的 Lottie 装饰删除（可用应用 logo 或图标代替，不留空洞）。
+  - 字体：删除全部 `fontFamily` 自定义值（`HarmonyOS_Sans`、`DINPro-*`、`TTXiChaoYuanJ` 等，`'monospace'` 保留）；原 DINPro 数字样式改为系统字体 + `fontFeatures: [FontFeature.tabularFigures()]`；`AppTheme.theme()` 去掉 `fontFamily`。
+  - 规范：§2.4 补充「我的页顶部使用品牌色到 `bg` 的渐变（用户 2026-11-02 决定）」；样式源码检查允许 `scrim` 或 `brand` 渐变。
+  - 验收测试：`test/app/assets_cleanup_test.dart`、`test/app/modules/profile/widgets/profile_ambient_backdrop_test.dart`、`test/app/common/loading_widget_test.dart`；Claude 删除 `power_aware_lottie_test.dart`，认证测试改为不依赖 `PowerAwareLottie` 类型。
+
 ### 播放器与直播主页（待用户回来决定）
 
 播放器控件、短剧播放页、直播主页、音乐全屏播放器需真机验证，未改。
