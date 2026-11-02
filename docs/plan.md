@@ -277,7 +277,7 @@
 
 - 批次 2 收尾（2026-11-02，用户外出期间自动推进）：全量测试 1175 项全部通过；全仓 analyze 0 error；Android APK、iOS 无签名、macOS Debug 构建通过；macOS 登录态运行正常（16 个资源源加载、日志无异常）。截图未完成：本机无屏幕录制权限、模拟器未登录，**待用户回来后统一设备验收**。
 
-**批次 2 发现、暂不处理**：`root_controller.dart` 中管理员邮箱仍为旧项目的 `234009184@qq.com`（长按 logo 的管理入口），需用户提供新管理员后另行修改。
+**批次 2 发现（已处理）**：管理员邮箱已于 2026-11-02 改为 `1533727663@qq.com` 并集中到 `AppConstants.vipAdminEmail`；经用户同意，在新库 `public.admin_users` 插入该账号（`role=owner`、`active=true`，回滚：按其 `user_id` 删除该行），并以该账号身份调用 `admin_get_vip_user_by_email` 验证通过。
 
 ### 批次 3：认证页
 
