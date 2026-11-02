@@ -110,6 +110,36 @@ void main() {
         expect(find.byTooltip('返回'), findsNothing);
       });
 
+      testWidgets('根页面且无 onBack 时不显示返回，压入的页面显示', (tester) async {
+        await tester.pumpWidget(
+          _app(
+            c,
+            Builder(
+              builder: (context) => Scaffold(
+                appBar: const ZhNavigationBar(title: '一级页面'),
+                body: TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const Scaffold(
+                        appBar: ZhNavigationBar(title: '二级页面'),
+                      ),
+                    ),
+                  ),
+                  child: const Text('进入'),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(find.byTooltip('返回'), findsNothing);
+        await tester.tap(find.text('进入'));
+        await tester.pumpAndSettle();
+        expect(find.byTooltip('返回'), findsOneWidget);
+        await tester.tap(find.byTooltip('返回'));
+        await tester.pumpAndSettle();
+        expect(find.text('一级页面'), findsOneWidget);
+      });
+
       testWidgets('滚动前背景透明，滚动后为半透明 bg 并模糊', (tester) async {
         final controller = ScrollController();
         addTearDown(controller.dispose);

@@ -23,6 +23,7 @@ import 'package:zhenhe/app/services/media_playback_coordinator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zhenhe/app/design/components/zh_navigation_bar.dart';
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
 import '../../services/reading/reading_source_test.dart' show sourceFixture;
@@ -111,6 +112,24 @@ void main() {
       child: home,
     ),
   );
+  testWidgets('嵌入文音 Tab 时阅读首页无标题栏与返回按钮', (tester) async {
+    await prepare(tester);
+    await tester.pumpWidget(
+      app(const ReadingHomeView(embedded: true), Brightness.dark),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(ZhNavigationBar), findsNothing);
+    expect(find.byTooltip('返回'), findsNothing);
+    expect(find.text('留一段时间，给下一页。'), findsOneWidget);
+  });
+
+  testWidgets('独立路由打开的阅读首页保留标题栏', (tester) async {
+    await prepare(tester);
+    await tester.pumpWidget(app(const ReadingHomeView(), Brightness.dark));
+    await tester.pumpAndSettle();
+    expect(find.byType(ZhNavigationBar), findsOneWidget);
+  });
+
   testWidgets('首页覆盖明暗模式、窄宽屏和大字号', (tester) async {
     await prepare(tester);
     for (final brightness in Brightness.values) {

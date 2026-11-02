@@ -72,9 +72,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  /// 认证二级页面在 App 中由登录页压入，按同样方式打开才有返回按钮。
+  Future<void> pushPage(WidgetTester tester, Widget page) async {
+    await tester.pumpWidget(
+      GetMaterialApp(
+        // 用 Navigator 而非 Get.to，避免 GetX 全局路由在用例间残留。
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute<void>(builder: (_) => page)),
+              child: const Text('打开'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('打开'));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('注册页面保留三项输入与返回操作', (tester) async {
-    await tester.pumpWidget(const GetMaterialApp(home: RegisterPage()));
-    await tester.pump();
+    await pushPage(tester, const RegisterPage());
 
     expect(find.text('创建账号'), findsOneWidget);
     expect(find.text('邮箱地址'), findsOneWidget);
@@ -84,15 +104,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('注册与找回密码页使用 64 高 ZhNavigationBar', (tester) async {
-    for (final page in [const RegisterPage(), const ForgotPasswordPage()]) {
-      await tester.pumpWidget(GetMaterialApp(home: page));
-      await tester.pump();
+  for (final entry in {
+    '注册': const RegisterPage(),
+    '找回密码': const ForgotPasswordPage(),
+  }.entries) {
+    testWidgets('${entry.key}页使用 64 高 ZhNavigationBar', (tester) async {
+      await pushPage(tester, entry.value);
       expect(tester.getSize(find.byType(ZhNavigationBar)).height, 64);
       expect(find.byTooltip('返回'), findsOneWidget);
       expect(tester.takeException(), isNull);
-    }
-  });
+    });
+  }
 
   testWidgets('登录页品牌区为 logo 与欢迎语，无 Lottie 与旧装饰', (tester) async {
     tester.view.physicalSize = const Size(390, 844);

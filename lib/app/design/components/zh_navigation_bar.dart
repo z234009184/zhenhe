@@ -1,7 +1,6 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../tokens/zh_colors.dart';
 import '../tokens/zh_metrics.dart';
@@ -76,6 +75,10 @@ class _ZhNavigationBarState extends State<ZhNavigationBar> {
 
   @override
   Widget build(BuildContext context) {
+    // 一级页面（不可返回且未指定 onBack）不显示返回按钮。
+    final showBackButton =
+        widget.showBack &&
+        (widget.onBack != null || (ModalRoute.of(context)?.canPop ?? false));
     final c = ZhColors.of(context);
     final content = Material(
       color: _scrolled
@@ -89,11 +92,12 @@ class _ZhNavigationBarState extends State<ZhNavigationBar> {
             padding: const EdgeInsets.symmetric(horizontal: ZhSpace.sm),
             child: Row(
               children: [
-                if (widget.showBack)
+                if (showBackButton)
                   ZhIconButton(
                     icon: Icons.arrow_back,
                     tooltip: '返回',
-                    onPressed: widget.onBack ?? () => Get.back<void>(),
+                    onPressed:
+                        widget.onBack ?? () => Navigator.of(context).maybePop(),
                   ),
                 Expanded(
                   child: Semantics(

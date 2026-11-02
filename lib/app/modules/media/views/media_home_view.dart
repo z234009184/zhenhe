@@ -75,7 +75,7 @@ class _MediaHomeViewState extends State<MediaHomeView> {
                     enabled: selected == MediaSegment.reading,
                     child: _readingVisited
                         ? (widget.readingBuilder?.call(context) ??
-                              const ReadingHomeView())
+                              const ReadingHomeView(embedded: true))
                         : const SizedBox.shrink(),
                   ),
                 ],

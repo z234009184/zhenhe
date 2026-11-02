@@ -14,35 +14,41 @@ class ReadingShell extends StatelessWidget {
     required this.child,
     this.bookStyle = false,
     this.trailingAction,
+    this.showNavigationBar = true,
   });
   final String title;
   final Widget child;
   final bool bookStyle;
   final ZhNavAction? trailingAction;
+
+  /// 嵌入文音 Tab 时由上层分段承担标题，不显示标题栏与返回按钮。
+  final bool showNavigationBar;
   @override
   Widget build(BuildContext context) => Obx(() {
     final s = Get.find<ReadingSession>();
     final colors = ReadingColors.of(context);
-    final page = AppGlassNavigationScaffold(
-      title: title,
-      trailingAction: trailingAction,
-      backgroundColor: bookStyle ? colors.background : AppColors.background,
-      body: SafeArea(
-        child: s.invalidated.value
-            ? const ReadingNotice('登录状态已变化，请返回后重新进入阅读')
-            : Material(
-                color: bookStyle ? colors.background : AppColors.background,
-                child: DefaultTextStyle.merge(
-                  style: TextStyle(
-                    color: bookStyle
-                        ? colors.foreground
-                        : AppColors.textPrimary,
-                  ),
-                  child: child,
+    final background = bookStyle ? colors.background : AppColors.background;
+    final body = SafeArea(
+      child: s.invalidated.value
+          ? const ReadingNotice('登录状态已变化，请返回后重新进入阅读')
+          : Material(
+              color: bookStyle ? colors.background : AppColors.background,
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  color: bookStyle ? colors.foreground : AppColors.textPrimary,
                 ),
+                child: child,
               ),
-      ),
+            ),
     );
+    final page = showNavigationBar
+        ? AppGlassNavigationScaffold(
+            title: title,
+            trailingAction: trailingAction,
+            backgroundColor: background,
+            body: body,
+          )
+        : Scaffold(backgroundColor: background, body: body);
     if (!bookStyle) return page;
     return Theme(
       data: Theme.of(context).copyWith(

@@ -15,11 +15,15 @@ import 'reading_style.dart';
 import 'reading_tts_panel.dart';
 
 class ReadingHomeView extends GetView<ReadingSession> {
-  const ReadingHomeView({super.key});
+  const ReadingHomeView({super.key, this.embedded = false});
+
+  /// 作为文音 Tab 的分段时为一级页面，不显示标题栏与返回按钮。
+  final bool embedded;
   @override
   Widget build(BuildContext context) => ReadingShell(
     title: '阅读',
     bookStyle: true,
+    showNavigationBar: !embedded,
     child: Obx(() {
       final s = controller;
       final colors = ReadingColors.of(context);
