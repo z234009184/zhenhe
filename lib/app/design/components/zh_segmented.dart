@@ -54,13 +54,17 @@ class ZhSegmented<T> extends StatelessWidget {
                         horizontal: ZhSpace.lg,
                         vertical: ZhSpace.sm,
                       ),
-                      child: ExcludeSemantics(
-                        child: Text(
-                          label,
-                          style: ZhTypography.callout(c).copyWith(
-                            color: value == selected
-                                ? c.onBrand
-                                : c.textSecondary,
+                      // 最小高度会传给文字，需居中避免字形贴在框顶部。
+                      child: Center(
+                        widthFactor: 1,
+                        child: ExcludeSemantics(
+                          child: Text(
+                            label,
+                            style: ZhTypography.callout(c).copyWith(
+                              color: value == selected
+                                  ? c.onBrand
+                                  : c.textSecondary,
+                            ),
                           ),
                         ),
                       ),
