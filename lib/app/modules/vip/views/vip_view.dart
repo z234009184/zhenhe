@@ -1,11 +1,16 @@
-import 'package:zhenhe/app/design/tokens/zh_colors.dart';
-import 'package:zhenhe/app/design/colors/app_colors.dart';
-import 'package:zhenhe/app/design/components/zh_icon_button.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:zhenhe/app/design/components/zh_button.dart';
+import 'package:zhenhe/app/design/components/zh_empty_state.dart';
+import 'package:zhenhe/app/design/components/zh_error_retry.dart';
+import 'package:zhenhe/app/design/components/zh_list_tile.dart';
+import 'package:zhenhe/app/design/components/zh_loading.dart';
+import 'package:zhenhe/app/design/components/zh_navigation_bar.dart';
+import 'package:zhenhe/app/design/components/zh_section.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
+import 'package:zhenhe/app/design/tokens/zh_metrics.dart';
+import 'package:zhenhe/app/design/tokens/zh_typography.dart';
 
-import '../../../../app_session.dart';
 import '../controllers/vip_controller.dart';
 
 class VipView extends GetView<VipController> {
@@ -13,510 +18,149 @@ class VipView extends GetView<VipController> {
 
   @override
   Widget build(BuildContext context) {
+    final c = ZhColors.of(context);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: c.bg,
+      appBar: const ZhNavigationBar(title: '金币中心'),
       body: Obx(() {
-        if (controller.isLoading.value) {
-          return Center(
-            child: CupertinoActivityIndicator(color: AppColors.primary),
-          );
+        if (!controller.available) {
+          return const ZhEmptyState(title: '会员功能暂未开放');
         }
-
-        if (controller.shouldCloseForPublicHidden.value) {
-          return const SizedBox.shrink();
-        }
-
-        return Stack(
-          children: [
-            _buildBackground(),
-            SafeArea(
-              bottom: false,
-              child: CustomScrollView(
-                physics: const BouncingScrollPhysics(),
-                slivers: [
-                  SliverToBoxAdapter(child: _buildTopBar()),
-                  SliverToBoxAdapter(child: _buildHeroSection()),
-                  SliverToBoxAdapter(child: _buildStatusCard()),
-                  SliverToBoxAdapter(child: _buildBenefitSection()),
-                  if (controller.showPurchaseFlow)
-                    SliverToBoxAdapter(child: _buildPriceCard()),
-                  const SliverToBoxAdapter(child: SizedBox(height: 120)),
+        final wallet = controller.coins.wallet.value;
+        final expiry = wallet?.vipExpireAt;
+        return Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: ZhSize.formMaxWidth),
+            child: ListView(
+              padding: const EdgeInsets.all(ZhSpace.lg),
+              children: [
+                ZhSection(
+                  title: '我的金币',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        wallet == null ? '余额暂不可用' : '${wallet.coinBalance}',
+                        style: ZhTypography.display(c),
+                      ),
+                      Text(
+                        controller.isMember && expiry != null
+                            ? '会员有效期至 ${VipController.dateText(expiry)}'
+                            : controller.isMember
+                            ? '已开通会员'
+                            : '未开通会员',
+                        style: ZhTypography.callout(c),
+                      ),
+                      ZhButton(
+                        label: '金币明细',
+                        variant: ZhButtonVariant.text,
+                        onPressed: controller.openLedger,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: ZhSpace.lg),
+                ZhSection(
+                  title: '会员权益',
+                  child: Text(
+                    '智能选源、异常源自动避开、优先播放源、资源刷新优化、音乐模式、观影分析、专属身份标识、影视工具箱与 TV 版支持',
+                    style: ZhTypography.callout(c),
+                  ),
+                ),
+                const SizedBox(height: ZhSpace.lg),
+                if (controller.catalogLoading.value)
+                  const ZhLoading()
+                else if (controller.catalogError.value != null)
+                  ZhErrorRetry(
+                    message: controller.catalogError.value!,
+                    onRetry: controller.loadCatalog,
+                  )
+                else ...[
+                  ZhSection(
+                    title: '兑换会员',
+                    child: Column(
+                      children: [
+                        if (controller.exchangeMessage.value != null)
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              controller.exchangeMessage.value!,
+                              style: ZhTypography.body(c),
+                            ),
+                          ),
+                        if (controller.plans.isEmpty)
+                          const ZhEmptyState(title: '暂无兑换套餐'),
+                        for (final plan in controller.plans)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: ZhSpace.sm),
+                            child: ZhListTile(
+                              title: plan.name,
+                              subtitle: '${plan.days} 天',
+                              trailing: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    '${plan.coinCost} 金币',
+                                    style: ZhTypography.body(c),
+                                  ),
+                                  ZhButton(
+                                    label: controller.balance >= plan.coinCost
+                                        ? '兑换'
+                                        : '金币不足',
+                                    onPressed:
+                                        wallet != null &&
+                                            controller.balance >=
+                                                plan.coinCost &&
+                                            !controller.exchanging.value
+                                        ? () => controller.exchange(plan)
+                                        : null,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        if (controller.plans.any(
+                          (plan) => controller.balance < plan.coinCost,
+                        ))
+                          Text(
+                            '金币不足，请在下方「充值金币」选择套餐',
+                            style: ZhTypography.callout(c),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: ZhSpace.lg),
+                  ZhSection(
+                    title: '充值金币',
+                    child: Column(
+                      children: [
+                        if (controller.packages.isEmpty)
+                          const ZhEmptyState(title: '暂无充值套餐'),
+                        for (final package in controller.packages)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: ZhSpace.sm),
+                            child: ZhListTile(
+                              title: package.name,
+                              subtitle: package.name == '${package.coins} 金币'
+                                  ? null
+                                  : '${package.coins} 金币',
+                              trailing: Text(
+                                package.priceText,
+                                style: ZhTypography.headline(c),
+                              ),
+                              onTap: () => controller.openRecharge(package),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ],
-              ),
+              ],
             ),
-            if (controller.showPurchaseFlow) _buildBottomAction(context),
-          ],
+          ),
         );
       }),
     );
   }
-
-  Widget _buildBackground() {
-    return Container(
-      decoration: BoxDecoration(color: AppColors.background),
-      child: Stack(
-        children: [
-          Positioned(
-            top: -120,
-            right: -80,
-            child: _buildGlow(260, AppColors.primary.withValues(alpha: 0.18)),
-          ),
-          Positioned(
-            top: 180,
-            left: -120,
-            child: _buildGlow(240, AppColors.primary.withValues(alpha: 0.12)),
-          ),
-          Positioned(
-            bottom: -100,
-            right: -100,
-            child: _buildGlow(260, AppColors.primary.withValues(alpha: 0.10)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildGlow(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
-        boxShadow: [BoxShadow(color: color, blurRadius: 80, spreadRadius: 35)],
-      ),
-    );
-  }
-
-  Widget _buildTopBar() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Row(
-        children: [
-          ZhIconButton(
-            icon: CupertinoIcons.chevron_left,
-            tooltip: '返回',
-            onPressed: () => Get.back(),
-          ),
-          Expanded(
-            child: Text(
-              'VIP 会员中心',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(width: 40),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeroSection() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 18, 16, 14),
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        color: AppColors.cardBackground,
-        border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.35),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.12),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.primary,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.35),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  CupertinoIcons.star_fill,
-                  color: AppColors.white,
-                  size: 30,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '帧盒文音 VIP',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        height: 1.1,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '智能选源 / 音乐模式 / 工具箱 / TV 版支持',
-                      style: TextStyle(
-                        color: AppColors.textSecondary.withValues(alpha: 0.95),
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 22),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              if (controller.showPurchaseFlow) ...[
-                Text(
-                  '¥${controller.price}',
-                  style: TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 42,
-                    fontWeight: FontWeight.w900,
-                    height: 1,
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.only(left: 4, bottom: 5),
-                  child: Text(
-                    '/ 月',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 16,
-                    ),
-                  ),
-                ),
-              ] else
-                Text(
-                  '当前权益',
-                  style: TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              const Spacer(),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  _buildSmallPill(app.isVipUser.value ? '已开通' : '月付会员'),
-                ],
-              ),
-            ],
-          ),
-          if (controller.showPurchaseFlow) ...[
-            const SizedBox(height: 10),
-            Text(
-              '每天不到 ${controller.dailyPrice} 元，适合希望少试源、常追剧，也会用到音乐和工具功能的用户。',
-              style: TextStyle(
-                color: AppColors.textSecondary.withValues(alpha: 0.95),
-                fontSize: 13,
-                height: 1.45,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSmallPill(String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: AppColors.primary,
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatusCard() {
-    final isVip = app.isVipUser.value;
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isVip
-              ? AppColors.primary.withValues(alpha: 0.35)
-              : AppColors.white.withValues(alpha: 0.08),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: (isVip ? AppColors.primary : AppColors.white).withValues(
-                alpha: 0.12,
-              ),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(
-              isVip
-                  ? CupertinoIcons.checkmark_seal_fill
-                  : CupertinoIcons.lock_fill,
-              color: isVip ? AppColors.primary : AppColors.textSecondary,
-              size: 23,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  isVip ? '当前身份：VIP 会员' : '当前身份：免费用户',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  isVip
-                      ? controller.vipExpireText.value
-                      : '开通后获得智能选源、音乐模式和工具箱体验',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBenefitSection() {
-    final benefits = [
-      _Benefit(
-        CupertinoIcons.sparkles,
-        '智能选源',
-        '结合响应速度、剧集完整度和失败记录，优先推荐更省心的播放源',
-      ),
-      _Benefit(
-        CupertinoIcons.arrow_2_squarepath,
-        '异常源自动避开',
-        '播放异常时尽量自动切到备用源，并保留当前集数和进度',
-      ),
-      _Benefit(CupertinoIcons.music_note_2, '音乐模式', '影视和音乐一键切换，适合日常后台听歌'),
-      _Benefit(CupertinoIcons.tv, '优先播放源', '优先展示可用性更好的会员源，减少手动试源成本'),
-      _Benefit(
-        CupertinoIcons.arrow_2_circlepath,
-        '资源刷新优化',
-        '会员资源刷新更积极，尽量减少资源失效后的等待',
-      ),
-      _Benefit(CupertinoIcons.chart_bar_alt_fill, '观影分析', '整理观影时长、类型偏好和追剧记录'),
-      _Benefit(
-        CupertinoIcons.star_circle_fill,
-        '专属身份标识',
-        '金色昵称、VIP 勋章和更醒目的头像边框',
-      ),
-      _Benefit(
-        CupertinoIcons.square_grid_2x2_fill,
-        '影视工具箱完整版',
-        '开放更多实用工具，后续优先补充高频影视辅助能力',
-      ),
-      _Benefit(CupertinoIcons.tv, '帧盒文音 TV 版', '提供 TV 版本下载、使用说明和持续维护'),
-    ];
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'VIP 专属权益',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '权益围绕更稳定、更省心的日常使用体验设计。',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
-          ),
-          const SizedBox(height: 14),
-          ...benefits.map(_buildBenefitCard),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBenefitCard(_Benefit benefit) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: AppColors.cardBackground,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(benefit.icon, color: AppColors.primary, size: 22),
-          ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  benefit.title,
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  benefit.description,
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                    height: 1.42,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Icon(
-            CupertinoIcons.checkmark_alt_circle_fill,
-            color: AppColors.primary,
-            size: 20,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPriceCard() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.surface.withValues(alpha: 0.88),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.22)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '开通说明',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          SizedBox(height: 10),
-          Text(
-            '当前版本采用二维码收款，支付后请耐心等待人工开通。管理员会在固定时间统一处理 VIP 状态。',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 13,
-              height: 1.55,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBottomAction(BuildContext context) {
-    final bottom = MediaQuery.of(context).padding.bottom;
-    return Positioned(
-      left: 0,
-      right: 0,
-      bottom: 0,
-      child: Container(
-        padding: EdgeInsets.fromLTRB(16, 12, 16, bottom + 12),
-        decoration: BoxDecoration(color: AppColors.cardBackground),
-        child: Container(
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: AppColors.cardBackground.withValues(alpha: 0.96),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
-          ),
-          child: CupertinoButton(
-            padding: const EdgeInsets.symmetric(vertical: 15),
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(18),
-            onPressed: controller.onTapOpenVip,
-            child: Text(
-              app.isVipUser.value ? '续费 VIP' : '立即开通 ¥${controller.price}/月',
-              style: TextStyle(
-                color: ZhColors.of(context).onBrand,
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Benefit {
-  final IconData icon;
-  final String title;
-  final String description;
-
-  const _Benefit(this.icon, this.title, this.description);
 }

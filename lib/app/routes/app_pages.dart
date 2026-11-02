@@ -17,6 +17,8 @@ import '../modules/shortplay/views/shortplay_share_view.dart';
 
 import '../modules/about/bindings/about_binding.dart';
 import '../modules/about/views/about_view.dart';
+import '../modules/coin_ledger/bindings/coin_ledger_binding.dart';
+import '../modules/coin_ledger/views/coin_ledger_view.dart';
 import '../modules/vip/bindings/vip_binding.dart';
 import '../modules/vip/views/vip_view.dart';
 import '../modules/vip_admin/bindings/vip_admin_binding.dart';
@@ -338,6 +340,11 @@ class AppPages {
       name: _Paths.FAVORITE,
       page: () => const FavoriteView(),
       binding: FavoriteBinding(),
+    ),
+    GetPage(
+      name: _Paths.COIN_LEDGER,
+      page: () => const CoinLedgerView(),
+      binding: CoinLedgerBinding(),
     ),
     GetPage(
       name: _Paths.VIP,

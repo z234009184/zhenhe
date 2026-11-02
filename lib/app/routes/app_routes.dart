@@ -61,6 +61,9 @@ abstract class Routes {
   static const DATA_CENTER = _Paths.DATA_CENTER;
   static const DOWNLOAD_PAGE = _Paths.DOWNLOAD_PAGE;
   static const FAVORITE = _Paths.FAVORITE;
+  // 与现有路由及约定的公开常量命名一致。
+  // ignore: constant_identifier_names
+  static const COIN_LEDGER = _Paths.COIN_LEDGER;
   static const VIP = _Paths.VIP;
   static const VIP_ADMIN = _Paths.VIP_ADMIN;
   static const VIP_ADMIN_HISTORY = _Paths.VIP_ADMIN_HISTORY;
@@ -137,6 +140,9 @@ abstract class _Paths {
   static const DATA_CENTER = '/data-center';
   static const DOWNLOAD_PAGE = '/download-page';
   static const FAVORITE = '/favorite';
+  // 与现有路由及约定的公开常量命名一致。
+  // ignore: constant_identifier_names
+  static const COIN_LEDGER = '/coin-ledger';
   static const VIP = '/vip';
   static const VIP_ADMIN = '/vip-admin';
   static const VIP_ADMIN_HISTORY = '/vip-admin/history';
