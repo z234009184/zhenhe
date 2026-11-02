@@ -259,7 +259,8 @@
   - 连带编译修复（允许）：`root_view.dart` 只删除音乐模式分支（其余视图改造在 T20）；`app_glass_side_navigation_rail.dart` 中对 `buildRootTabIds` 的旧调用；`HomeCategoryNavigation` 删除 `onOpenShortDrama` 参数与短剧按钮。
   - 验收测试：Claude 改写 `test/app/modules/root/root_tab_destination_test.dart` 与 `controllers/root_controller_test.dart`（保留全部生命周期用例语义，按新 Tab 顺序与 id 定位），新增：五个 Tab 固定顺序与名称、短剧不支持时显示空状态、非影视 Tab 返回先回影视、`openMusicFullPlayer` 切到文音并展开全屏、切离文音后音乐不被停止。
 
-- [ ] **T20 根视图、底栏、侧栏与迷你播放条**（`gpt-6-astra` / `medium`；依赖 T19）
+- [x] **T20 根视图、底栏、侧栏与迷你播放条**（`gpt-6-astra` / `medium`；依赖 T19）
+  - 结果（2026-11-02，未打回）：改 `root_view.dart`、`mini_player_widget.dart`；根视图 9 项验收测试通过，全仓 analyze 0 error，全量测试仅已知失败（一次全量中 `cast_service_test` 并发偶发失败，复跑通过）。Claude 修正自己测试中直播遮罩用例的写法：`Completer` 须在 `testWidgets` 内创建，且切换流程内部等待帧结束，需推进帧而非直接 await。
   - `root_view.dart`：删除音乐模式分支；手机用 `ZhBottomBar`，宽度 ≥ 600 用 `ZhSideRail`，≥ 900 `extended: true`（原 700 改为 900）；侧栏顶部保留应用 logo（点击 `onTapNotice`、长按 `onLongPressLogo`）；`_buildTabContent` 的媒体保留与切换遮罩逻辑不变，遮罩改用 `ZhLoading(message: '正在切换页面…')`。
   - 迷你播放条：`MusicPlayerController` 已注册且 `currentTrack != null` 且当前不在文音 Tab 的音乐分段时，在底栏上方（宽屏在内容区底部）显示 `MiniPlayerWidget`，点击调用 `RootController.openMusicFullPlayer()`；`MiniPlayerWidget` 新增可选 `VoidCallback? onOpen`（为空时保持 `controller.openFullPlayer`）。
   - 实现约定：窄屏 `Scaffold(extendBody: true, bottomNavigationBar: Column(mainAxisSize: min, children: [迷你播放条（按条件）, ZhBottomBar]))`，使页面底部留白自动包含迷你播放条与底栏高度，列表内容不被遮挡；宽屏迷你播放条放在内容区（侧栏右侧）底部；迷你播放条的显隐条件在 `Obx` 中读取 `MusicPlayerController.currentTrack`、`RootController.currentIndex` 与 `MediaHomeController.segment`；旧的 `LiquidGlassBottomNavBar`、`AppGlassSideNavigationRail` 组件及其测试保留到批次 7 再删除。
@@ -310,3 +311,4 @@
 | T17 框架与弹层组件 | `gpt-6-astra` / `medium` | 0 | 标题栏、底栏、侧栏与四个弹层函数，20 项验收测试通过 |
 | T18 文音页 | `gpt-6-astra` / `medium` | 0 | 文音分段与音乐嵌入模式；Claude 修正安全区重复留白 |
 | T19 根 Tab、控制器与入口 | `gpt-6-astra` / `xhigh` | 0 | 五个固定 Tab、去掉音乐模式；连带修复直播控制器写死下标 |
+| T20 根视图与迷你播放条 | `gpt-6-astra` / `medium` | 0 | ZhBottomBar / ZhSideRail 与迷你播放条；Claude 修正测试异步写法 |

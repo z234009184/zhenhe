@@ -155,23 +155,27 @@ void main() {
   });
 
   testWidgets('直播清理期间重返直播显示切换遮罩', (tester) async {
+    controller.release = Completer<void>();
     final live = idx(RootTabId.live);
     controller.currentIndex.value = live;
     controller.selectedIndex.value = live;
     await pump(tester, 390);
 
-    final leave = controller.onTap(0);
+    unawaited(controller.onTap(0));
     await tester.pump();
-    final back = controller.onTap(live);
+    // 重返直播要等清理完成才会结束，先检查遮罩，再放行清理。
+    unawaited(controller.onTap(live));
     await tester.pump();
-    await back;
     await tester.pump();
     expect(find.byType(ZhLoading), findsOneWidget);
     expect(find.text('正在切换页面…'), findsOneWidget);
 
+    // 切换流程内部等待帧结束，用推进帧代替直接 await。
     controller.release.complete();
-    await leave;
-    await tester.pump();
+    for (var i = 0; i < 5; i++) {
+      await tester.pump();
+    }
+    expect(controller.currentIndex.value, live);
     expect(find.byType(ZhLoading), findsNothing);
   });
 }
@@ -179,7 +183,8 @@ void main() {
 class _ViewRootController extends RootController {
   _ViewRootController() : super(tabs: buildRootTabIds());
 
-  final release = Completer<void>();
+  /// 须在 testWidgets 内部创建，否则完成回调落在真实异步区而无法被推进。
+  Completer<void> release = Completer<void>();
 
   @override
   // ignore: must_call_super

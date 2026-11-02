@@ -1,7 +1,11 @@
-import 'package:zhenhe/app/common/liquid_glass_bottom_nav_bar.dart';
-import 'package:zhenhe/app/common/widgets/liquid_glass_tab_bar.dart';
-import 'package:zhenhe/app/design/colors/color_font.dart';
-import 'package:zhenhe/app/design/glass/app_glass_side_navigation_rail.dart';
+import 'package:zhenhe/app/design/components/zh_bottom_bar.dart';
+import 'package:zhenhe/app/design/components/zh_loading.dart';
+import 'package:zhenhe/app/design/components/zh_side_rail.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
+import 'package:zhenhe/app/modules/media/controllers/media_home_controller.dart';
+import 'package:zhenhe/app/modules/music_player/controllers/music_player_controller.dart';
+import 'package:zhenhe/app/modules/music_player/views/mini_player_widget.dart';
+import 'package:zhenhe/app/modules/root/models/root_tab_destination.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
@@ -13,7 +17,7 @@ class RootView extends GetView<RootController> {
   @override
   Widget build(BuildContext context) {
     final useSideNavRail = MediaQuery.sizeOf(context).width >= 600;
-    final showSideNavDetail = MediaQuery.sizeOf(context).width >= 700;
+    final showSideNavDetail = MediaQuery.sizeOf(context).width >= 900;
     return GetBuilder<RootController>(
       builder: (controller) {
         // 使用 PopScope 包装，拦截 Android 返回键
@@ -42,6 +46,14 @@ class RootView extends GetView<RootController> {
     bool useSideNavRail,
     bool showSideNavDetail,
   ) {
+    final items = [
+      for (final destination in controller.destinations)
+        ZhNavItem(
+          label: destination.label,
+          icon: destination.icon,
+          selectedIcon: destination.selectedIcon,
+        ),
+    ];
     return FocusableActionDetector(
       autofocus: true,
       child: Scaffold(
@@ -54,62 +66,95 @@ class RootView extends GetView<RootController> {
           child: Row(
             children: [
               if (useSideNavRail)
-                Obx(() {
-                  return AppGlassSideNavigationRail(
-                    selectedIndex: controller.selectedIndex.value,
-                    onSelected: controller.onTap,
-                    extended: showSideNavDetail,
-                    destinations: controller.destinations,
-                    leading: GestureDetector(
-                      onLongPress: controller.onLongPressLogo,
-                      child: Container(
-                        margin: EdgeInsets.only(top: 20),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).brightness == Brightness.dark
-                              ? AppColors.black
-                              : AppColors.cardBackground,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: IconButton(
-                          padding: EdgeInsets.all(3),
-                          tooltip: '系统通知',
-                          icon: Image.asset(
-                            'assets/images/app_logo.png',
-                            width: 35,
-                            height: 35,
+                Column(
+                  children: [
+                    SafeArea(
+                      bottom: false,
+                      right: false,
+                      child: GestureDetector(
+                        onLongPress: controller.onLongPressLogo,
+                        child: Container(
+                          margin: const EdgeInsets.only(top: 20),
+                          decoration: BoxDecoration(
+                            color: ZhColors.of(context).surface,
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          onPressed: controller.onTapNotice,
-                          constraints: const BoxConstraints(),
+                          child: IconButton(
+                            padding: const EdgeInsets.all(3),
+                            tooltip: '系统通知',
+                            icon: Image.asset(
+                              'assets/images/app_logo.png',
+                              width: 35,
+                              height: 35,
+                            ),
+                            onPressed: controller.onTapNotice,
+                          ),
                         ),
                       ),
                     ),
-                  );
-                }),
-              Expanded(child: Obx(() => _buildTabContent(controller))),
+                    Expanded(
+                      child: Obx(
+                        () => ZhSideRail(
+                          items: items,
+                          currentIndex: controller.selectedIndex.value,
+                          onTap: controller.onTap,
+                          extended: showSideNavDetail,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              Expanded(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: Obx(() => _buildTabContent(context, controller)),
+                    ),
+                    if (useSideNavRail)
+                      SafeArea(top: false, child: _buildMiniPlayer(controller)),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
         bottomNavigationBar: useSideNavRail
             ? null
-            : Obx(
-                () => LiquidGlassBottomNavBar(
-                  currentIndex: controller.selectedIndex.value,
-                  items: [
-                    for (final destination in controller.destinations)
-                      TabItem(
-                        label: destination.label,
-                        icon: destination.icon,
-                        selectedIcon: destination.selectedIcon,
-                      ),
-                  ],
-                  onTap: controller.onTap,
-                ),
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildMiniPlayer(controller),
+                  Obx(
+                    () => ZhBottomBar(
+                      currentIndex: controller.selectedIndex.value,
+                      items: items,
+                      onTap: controller.onTap,
+                    ),
+                  ),
+                ],
               ),
       ),
     );
   }
 
-  Widget _buildTabContent(RootController controller) {
+  Widget _buildMiniPlayer(RootController controller) {
+    return Obx(() {
+      final current = controller.currentIndex.value;
+      final segment = Get.isRegistered<MediaHomeController>()
+          ? Get.find<MediaHomeController>().segment.value
+          : null;
+      final track = Get.isRegistered<MusicPlayerController>()
+          ? Get.find<MusicPlayerController>().currentTrack
+          : null;
+      final isMusicSegment =
+          controller.tabIdAt(current) == RootTabId.media &&
+          segment == MediaSegment.music;
+      if (track == null || isMusicSegment) return const SizedBox.shrink();
+      return MiniPlayerWidget(onOpen: controller.openMusicFullPlayer);
+    });
+  }
+
+  Widget _buildTabContent(BuildContext context, RootController controller) {
     final current = controller.currentIndex.value;
     final retained = controller.retainedMediaIndex.value;
     final pendingMedia = controller.pendingMediaIndex.value;
@@ -154,8 +199,8 @@ class RootView extends GetView<RootController> {
         if (isChangingMedia)
           Positioned.fill(
             child: ColoredBox(
-              color: AppColors.background,
-              child: const Center(child: Text('正在切换页面…')),
+              color: ZhColors.of(context).bg,
+              child: const ZhLoading(message: '正在切换页面…'),
             ),
           ),
       ],

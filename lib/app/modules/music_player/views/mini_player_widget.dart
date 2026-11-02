@@ -10,7 +10,9 @@ import '../widgets/music_image_widget.dart';
 import '../widgets/music_visuals.dart';
 
 class MiniPlayerWidget extends StatefulWidget {
-  const MiniPlayerWidget({super.key});
+  const MiniPlayerWidget({super.key, this.onOpen});
+
+  final VoidCallback? onOpen;
 
   @override
   State<MiniPlayerWidget> createState() => _MiniPlayerWidgetState();
@@ -34,10 +36,10 @@ class _MiniPlayerWidgetState extends State<MiniPlayerWidget> {
           button: true,
           label: '正在播放 ${track.title}，${track.artist}，打开全屏播放器',
           child: GestureDetector(
-            onTap: controller.openFullPlayer,
+            onTap: widget.onOpen ?? controller.openFullPlayer,
             onVerticalDragEnd: (details) {
               if ((details.primaryVelocity ?? 0) < -260) {
-                controller.openFullPlayer();
+                (widget.onOpen ?? controller.openFullPlayer)();
               }
             },
             child: AnimatedContainer(
@@ -164,6 +166,7 @@ class _MiniProgressBar extends StatelessWidget {
     return Obx(() {
       // 必须在 Obx 回调内读取响应式进度，不能延后到 LayoutBuilder 回调，
       // 否则 GetX 无法收集依赖并会在运行时抛出 improper use 断言。
+      if (controller.currentTrack == null) return const SizedBox.shrink();
       final progress = controller.progressPercent.clamp(0.0, 1.0);
       return LayoutBuilder(
         builder: (context, constraints) {
