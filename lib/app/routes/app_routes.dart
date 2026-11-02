@@ -63,6 +63,8 @@ abstract class Routes {
   static const FAVORITE = _Paths.FAVORITE;
   // 与现有路由及约定的公开常量命名一致。
   // ignore: constant_identifier_names
+  static const INVITE = _Paths.INVITE;
+  // ignore: constant_identifier_names
   static const COIN_LEDGER = _Paths.COIN_LEDGER;
   static const VIP = _Paths.VIP;
   static const VIP_ADMIN = _Paths.VIP_ADMIN;
@@ -141,6 +143,8 @@ abstract class _Paths {
   static const DOWNLOAD_PAGE = '/download-page';
   static const FAVORITE = '/favorite';
   // 与现有路由及约定的公开常量命名一致。
+  // ignore: constant_identifier_names
+  static const INVITE = '/invite';
   // ignore: constant_identifier_names
   static const COIN_LEDGER = '/coin-ledger';
   static const VIP = '/vip';

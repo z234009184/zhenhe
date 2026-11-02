@@ -1,3 +1,5 @@
+import '../modules/invite/bindings/invite_binding.dart';
+import '../modules/invite/views/invite_view.dart';
 import '../modules/reading/bindings/reading_binding.dart';
 import '../modules/reading/views/reading_pages.dart';
 import '../modules/reading/views/reading_reader_view.dart';
@@ -340,6 +342,11 @@ class AppPages {
       name: _Paths.FAVORITE,
       page: () => const FavoriteView(),
       binding: FavoriteBinding(),
+    ),
+    GetPage(
+      name: _Paths.INVITE,
+      page: () => const InviteView(),
+      binding: InviteBinding(),
     ),
     GetPage(
       name: _Paths.COIN_LEDGER,

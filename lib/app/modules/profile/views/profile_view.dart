@@ -1,3 +1,5 @@
+import 'package:zhenhe/app/services/coin_service.dart';
+import '../widgets/profile_coin_card.dart';
 import 'package:zhenhe/app/design/components/zh_icon_button.dart';
 import 'package:avatar_plus/avatar_plus.dart';
 import 'package:zhenhe/app/common/cached_network_image_widget.dart';
@@ -26,6 +28,17 @@ class ProfileView extends GetView<ProfileController> {
       body: GetBuilder<ProfileController>(
         builder: (_) {
           return Obx(() {
+            final wallet = Get.isRegistered<CoinService>()
+                ? Get.find<CoinService>().wallet.value
+                : null;
+            final expiry = wallet?.vipExpireAt
+                ?.toLocal()
+                .toString()
+                .split(' ')
+                .first;
+            final walletVipText = expiry == null
+                ? null
+                : '${wallet!.isVip ? "会员有效期至" : "会员已到期"} $expiry';
             final isVip = app.isVipUser.value;
             final isReviewing = app.isReviewing.value;
             final vipService = Get.isRegistered<VipService>()
@@ -101,6 +114,16 @@ class ProfileView extends GetView<ProfileController> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
+                                  if (showVipCenterEntry || isVip) ...[
+                                    ProfileCoinCard(
+                                      balance: wallet?.coinBalance,
+                                      vipStatusText: walletVipText,
+                                      onOpen: () => Get.toNamed(Routes.VIP),
+                                      onRecharge: () => Get.toNamed(Routes.VIP),
+                                      onExchange: () => Get.toNamed(Routes.VIP),
+                                    ),
+                                    const SizedBox(height: 16),
+                                  ],
                                   if (!isReviewing) ...[
                                     ProfileLibraryBento(
                                       continueCount:
@@ -127,6 +150,13 @@ class ProfileView extends GetView<ProfileController> {
                                         ..._buildPrimaryServiceItems(
                                           showVipProtectedFeatureEntry,
                                         ),
+                                      ProfileServiceItem(
+                                        icon: Icons.person_add_alt_1_rounded,
+                                        title: '邀请好友',
+                                        subtitle: '查看邀请码与邀请奖励',
+                                        color: AppColors.primary,
+                                        onTap: () => Get.toNamed(Routes.INVITE),
+                                      ),
                                       ProfileServiceItem(
                                         icon: Icons.grid_view_rounded,
                                         title: '工具',

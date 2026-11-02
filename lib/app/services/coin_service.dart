@@ -63,7 +63,7 @@ class CoinService extends GetxService {
         logger.w('刷新金币钱包失败: ${error.runtimeType}');
       }
     } finally {
-      if (generation == _refreshGeneration) {
+      if (!isClosed && generation == _refreshGeneration) {
         isLoading.value = false;
         _refreshFuture = null;
       }
@@ -97,6 +97,7 @@ class CoinService extends GetxService {
   }
 
   Future<List<CoinPackage>> loadPackages() => _api.listPackages();
+  Future<MembershipSettings> loadSettings() => _api.getSettings();
   Future<List<VipPlan>> loadPlans() => _api.listPlans();
   Future<List<CoinLedgerEntry>> loadLedger({
     DateTime? before,
