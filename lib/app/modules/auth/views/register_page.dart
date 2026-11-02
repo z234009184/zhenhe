@@ -152,6 +152,20 @@ class RegisterPage extends GetView<AuthController> {
               errorText: controller.registerConfirmPasswordError.value,
               onChanged: (_) =>
                   controller.registerConfirmPasswordError.value = null,
+              onSubmitted: () =>
+                  controller.registerInviteCodeFocus.requestFocus(),
+            ),
+          ),
+          const SizedBox(height: ZhSpace.xl),
+
+          // 邀请码
+          Obx(
+            () => AuthTextField(
+              controller: controller.registerInviteCodeController,
+              focusNode: controller.registerInviteCodeFocus,
+              label: '邀请码（选填）',
+              hint: '填写好友的邀请码',
+              errorText: controller.registerInviteCodeError.value,
               onSubmitted: controller.register,
             ),
           ),

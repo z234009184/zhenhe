@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 import 'package:zhenhe/app_session.dart';
+import 'package:zhenhe/app/services/coin_api.dart';
 
 import 'package:zhenhe/app/utils/qr_login_payload.dart';
 import 'package:zhenhe/app/utils/toast_util.dart';
@@ -13,6 +14,18 @@ import 'package:zhenhe/app/utils/supabase_error_util.dart';
 
 /// 认证控制器
 class AuthController extends GetxController {
+  AuthController({Future<bool> Function(String code)? inviteCodeChecker})
+    : _inviteCodeChecker =
+          inviteCodeChecker ?? SupabaseCoinApi().checkInviteCode {
+    registerInviteCodeController.addListener(_onRegisterInviteCodeChanged);
+    registerInviteCodeFocus.addListener(_onRegisterInviteCodeFocusChanged);
+  }
+
+  final Future<bool> Function(String code) _inviteCodeChecker;
+  int _inviteCodeValidationId = 0;
+  bool _authDisposed = false;
+  String _lastInviteCodeText = '';
+
   // 登录表单
   final loginEmailController = TextEditingController();
   final loginPasswordController = TextEditingController();
@@ -26,6 +39,9 @@ class AuthController extends GetxController {
   final registerEmailFocus = FocusNode();
   final registerPasswordFocus = FocusNode();
   final registerConfirmPasswordFocus = FocusNode();
+  final registerInviteCodeController = TextEditingController();
+  final registerInviteCodeFocus = FocusNode();
+  final registerInviteCodeError = Rx<String?>(null);
 
   // 忘记密码表单
   final forgotEmailController = TextEditingController();
@@ -91,6 +107,12 @@ class AuthController extends GetxController {
 
   @override
   void onClose() {
+    _authDisposed = true;
+    _inviteCodeValidationId++;
+    registerInviteCodeController.removeListener(_onRegisterInviteCodeChanged);
+    registerInviteCodeFocus.removeListener(_onRegisterInviteCodeFocusChanged);
+    registerInviteCodeController.dispose();
+    registerInviteCodeFocus.dispose();
     // clean up controllers
     loginEmailController.dispose();
     loginPasswordController.dispose();
@@ -156,15 +178,69 @@ class AuthController extends GetxController {
     }
   }
 
+  String get _normalizedRegisterInviteCode =>
+      registerInviteCodeController.text.trim().toUpperCase();
+
+  Map<String, dynamic>? get registerSignUpData {
+    final code = _normalizedRegisterInviteCode;
+    return code.isEmpty ? null : {'invite_code': code};
+  }
+
+  void _onRegisterInviteCodeChanged() {
+    final text = registerInviteCodeController.text;
+    if (text == _lastInviteCodeText) return;
+    _lastInviteCodeText = text;
+    // 输入变化立即作废旧请求，即使用户尚未再次失焦。
+    _inviteCodeValidationId++;
+    registerInviteCodeError.value = null;
+  }
+
+  void _onRegisterInviteCodeFocusChanged() {
+    if (!_authDisposed && !registerInviteCodeFocus.hasFocus) {
+      unawaited(validateRegisterInviteCode());
+    }
+  }
+
+  Future<bool> validateRegisterInviteCode() async {
+    if (_authDisposed || isClosed) return false;
+    final requestId = ++_inviteCodeValidationId;
+    final code = _normalizedRegisterInviteCode;
+    registerInviteCodeError.value = null;
+    if (code.isEmpty) return true;
+
+    bool isCurrent() =>
+        !_authDisposed && !isClosed && requestId == _inviteCodeValidationId;
+    try {
+      final valid = await _inviteCodeChecker(code);
+      if (!isCurrent()) return false;
+      registerInviteCodeError.value = valid ? null : '邀请码无效';
+      return valid;
+    } catch (_) {
+      if (!isCurrent()) return false;
+      registerInviteCodeError.value = '邀请码校验失败，请稍后重试';
+      return false;
+    }
+  }
+
   /// 注册
   Future<void> register() async {
+    if (_authDisposed || isClosed || isRegisterLoading.value) return;
     if (!_validateRegisterForm()) return;
 
     isRegisterLoading.value = true;
     try {
+      final validation = validateRegisterInviteCode();
+      final requestId = _inviteCodeValidationId;
+      if (!await validation ||
+          _authDisposed ||
+          isClosed ||
+          requestId != _inviteCodeValidationId) {
+        return;
+      }
       final response = await app.supabase.client.auth.signUp(
         email: registerEmailController.text.trim(),
         password: registerPasswordController.text,
+        data: registerSignUpData,
       );
 
       if (response.session != null) {
@@ -185,15 +261,13 @@ class AuthController extends GetxController {
         Get.back();
       }
     } on AuthException catch (error) {
-      logger.e(
-        '注册 AuthException: ${error.message}, statusCode: ${error.statusCode}',
-      );
+      logger.e('注册 AuthException: statusCode: ${error.statusCode}');
       ToastUtil.show(SupabaseErrorUtil.translate(error.message));
     } catch (error) {
-      logger.e('注册未知错误: $error');
+      logger.e('注册未知错误: ${error.runtimeType}');
       ToastUtil.show('注册失败,请稍后重试');
     } finally {
-      isRegisterLoading.value = false;
+      if (!_authDisposed && !isClosed) isRegisterLoading.value = false;
     }
   }
 
