@@ -1,12 +1,6 @@
 import 'dart:async';
 
-import 'package:zhenhe/app_session.dart';
-import 'package:zhenhe/app/modules/root/views/root_view.dart';
 import 'package:zhenhe/app/modules/root/models/root_tab_destination.dart';
-import 'package:zhenhe/app/modules/profile/views/profile_view.dart';
-import 'package:zhenhe/app/modules/profile/controllers/profile_controller.dart';
-import 'package:zhenhe/app/modules/music_player/services/music_api_service.dart';
-import 'package:zhenhe/app/modules/music_player/services/music_audio_service.dart';
 
 import 'package:zhenhe/app/modules/music_player/controllers/music_browse_controller.dart';
 import 'package:zhenhe/app/modules/music_player/controllers/music_player_controller.dart';
@@ -84,38 +78,6 @@ void main() {
     player.openLyrics();
     await tester.pump();
     expectImmersiveBackground('返回播放页');
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('我的页面反复切换音乐模式时正常卸载组件', (tester) async {
-    app = AppSession();
-    app.isVipUser.value = true;
-    Get.put<ProfileController>(_TestProfileController());
-    Get.put<MusicApiService>(_TestApiService());
-    Get.put<MusicAudioService>(_TestAudioService());
-    final root = Get.find<RootController>();
-    root.widgets = [const SizedBox(), const SizedBox(), const ProfileView()];
-    root.currentIndex.value = 2;
-    root.selectedIndex.value = 2;
-    root.visitedNonMediaTabs.add(2);
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const GetMaterialApp(home: RootView()));
-    await tester.pump();
-    expect(tester.takeException(), isNull);
-    for (var i = 0; i < 3; i++) {
-      root.isMusicMode.value = true;
-      await tester.pump();
-      expect(find.byType(MusicHomeView), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      root.isMusicMode.value = false;
-      await tester.pump();
-      expect(find.byType(ProfileView), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    }
-    await tester.pumpWidget(const SizedBox());
     expect(tester.takeException(), isNull);
   });
 
@@ -212,7 +174,7 @@ void main() {
     final player =
         Get.find<MusicPlayerController>() as _TestMusicPlayerController;
     final root = Get.find<RootController>();
-    root.isMusicMode.value = true;
+    root.currentIndex.value = root.tabIds.indexOf(RootTabId.media);
     player.holdNextPlayback();
     await pumpMusicHomeView(tester, size: const Size(390, 844));
     await tester.tap(find.byIcon(CupertinoIcons.search).first);
@@ -251,7 +213,7 @@ void main() {
     final player =
         Get.find<MusicPlayerController>() as _TestMusicPlayerController;
     final root = Get.find<RootController>();
-    root.isMusicMode.value = true;
+    root.currentIndex.value = root.tabIds.indexOf(RootTabId.media);
     await pumpMusicHomeView(tester, size: const Size(390, 844));
     browse.showSearchResults();
     browse.isSearchVisible.value = true;
@@ -478,36 +440,9 @@ class _TestDownloadService extends MusicDownloadService {
 }
 
 class _TestRootController extends RootController {
-  _TestRootController()
-    : super(tabs: buildRootTabIds(reviewMode: false, showShortplay: false));
+  _TestRootController() : super(tabs: buildRootTabIds());
 
   @override
   // ignore: must_call_super
   void onInit() {}
-
-  @override
-  void switchToVideoMode() {}
-}
-
-class _TestProfileController extends ProfileController {
-  @override
-  // ignore: must_call_super
-  void onInit() {
-    avatar = '';
-  }
-}
-
-class _TestApiService extends MusicApiService {
-  @override
-  // ignore: must_call_super
-  void onInit() {}
-}
-
-class _TestAudioService extends MusicAudioService {
-  @override
-  // ignore: must_call_super
-  void onInit() {}
-  @override
-  // ignore: must_call_super
-  void onClose() {}
 }

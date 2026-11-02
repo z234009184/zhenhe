@@ -41,15 +41,10 @@ void main() {
     TargetPlatform.linux,
   ]) {
     test('$platform 正常导航可进入短剧，Web 不开放', () {
+      expect(buildRootTabIds(), contains(RootTabId.shortplay));
       expect(
-        buildRootTabIds(
-          reviewMode: false,
-          showShortplay: ShortplayPlatformPolicy.showTab(
-            platform: platform,
-            isWeb: false,
-          ),
-        ),
-        contains(RootTabId.shortplay),
+        ShortplayPlatformPolicy.showTab(platform: platform, isWeb: false),
+        isTrue,
       );
       expect(
         ShortplayPlatformPolicy.showTab(platform: platform, isWeb: true),

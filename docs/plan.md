@@ -255,6 +255,7 @@
   - `root_controller.dart`：`widgets` 映射 `movies → HomeView`、`shortplay →` `ShortplayPlatformPolicy.isEnabled()` 为真时 `ShortplayCatalogView`，否则 `ZhEmptyState(title: '当前平台暂不支持短剧')`、`live → LiveView(presentation: tab)`、`media → MediaHomeView`、`profile → ProfileView`；`isMediaTab` 仍只认 `live`；删除 `isMusicMode`、`toggleMode`、`switchToVideoMode`、`switchToMusicMode`、`_trySwitchToMusicMode`、`app_mode` 读写及模式切换时停止音乐的逻辑（音乐跨 Tab 继续播放）；`handleBackPressed`：先 `dismissMusicLayer`（仅当前为文音 Tab 时处理全屏播放 / 搜索层），再「非影视 Tab 先回影视」，最后保持 Android 双击退出；新增 `void openMusicFullPlayer()`：切到文音 Tab、选中音乐分段并调用 `MusicPlayerController.openFullPlayer()`。
   - `root_binding.dart`：总是注册 `ShortplayCatalogBinding`（平台支持时）与 `MediaBinding`。
   - 入口调整：`profile_view.dart` 删除 `MusicModeEntryCard` 与 `ReadingEntryCard` 入口，在服务区新增「工具」入口跳转 `Routes.TOOL`（非审核模式也显示）；`music_home_view.dart` 删除退出按钮及 `onExit` 参数（音乐只以文音分段形式出现，不再有独立模式）；`home_view.dart` 删除短剧分类入口（`onOpenShortDrama`）及 `HomeController.onJumpShortDrama`。
+  - 连带编译修复（允许）：`root_view.dart` 只删除音乐模式分支（其余视图改造在 T20）；`app_glass_side_navigation_rail.dart` 中对 `buildRootTabIds` 的旧调用；`HomeCategoryNavigation` 删除 `onOpenShortDrama` 参数与短剧按钮。
   - 验收测试：Claude 改写 `test/app/modules/root/root_tab_destination_test.dart` 与 `controllers/root_controller_test.dart`（保留全部生命周期用例语义，按新 Tab 顺序与 id 定位），新增：五个 Tab 固定顺序与名称、短剧不支持时显示空状态、非影视 Tab 返回先回影视、`openMusicFullPlayer` 切到文音并展开全屏、切离文音后音乐不被停止。
 
 - [ ] **T20 根视图、底栏、侧栏与迷你播放条**（`gpt-6-astra` / `medium`；依赖 T19）

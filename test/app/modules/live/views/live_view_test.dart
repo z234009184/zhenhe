@@ -321,8 +321,7 @@ LiveChannel _channel(String name, {String? logo}) {
 }
 
 class _TestRootController extends RootController {
-  _TestRootController()
-    : super(tabs: buildRootTabIds(reviewMode: false, showShortplay: false));
+  _TestRootController() : super(tabs: buildRootTabIds());
 
   // 测试替身不启动真实 AppSession、隐私锁和页面绑定。
   @override
