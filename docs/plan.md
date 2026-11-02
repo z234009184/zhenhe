@@ -212,6 +212,7 @@
   - `ZhSection({required String title, VoidCallback? onMore, required Widget child})`，`onMore` 非空时显示「更多」。
   - `ZhListTile({required String title, String? subtitle, IconData? leading, Widget? trailing, VoidCallback? onTap, bool destructive = false})`，`destructive` 标题用 `error`。
   - `ZhEmptyState({required String title, String? message, IconData icon = Icons.inbox_outlined, String? actionLabel, VoidCallback? onAction})`、`ZhLoading({String? message})`、`ZhSkeleton({double? width, required double height, double radius = ZhRadius.card})`（尊重减少动态效果：关闭闪烁动画）、`ZhErrorRetry({String message = '加载失败', required VoidCallback onRetry})`。
+  - 文件：`zh_poster_card.dart`、`zh_section.dart`、`zh_list_tile.dart`、`zh_empty_state.dart`、`zh_loading.dart`、`zh_skeleton.dart`、`zh_error_retry.dart`。实现约定（测试依赖）：海报图片区用 `AspectRatio`（2/3 或 16/9）；无 `imageUrl`（null 或空串）时显示 `Icons.movie_outlined` 占位，否则用 `CachedNetworkImageWidget`；进度条用 `FractionallySizedBox(widthFactor: progress.clamp(0, 1))`，`progress` 为 null 时不渲染进度条；文字颜色显式写在 `Text.style`；`ZhEmptyState`、`ZhErrorRetry` 的按钮用 `ZhButton`，重试按钮文案「重试」；`ZhListTile` 最小高度 `ZhSize.minTap`；`ZhSkeleton` 默认循环闪烁动画，`MediaQuery.disableAnimations` 为 true 时静止。
   - 验收测试：`test/app/design/components/zh_content_components_test.dart`：海报 2:3 / 16:9 比例、`progress` 0.5 时进度条宽度为一半、长标题在 320 宽 + `textScaler 2.0` 下无溢出异常、无 `imageUrl` 显示占位、`ZhSection` 无 `onMore` 时无「更多」、`ZhErrorRetry` 点击重试回调、`ZhSkeleton` 在 `disableAnimations: true` 时无持续动画（`pumpAndSettle` 能结束）、深浅两模式均渲染。
 
 - [ ] **T17 框架与弹层组件**（`gpt-6-astra` / `medium`；依赖 T13、T15）
