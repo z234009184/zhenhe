@@ -99,8 +99,6 @@ dependencies:
   flutter_tts: 4.2.5 # 文字书系统语音朗读
   characters: 1.4.1 # 朗读片段保持完整 Unicode 字素
   device_info_plus: 12.4.0
-  adaptive_platform_ui: 1.0.1 # iOS 26+ 原生液态玻璃 UI
-  liquid_glass_widgets: 1.7.2 # 其他平台的液态玻璃 UI
 
   # 播放器相关插件
   video_player: 2.14.1 # 视频播放器 android ios web

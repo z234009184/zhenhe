@@ -1,4 +1,4 @@
-import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
+import 'package:zhenhe/app/design/components/zh_nav_action.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../common/ios26_dialog.dart';
@@ -1051,8 +1051,7 @@ class ReadingSourcesView extends GetView<ReadingSession> {
     return ReadingShell(
       title: '书源管理',
       bookStyle: true,
-      trailingAction: AdaptiveAppBarAction(
-        iosSymbol: 'arrow.clockwise',
+      trailingAction: ZhNavAction(
         icon: Icons.refresh_rounded,
         label: syncing ? '正在同步书源' : '刷新书源',
         onPressed: () {
@@ -1296,8 +1295,7 @@ class ReadingDownloadsView extends GetView<ReadingSession> {
   @override
   Widget build(BuildContext context) => ReadingShell(
     title: '离线阅读',
-    trailingAction: AdaptiveAppBarAction(
-      iosSymbol: 'trash',
+    trailingAction: ZhNavAction(
       icon: Icons.delete_outline_rounded,
       label: '清理正文缓存',
       onPressed: () => showIOS26Dialog(

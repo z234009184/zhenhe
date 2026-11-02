@@ -3,28 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'app/common/keyboard_dismiss_wrapper.dart';
-import 'app/design/glass/app_glass_ui.dart';
 import 'app/routes/app_pages.dart';
 import 'app/design/theme/app_appearance_scope.dart';
 import 'app/design/theme/theme.dart';
 import 'app/design/theme/theme_manager.dart';
 import 'app/utils/performance_monitor.dart';
-import 'app/utils/app_util.dart';
 import 'app_session.dart';
 import 'app/services/shortplay/shortplay_resume_navigation.dart';
 
 void main() async {
   await initServices();
-
-  // 初始化 iOS 版本检测（用于判断是否启用原生液态玻璃效果）
-  await AppUtil.initIOSVersionCheck();
-
-  // 原生 iOS 26 不加载 Flutter 着色器；其余平台暂不预热未使用的 premium 着色器。
-  if (!AppGlassPlatform.useNative) {
-    await LiquidGlassWidgets.initialize(warmUpMode: GlassWarmUpMode.never);
-  }
 
   // 初始化主题管理器
   ThemeManager.init();
@@ -36,7 +25,7 @@ void main() async {
 
   runApp(
     Obx(() {
-      final appWidget = GetMaterialApp(
+      return GetMaterialApp(
         debugShowCheckedModeBanner: false,
         defaultTransition: Transition.native,
         opaqueRoute: Get.isOpaqueRouteDefault,
@@ -72,12 +61,6 @@ void main() async {
             child: KeyboardDismissWrapper(child: smartDialogChild),
           );
         },
-      );
-      if (AppGlassPlatform.useNative) return appWidget;
-      return LiquidGlassWidgets.wrap(
-        child: appWidget,
-        theme: AppGlassTheme.data,
-        brightnessResolver: Theme.maybeBrightnessOf,
       );
     }),
   );

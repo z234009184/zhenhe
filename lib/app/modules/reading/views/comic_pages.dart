@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
+import 'package:zhenhe/app/design/components/zh_nav_action.dart';
 import 'package:dio/dio.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
@@ -892,8 +892,7 @@ class _ComicReaderViewState extends State<ComicReaderView> {
     return ReadingShell(
       title: chapter?.name ?? '漫画阅读',
       bookStyle: true,
-      trailingAction: AdaptiveAppBarAction(
-        iosSymbol: horizontal ? 'rectangle.portrait' : 'rectangle.landscape',
+      trailingAction: ZhNavAction(
         icon: horizontal ? Icons.view_day_rounded : Icons.view_carousel_rounded,
         label: horizontal ? '切换纵向滚动' : '切换横向翻页',
         onPressed: toggleLayout,

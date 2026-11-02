@@ -17,14 +17,6 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "1.0.0"
-  adaptive_platform_ui:
-    dependency: "direct main"
-    description:
-      name: adaptive_platform_ui
-      sha256: "87d68bd7b8de32768891cfc39a3dccbf0f539e4c6b714ada31d86e4d11b08822"
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "1.0.1"
   analyzer:
     dependency: transitive
     description:
@@ -704,14 +696,6 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  foldable:
-    dependency: transitive
-    description:
-      name: foldable
-      sha256: "657476daf0848ccea5b7c7f133232b70a31bd9635770e1488057c930b74ad57c"
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "1.0.4"
   fuchsia_remote_debug_protocol:
     dependency: transitive
     description: flutter
@@ -1033,14 +1017,6 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "5.1.1"
-  liquid_glass_widgets:
-    dependency: "direct main"
-    description:
-      name: liquid_glass_widgets
-      sha256: "5b828ace169b77ebcc38cfc9bf92ad846c9a0b62d7b64a06142f43ceff9cf315"
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "1.7.2"
   list_counter:
     dependency: transitive
     description:

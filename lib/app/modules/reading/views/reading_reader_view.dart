@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -717,34 +716,6 @@ class _ReadingReaderViewState extends State<ReadingReaderView>
     VoidCallback action,
     ReadingColors colors,
   ) {
-    if (AppGlassPlatform.useNative) {
-      final symbol = switch (label) {
-        '目录' => 'list.bullet',
-        '书签' => 'bookmark',
-        '听书' => 'waveform',
-        '排版' => 'textformat',
-        _ => 'arrow.down.to.line',
-      };
-      return Semantics(
-        label: label,
-        button: true,
-        child: Tooltip(
-          message: label,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AdaptiveButton.sfSymbol(
-                onPressed: action,
-                sfSymbol: SFSymbol(symbol, size: 20, color: colors.foreground),
-                style: AdaptiveButtonStyle.glass,
-                minSize: const Size(44, 44),
-              ),
-              Text(label, style: const TextStyle(fontSize: 11)),
-            ],
-          ),
-        ),
-      );
-    }
     return Tooltip(
       message: label,
       child: TextButton(

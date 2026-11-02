@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import '../../../design/glass/app_glass_ui.dart';
 import '../../../design/colors/app_colors.dart';
 
 /// 阅读表面独立于媒体主题的纯黑背景；强调色仍由应用主题提供。
@@ -77,7 +75,7 @@ class ReadingActionButton extends StatelessWidget {
   }
 }
 
-/// 固定交互层使用已有玻璃实现；辅助功能模式使用实色表面。
+/// 固定交互层使用阅读配色的普通表面。
 class ReadingControlSurface extends StatelessWidget {
   const ReadingControlSurface({
     super.key,
@@ -92,24 +90,10 @@ class ReadingControlSurface extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: child,
     );
-    if (AppGlassPlatform.useNative ||
-        MediaQuery.highContrastOf(context) ||
-        MediaQuery.accessibleNavigationOf(context) ||
-        MediaQuery.disableAnimationsOf(context)) {
-      return Material(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(24),
-        clipBehavior: Clip.antiAlias,
-        child: content,
-      );
-    }
-    return GlassContainer(
-      shape: const LiquidRoundedRectangle(borderRadius: 24),
-      quality: GlassQuality.standard,
-      useOwnLayer: true,
-      settings: LiquidGlassSettings(
-        glassColor: colors.surface.withValues(alpha: .92),
-      ),
+    return Material(
+      color: colors.surface,
+      borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.antiAlias,
       child: content,
     );
   }

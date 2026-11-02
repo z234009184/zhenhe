@@ -1,10 +1,9 @@
 import 'package:zhenhe/app/design/components/zh_dialogs.dart';
-import 'package:zhenhe/app/design/colors/app_colors.dart';
 import 'package:zhenhe/app/design/colors/color_font.dart' show AppTextStyle;
 import 'package:zhenhe/app/design/glass/app_glass_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
 
 /// iOS 26 风格对话框按钮动作
 class iOS26DialogAction {
@@ -31,7 +30,7 @@ class iOS26DialogAction {
 /// iOS 26 风格对话框组件
 ///
 /// 特性：
-/// - 毛玻璃背景效果
+/// - 主题表面与描边
 /// - 弹性入场动画
 /// - 自动按钮布局（2个横向，其他纵向）
 /// - 亮/暗模式自动适配
@@ -131,8 +130,6 @@ class _iOS26DialogState extends State<iOS26Dialog>
           elevation: 0,
           insetPadding: const EdgeInsets.symmetric(horizontal: 40),
           child: _DialogSurface(
-            native: AppGlassPlatform.useNative,
-            isDarkMode: isDarkMode,
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -247,108 +244,32 @@ class _iOS26DialogState extends State<iOS26Dialog>
 
   /// 构建单个按钮
   Widget _buildActionButton(iOS26DialogAction action, bool isDarkMode) {
-    if (!AppGlassPlatform.useNative) {
-      return Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () {
-            HapticFeedback.lightImpact();
-            action.onPressed?.call();
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            decoration: BoxDecoration(
-              color: AppGlassTheme.controlSurface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-            ),
-            child: Text(
-              action.label,
-              textAlign: TextAlign.center,
-              style: AppTextStyle.bodyLarge.copyWith(
-                color: action.isDestructive ? AppColors.error : Colors.white,
-                fontWeight: action.isPrimary
-                    ? FontWeight.w600
-                    : FontWeight.w500,
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    // Primary 按钮样式
-    if (action.isPrimary) {
-      return GestureDetector(
-        onTap: () {
-          HapticFeedback.lightImpact();
-          action.onPressed?.call();
-        },
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: action.onPressed == null
+            ? null
+            : () {
+                HapticFeedback.lightImpact();
+                action.onPressed!();
+              },
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
-            color: AppColors.primary,
+            color: AppGlassTheme.controlSurface,
             borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: ZhColors.of(context).divider),
           ),
           child: Text(
             action.label,
             textAlign: TextAlign.center,
             style: AppTextStyle.bodyLarge.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
+              color: action.isDestructive
+                  ? ZhColors.of(context).error
+                  : ZhColors.of(context).textPrimary,
+              fontWeight: action.isPrimary ? FontWeight.w600 : FontWeight.w500,
             ),
-          ),
-        ),
-      );
-    }
-
-    // Destructive 按钮样式
-    if (action.isDestructive) {
-      return GestureDetector(
-        onTap: () {
-          HapticFeedback.lightImpact();
-          action.onPressed?.call();
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-            color: isDarkMode
-                ? Colors.white.withOpacity(0.08)
-                : Colors.grey.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(
-            action.label,
-            textAlign: TextAlign.center,
-            style: AppTextStyle.bodyLarge.copyWith(
-              color: AppColors.error,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      );
-    }
-
-    // Secondary 按钮样式
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.lightImpact();
-        action.onPressed?.call();
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: isDarkMode
-              ? Colors.white.withOpacity(0.08)
-              : Colors.grey.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Text(
-          action.label,
-          textAlign: TextAlign.center,
-          style: AppTextStyle.bodyLarge.copyWith(
-            color: isDarkMode ? Colors.white : Colors.black,
-            fontWeight: FontWeight.w500,
           ),
         ),
       ),
@@ -357,45 +278,22 @@ class _iOS26DialogState extends State<iOS26Dialog>
 }
 
 class _DialogSurface extends StatelessWidget {
-  const _DialogSurface({
-    required this.native,
-    required this.isDarkMode,
-    required this.child,
-  });
+  const _DialogSurface({required this.child});
 
-  final bool native;
-  final bool isDarkMode;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final constrained = ConstrainedBox(
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: ZhColors.of(context).surface,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: ZhColors.of(context).divider),
+    ),
+    child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 320),
       child: child,
-    );
-    if (native) {
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          color: isDarkMode
-              ? AppGlassTheme.controlSurface
-              : Colors.white.withValues(alpha: 0.94),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: constrained,
-      );
-    }
-    return GlassContainer(
-      shape: const LiquidRoundedRectangle(borderRadius: 20),
-      quality: GlassQuality.standard,
-      useOwnLayer: true,
-      settings: LiquidGlassSettings(
-        glassColor: isDarkMode
-            ? AppGlassTheme.controlSurface
-            : Colors.white.withValues(alpha: .92),
-      ),
-      child: constrained,
-    );
-  }
+    ),
+  );
 }
 
 /// 显示 iOS 26 风格对话框

@@ -1,4 +1,4 @@
-import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
+import 'package:zhenhe/app/design/components/zh_nav_action.dart';
 import 'package:zhenhe/app/design/components/zh_icon_button.dart';
 import 'package:zhenhe/app/design/components/zh_navigation_bar.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +16,7 @@ class AppGlassNavigationScaffold extends StatelessWidget {
   final String title;
   final Widget body;
   final Color backgroundColor;
-  final AdaptiveAppBarAction? trailingAction;
+  final ZhNavAction? trailingAction;
 
   @override
   Widget build(BuildContext context) {
@@ -27,8 +27,8 @@ class AppGlassNavigationScaffold extends StatelessWidget {
         actions: [
           if (trailingAction != null)
             ZhIconButton(
-              icon: trailingAction!.icon ?? Icons.more_horiz,
-              tooltip: trailingAction!.effectiveLabel ?? '更多操作',
+              icon: trailingAction!.icon,
+              tooltip: trailingAction!.label,
               onPressed: trailingAction!.onPressed,
             ),
         ],

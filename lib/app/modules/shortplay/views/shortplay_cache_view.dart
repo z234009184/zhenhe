@@ -1,4 +1,4 @@
-import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
+import 'package:zhenhe/app/design/components/zh_nav_action.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../common/ios26_dialog.dart';
@@ -96,9 +96,9 @@ class _ShortplayCacheViewState extends State<ShortplayCacheView> {
     () => AppGlassNavigationScaffold(
       title: '短剧缓存',
       backgroundColor: AppColors.background,
-      trailingAction: AdaptiveAppBarAction(
+      trailingAction: ZhNavAction(
         icon: c.managing.value ? Icons.done_rounded : Icons.checklist_rounded,
-        title: c.managing.value ? '完成' : '管理',
+        label: c.managing.value ? '完成' : '管理',
         onPressed: c.toggleManagement,
       ),
       body: SafeArea(

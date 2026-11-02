@@ -1,4 +1,4 @@
-import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
+import 'package:zhenhe/app/design/components/zh_nav_action.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../common/ios26_dialog.dart';
@@ -40,9 +40,9 @@ class _ShortplayHistoryViewState extends State<ShortplayHistoryView> {
   Widget build(BuildContext context) => AppGlassNavigationScaffold(
     title: '短剧播放记录',
     backgroundColor: AppColors.background,
-    trailingAction: AdaptiveAppBarAction(
+    trailingAction: ZhNavAction(
       icon: Icons.delete_outline_rounded,
-      title: '清空记录',
+      label: '清空记录',
       onPressed: _clear,
     ),
     body: Center(

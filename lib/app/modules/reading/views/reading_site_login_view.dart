@@ -1,4 +1,4 @@
-import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
+import 'package:zhenhe/app/design/components/zh_nav_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get/get.dart';
@@ -80,8 +80,7 @@ class _ReadingSiteLoginViewState extends State<ReadingSiteLoginView> {
     return ReadingShell(
       title: current == null ? '站点登录' : '登录 ${current.name}',
       bookStyle: true,
-      trailingAction: AdaptiveAppBarAction(
-        iosSymbol: 'checkmark',
+      trailingAction: ZhNavAction(
         icon: Icons.check_rounded,
         label: saving ? '正在保存会话' : '完成登录',
         onPressed: _finish,

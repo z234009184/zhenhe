@@ -1,4 +1,4 @@
-import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
+import 'package:zhenhe/app/design/components/zh_nav_action.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../data/reading/reading_book.dart';
@@ -18,7 +18,7 @@ class ReadingShell extends StatelessWidget {
   final String title;
   final Widget child;
   final bool bookStyle;
-  final AdaptiveAppBarAction? trailingAction;
+  final ZhNavAction? trailingAction;
   @override
   Widget build(BuildContext context) => Obx(() {
     final s = Get.find<ReadingSession>();
