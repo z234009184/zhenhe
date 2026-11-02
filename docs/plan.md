@@ -207,7 +207,8 @@
   - 文件：`zh_button.dart`、`zh_icon_button.dart`、`zh_text_field.dart`、`zh_segmented.dart`、`zh_chip.dart`（均在 `lib/app/design/components/`）。实现约定（测试依赖）：`ZhButton`、`ZhChip` 的背景由组件内第一个 `Material(color:)` 承载（文字按钮为透明）；文字颜色显式写在 `Text.style`；`ZhSegmented` 选中项文字 `onBrand`、未选中 `textSecondary`；`ZhTextField` 基于 `TextField`，`focusedBorder`/`errorBorder`/`focusedErrorBorder` 为 `OutlineInputBorder`；颜色一律经 `ZhColors.of(context)` 读取。
   - 验收测试：`test/app/design/components/zh_action_components_test.dart`，每个组件在深、浅两种 `ZhColors` 下渲染；断言：主按钮背景为 `brand`、禁用不触发回调、`loading` 不触发回调、`ZhIconButton` 尺寸 ≥ 44 且语义标签等于 `tooltip`、`ZhTextField` 聚焦描边为 `brand` 且错误态显示 `errorText`、`ZhSegmented` 点击未选中项回调对应值、`ZhChip` 选中态文字色为 `onBrand`、键盘 Tab 可聚焦按钮并按 Enter 触发。
 
-- [ ] **T16 内容类组件**（`gpt-6-astra` / `medium`；依赖 T13）
+- [x] **T16 内容类组件**（`gpt-6-astra` / `medium`；依赖 T13）
+  - 结果（2026-11-02，未打回）：新增 7 个组件文件；34 项验收测试通过，`test/app/design` 104 项通过，全量测试仅已知失败。Claude 验收时把骨架闪烁周期从 250ms 放慢到约 1 秒，并删除 T14 测试中一条多余 import。
   - `ZhPosterCard({required String title, String? subtitle, String? imageUrl, double? progress, String? badge, ZhPosterAspect aspect = portrait, VoidCallback? onTap})`，`enum ZhPosterAspect { portrait, landscape }`（2:3 / 16:9），圆角 8，标题最多 2 行省略，`progress`（0–1）显示在图片底部，图片加载失败显示占位；图片用项目现有的 `CachedNetworkImageWidget`（`lib/app/common/` 下）。
   - `ZhSection({required String title, VoidCallback? onMore, required Widget child})`，`onMore` 非空时显示「更多」。
   - `ZhListTile({required String title, String? subtitle, IconData? leading, Widget? trailing, VoidCallback? onTap, bool destructive = false})`，`destructive` 标题用 `error`。
@@ -254,3 +255,4 @@
 | T13 设计令牌 | `gpt-6-astra` / `medium` | 0 | 三个令牌文件 + 主题注册，13 项验收测试通过 |
 | T14 主题精简与外观迁移 | `gpt-6-astra` / `medium` | 0 | 外观三选一与旧设置迁移，12 项验收测试通过；3 处过时色值断言由 Claude 更新 |
 | T15 操作类组件 | `gpt-6-astra` / `medium` | 0 | 5 个组件，36 项验收测试通过；Claude 小改透明色写法 |
+| T16 内容类组件 | `gpt-6-astra` / `medium` | 0 | 7 个组件，34 项验收测试通过；Claude 放慢骨架闪烁 |
