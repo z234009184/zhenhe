@@ -1,7 +1,4 @@
-import 'package:adaptive_platform_ui/src/toolbar/toolbar_chrome_scope.dart';
-import 'package:adaptive_platform_ui/src/widgets/ios26/ios26_scaffold.dart';
 import 'package:zhenhe/app/data/shortplay/shortplay_models.dart';
-import 'package:zhenhe/app/design/glass/app_glass_navigation_scaffold.dart';
 import 'package:zhenhe/app/data/shortplay/shortplay_playback_record.dart';
 import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_share_controller.dart';
 import 'package:zhenhe/app/modules/shortplay/views/shortplay_share_view.dart';
@@ -161,62 +158,30 @@ void main() {
     expect(find.text('播放：剪贴板短剧 0:0'), findsOneWidget);
   });
 
-  for (final native in [false, true]) {
-    testWidgets('${native ? '原生' : 'Flutter'}导航下正文仅避让一次顶部安全区', (tester) async {
-      clipboard = null;
-      tester.view.physicalSize = const Size(393, 852);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      const media = MediaQueryData(
-        size: Size(393, 852),
-        padding: EdgeInsets.only(top: 62, bottom: 34),
-        viewPadding: EdgeInsets.only(top: 62, bottom: 34),
-      );
-      Get.put(ShortplayShareController(api: api));
-      await tester.pumpWidget(
-        GetMaterialApp(
-          builder: (_, child) => MediaQuery(data: media, child: child!),
-          home: const ShortplayShareView(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      if (native) {
-        // 此用例只测正文几何；清除自动读取空剪贴板产生的错误状态。
-        Get.find<ShortplayShareController>().clear();
-        await tester.pump();
-        final page = tester.widget<AppGlassNavigationScaffold>(
-          find.byType(AppGlassNavigationScaffold),
-        );
-        // 使用依赖的真实原生导航布局，不在桌面宿主创建平台工具栏。
-        await tester.pumpWidget(
-          GetMaterialApp(
-            home: MediaQuery(
-              data: media,
-              child: ToolbarChromeScope(
-                hostsToolbar: true,
-                hostsDuoControls: false,
-                child: Material(
-                  child: IOS26Scaffold(
-                    title: page.title,
-                    children: [page.body],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-      }
-      // 状态栏 62 + 原生导航 44 / Flutter 导航 72 + 正文内边距 20。
-      expect(
-        tester.getTopLeft(find.text('粘贴分享内容')).dy,
-        closeTo(native ? 126 : 154, 0.01),
-      );
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-    });
-  }
+  testWidgets('导航下正文仅避让一次顶部安全区', (tester) async {
+    clipboard = null;
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const media = MediaQueryData(
+      size: Size(393, 852),
+      padding: EdgeInsets.only(top: 62, bottom: 34),
+      viewPadding: EdgeInsets.only(top: 62, bottom: 34),
+    );
+    Get.put(ShortplayShareController(api: api));
+    await tester.pumpWidget(
+      GetMaterialApp(
+        builder: (_, child) => MediaQuery(data: media, child: child!),
+        home: const ShortplayShareView(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // 状态栏 62 + ZhNavigationBar 64 + 正文内边距 20。
+    expect(tester.getTopLeft(find.text('粘贴分享内容')).dy, closeTo(146, 0.01));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('窄屏大字体识别页可滚动且不溢出', (tester) async {
     clipboard = null;

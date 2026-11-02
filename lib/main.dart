@@ -1,4 +1,3 @@
-import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -66,14 +65,7 @@ void main() async {
         },
         navigatorObservers: [FlutterSmartDialog.observer],
         builder: (context, child) {
-          // 固定工具栏必须与 GetX Navigator 同树；SmartDialog 外层 Overlay 保持在其上方。
-          final navigatorChild = AppGlassPlatform.useNative && child != null
-              ? AdaptiveToolbarHost(child: child)
-              : child;
-          final smartDialogChild = FlutterSmartDialog.init()(
-            context,
-            navigatorChild,
-          );
+          final smartDialogChild = FlutterSmartDialog.init()(context, child);
           return AppAppearanceScope(
             brightness: ThemeManager.currentBrightness.value,
             systemUiOverlayStyle: ThemeManager.systemUiOverlayStyle,

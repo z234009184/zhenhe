@@ -1,10 +1,9 @@
-import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
+import 'package:zhenhe/app/design/components/zh_dialogs.dart';
 import 'package:zhenhe/app/design/colors/app_colors.dart';
 import 'package:zhenhe/app/design/colors/color_font.dart' show AppTextStyle;
 import 'package:zhenhe/app/design/glass/app_glass_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 /// iOS 26 风格对话框按钮动作
@@ -455,50 +454,14 @@ Future<bool> showIOS26ConfirmDialog({
   String confirmText = '确定',
   String cancelText = '取消',
   bool isDestructive = false,
-}) async {
-  if (AppGlassPlatform.useNative) {
-    var confirmed = false;
-    await AdaptiveAlertDialog.show(
-      context: context,
-      title: title,
-      message: content,
-      actions: [
-        AlertAction(
-          title: cancelText,
-          style: AlertActionStyle.cancel,
-          onPressed: () {},
-        ),
-        AlertAction(
-          title: confirmText,
-          style: isDestructive
-              ? AlertActionStyle.destructive
-              : AlertActionStyle.primary,
-          onPressed: () => confirmed = true,
-        ),
-      ],
-    );
-    return confirmed;
-  }
-  bool result = false;
-  await showIOS26Dialog(
-    context: context,
-    title: title,
-    content: content,
-    actions: [
-      iOS26DialogAction(label: cancelText, onPressed: () => Get.back()),
-      iOS26DialogAction(
-        label: confirmText,
-        isPrimary: !isDestructive,
-        isDestructive: isDestructive,
-        onPressed: () {
-          result = true;
-          Get.back();
-        },
-      ),
-    ],
-  );
-  return result;
-}
+}) => showZhConfirm(
+  context: context,
+  title: title,
+  message: content,
+  confirmLabel: confirmText,
+  cancelLabel: cancelText,
+  destructive: isDestructive,
+);
 
 /// 显示输入对话框的便捷方法
 ///
@@ -511,52 +474,12 @@ Future<String?> showIOS26InputDialog({
   String? initialValue,
   String confirmText = '确定',
   String cancelText = '取消',
-}) async {
-  if (AppGlassPlatform.useNative) {
-    return AdaptiveAlertDialog.inputShow(
-      context: context,
-      title: title,
-      message: content,
-      input: AdaptiveAlertDialogInput(
-        placeholder: placeholder ?? '请输入',
-        initialValue: initialValue,
-      ),
-      actions: [
-        AlertAction(
-          title: cancelText,
-          style: AlertActionStyle.cancel,
-          onPressed: () {},
-        ),
-        AlertAction(
-          title: confirmText,
-          style: AlertActionStyle.primary,
-          onPressed: () {},
-        ),
-      ],
-    );
-  }
-  final controller = TextEditingController(text: initialValue);
-  String? result;
-
-  await showIOS26Dialog(
-    context: context,
-    title: title,
-    content: content,
-    textController: controller,
-    onRouteCompleted: controller.dispose,
-    inputPlaceholder: placeholder,
-    actions: [
-      iOS26DialogAction(label: cancelText, onPressed: () => Get.back()),
-      iOS26DialogAction(
-        label: confirmText,
-        isPrimary: true,
-        onPressed: () {
-          result = controller.text;
-          Get.back();
-        },
-      ),
-    ],
-  );
-
-  return result;
-}
+}) => showZhInput(
+  context: context,
+  title: title,
+  message: content,
+  hint: placeholder,
+  initialValue: initialValue,
+  confirmLabel: confirmText,
+  cancelLabel: cancelText,
+);

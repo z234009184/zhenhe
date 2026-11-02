@@ -60,9 +60,11 @@ Future<bool> showZhConfirm({
 Future<String?> showZhInput({
   required BuildContext context,
   required String title,
+  String? message,
   String? initialValue,
   String? hint,
   String confirmLabel = '确定',
+  String cancelLabel = '取消',
 }) {
   final controller = TextEditingController(text: initialValue);
   return _pushLayer<String>(
@@ -71,14 +73,24 @@ Future<String?> showZhInput({
     builder: (context) => _dialog(
       context,
       title: title,
-      content: ZhTextField(
-        controller: controller,
-        hint: hint ?? '请输入',
-        onSubmitted: (value) => Navigator.of(context).pop(value),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (message != null) ...[
+            Text(message, style: ZhTypography.body(ZhColors.of(context))),
+            const SizedBox(height: ZhSpace.lg),
+          ],
+          ZhTextField(
+            controller: controller,
+            hint: hint ?? '请输入',
+            onSubmitted: (value) => Navigator.of(context).pop(value),
+          ),
+        ],
       ),
       actions: [
         ZhButton(
-          label: '取消',
+          label: cancelLabel,
           variant: ZhButtonVariant.secondary,
           onPressed: () => Navigator.of(context).pop(),
         ),

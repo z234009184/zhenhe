@@ -266,7 +266,8 @@
   - 实现约定：窄屏 `Scaffold(extendBody: true, bottomNavigationBar: Column(mainAxisSize: min, children: [迷你播放条（按条件）, ZhBottomBar]))`，使页面底部留白自动包含迷你播放条与底栏高度，列表内容不被遮挡；宽屏迷你播放条放在内容区（侧栏右侧）底部；迷你播放条的显隐条件在 `Obx` 中读取 `MusicPlayerController.currentTrack`、`RootController.currentIndex` 与 `MediaHomeController.segment`；旧的 `LiquidGlassBottomNavBar`、`AppGlassSideNavigationRail` 组件及其测试保留到批次 7 再删除。
   - 验收测试：`test/app/modules/root/views/root_view_test.dart`：窄屏显示 `ZhBottomBar` 五项、600 宽显示收起侧栏、900 宽展开侧栏；有当前曲目时在影视 Tab 显示迷你播放条且点击后切到文音；无曲目时不显示；直播切换遮罩显示「正在切换页面…」。
 
-- [ ] **T21 标题栏外壳、弹窗与原生工具栏移除**（`gpt-6-astra` / `medium`）
+- [x] **T21 标题栏外壳、弹窗与原生工具栏移除**（`gpt-6-astra` / `medium`）
+  - 结果（2026-11-02，未打回）：改 `app_glass_navigation_scaffold.dart`、`main.dart`、`ios26_dialog.dart`，并为委托补充 `showZhInput` 的 `message`、`cancelLabel` 参数（`zh_dialogs.dart`）。Claude 将 `shortplay_share_view_test` 中依赖原生标题栏的安全区用例改为只测新标题栏（62 + 64 + 20 = 146）。全仓 analyze 0 error；**全量测试 1175 项全部通过**，长期已知失败「窄屏大字体识别页可滚动且不溢出」随标题栏更换一并通过。
   - `AppGlassNavigationScaffold`：保留构造参数，内部统一改为 `Scaffold(appBar: ZhNavigationBar(title:, actions: trailingAction 转为 ZhIconButton(icon, tooltip: effectiveLabel, onPressed)))`，删除 `AdaptiveScaffold` 原生分支（`trailingAction` 的类型留到批次 7 再换）。
   - `lib/main.dart`：删除 `AdaptiveToolbarHost` 包裹。
   - `ios26_dialog.dart`：`showIOS26ConfirmDialog`、`showIOS26InputDialog` 删除 `AdaptiveAlertDialog` 原生分支，改为直接调用 `showZhConfirm` / `showZhInput`（参数一一对应，`content → message`、`confirmText → confirmLabel`、`cancelText → cancelLabel`、`isDestructive → destructive`、`placeholder → hint`）；`showIOS26Dialog` 保持不变（自定义动作的旧弹层留到后续批次）。
@@ -312,3 +313,4 @@
 | T18 文音页 | `gpt-6-astra` / `medium` | 0 | 文音分段与音乐嵌入模式；Claude 修正安全区重复留白 |
 | T19 根 Tab、控制器与入口 | `gpt-6-astra` / `xhigh` | 0 | 五个固定 Tab、去掉音乐模式；连带修复直播控制器写死下标 |
 | T20 根视图与迷你播放条 | `gpt-6-astra` / `medium` | 0 | ZhBottomBar / ZhSideRail 与迷你播放条；Claude 修正测试异步写法 |
+| T21 标题栏外壳与弹窗 | `gpt-6-astra` / `medium` | 0 | 外壳改用 ZhNavigationBar，确认/输入弹窗委托 Zh，移除原生工具栏宿主 |
