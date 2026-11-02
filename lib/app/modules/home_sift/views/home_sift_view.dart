@@ -1,9 +1,10 @@
+import '../../../design/tokens/zh_colors.dart';
 import 'package:zhenhe/app/data/movie_info_entity.dart';
 import 'package:zhenhe/app/design/colors/color_font.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import '../../../common/liquid_glass_widget.dart';
+import '../../../design/components/zh_icon_button.dart';
 
 import '../../../common/empty_widget.dart';
 import '../../../common/loading_widget.dart';
@@ -22,7 +23,7 @@ class HomeSiftView extends GetView<HomeSiftController> {
     }).toList();
   }
 
-  Widget tabBar(List list, TabController tabController) {
+  Widget tabBar(BuildContext context, List list, TabController tabController) {
     return SizedBox(
       height: 30,
       child: TabBar(
@@ -30,7 +31,7 @@ class HomeSiftView extends GetView<HomeSiftController> {
         tabAlignment: TabAlignment.start,
         dividerHeight: 0,
         unselectedLabelColor: AppColors.textPrimary,
-        labelColor: AppColors.white,
+        labelColor: ZhColors.of(context).onBrand,
         labelStyle: AppTextStyle.bodyLarge,
         labelPadding: const EdgeInsets.symmetric(horizontal: 0),
         indicator: BoxDecoration(
@@ -110,15 +111,27 @@ class HomeSiftView extends GetView<HomeSiftController> {
     return Scaffold(
       appBar: AppBar(
         leadingWidth: 56,
-        leading: const Center(child: LiquidGlassBackButton()),
+        leading: Center(
+          child: ModalRoute.of(context)?.canPop == true
+              ? ZhIconButton(
+                  icon: Icons.arrow_back_ios_new_rounded,
+                  tooltip: '返回',
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    Get.back();
+                  },
+                )
+              : const SizedBox.shrink(),
+        ),
         title: Text(controller.title),
         actions: <Widget>[
-          LiquidGlassButton(
-            isNavigationAction: true,
-            semanticLabel: '搜索',
-            sfSymbol: 'magnifyingglass',
-            onTap: controller.onJumpSearch,
-            child: const Icon(Icons.search),
+          ZhIconButton(
+            tooltip: '搜索',
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              controller.onJumpSearch();
+            },
+            icon: Icons.search,
           ),
           const SizedBox(width: 8),
         ],
@@ -140,11 +153,31 @@ class HomeSiftView extends GetView<HomeSiftController> {
                     spacing: 8,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      tabBar(controller.tagList, controller.tagTabController),
-                      tabBar(controller.typeList, controller.typeTabController),
-                      tabBar(controller.areaList, controller.areaTabController),
-                      tabBar(controller.yearList, controller.yearTabController),
-                      tabBar(controller.sortList, controller.sortTabController),
+                      tabBar(
+                        context,
+                        controller.tagList,
+                        controller.tagTabController,
+                      ),
+                      tabBar(
+                        context,
+                        controller.typeList,
+                        controller.typeTabController,
+                      ),
+                      tabBar(
+                        context,
+                        controller.areaList,
+                        controller.areaTabController,
+                      ),
+                      tabBar(
+                        context,
+                        controller.yearList,
+                        controller.yearTabController,
+                      ),
+                      tabBar(
+                        context,
+                        controller.sortList,
+                        controller.sortTabController,
+                      ),
                     ],
                   ),
                 ),

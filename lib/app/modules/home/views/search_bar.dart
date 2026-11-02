@@ -22,14 +22,7 @@ class DBSearchBar extends GetView<HomeController> {
           duration: const Duration(milliseconds: 300),
           height: 44,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                AppColors.cardBackground,
-                AppColors.cardBackground.withValues(alpha: 0.8),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            color: AppColors.cardBackground,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: AppColors.textSecondary.withValues(alpha: 0.15),

@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../../app_session.dart';
-import '../../../common/liquid_glass_widget.dart';
+import '../../../design/components/zh_icon_button.dart';
 import '../../../design/colors/color_font.dart';
 import '../controllers/search_controller.dart';
 import 'widgets/search_discovery_view.dart';
@@ -46,7 +46,18 @@ class SearchView extends GetView<SearchXController> {
             elevation: 0,
             scrolledUnderElevation: 0,
             leadingWidth: 56,
-            leading: const Center(child: LiquidGlassBackButton()),
+            leading: Center(
+              child: ModalRoute.of(context)?.canPop == true
+                  ? ZhIconButton(
+                      icon: Icons.arrow_back_ios_new_rounded,
+                      tooltip: '返回',
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        Get.back();
+                      },
+                    )
+                  : const SizedBox.shrink(),
+            ),
             titleSpacing: 0,
             toolbarHeight: 72,
             title: const SearchHeader(),

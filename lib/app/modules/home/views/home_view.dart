@@ -14,7 +14,9 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../design/colors/color_font.dart';
-import '../../../common/liquid_glass_widget.dart';
+import '../../../design/components/zh_icon_button.dart';
+import '../../../design/components/zh_button.dart';
+import '../../../design/tokens/zh_colors.dart';
 import '../controllers/home_controller.dart';
 
 class HomeView extends GetView<HomeController> {
@@ -59,7 +61,7 @@ class HomeView extends GetView<HomeController> {
         ),
         body: Column(
           children: [
-            _buildContinueWatchingCard(controller),
+            _buildContinueWatchingCard(context, controller),
             Expanded(
               child: TabBarView(
                 controller: controller.tabController,
@@ -94,7 +96,10 @@ class HomeView extends GetView<HomeController> {
     );
   }
 
-  Widget _buildContinueWatchingCard(HomeController controller) {
+  Widget _buildContinueWatchingCard(
+    BuildContext context,
+    HomeController controller,
+  ) {
     final entity = controller.latestContinueRecord.value;
     final shouldShow =
         controller.isContinuePromptVisible &&
@@ -124,14 +129,7 @@ class HomeView extends GetView<HomeController> {
               key: ValueKey(entity.key),
               margin: const EdgeInsets.fromLTRB(10, 8, 10, 0),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.primary.withValues(alpha: 0.12),
-                    AppColors.cardBackground,
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: AppColors.cardBackground,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: AppColors.primary.withValues(alpha: 0.18),
@@ -175,7 +173,7 @@ class HomeView extends GetView<HomeController> {
                               child: Text(
                                 '继续',
                                 style: AppTextStyle.bodySmall.copyWith(
-                                  color: Colors.white,
+                                  color: ZhColors.of(context).onBrand,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -302,14 +300,7 @@ class HomeView extends GetView<HomeController> {
                 child: Center(
                   child: Container(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.primary.withValues(alpha: 0.15),
-                          AppColors.primary.withValues(alpha: 0.05),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
+                      color: AppColors.cardBackground,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Image.asset(
@@ -332,7 +323,6 @@ class HomeView extends GetView<HomeController> {
     return [
       _buildActionButton(
         icon: Icons.history_rounded,
-        sfSymbol: 'clock.fill',
         label: isLargeScreen ? '历史' : null,
         semanticLabel: '历史',
         onTap: controller.onJumpHistory,
@@ -340,7 +330,6 @@ class HomeView extends GetView<HomeController> {
       const SizedBox(width: 8),
       _buildActionButton(
         icon: Icons.category_rounded,
-        sfSymbol: 'square.grid.2x2.fill',
         label: isLargeScreen ? '分类' : null,
         semanticLabel: '分类',
         onTap: controller.onJumpHomeSift,
@@ -352,40 +341,27 @@ class HomeView extends GetView<HomeController> {
   /// 构建操作按钮
   Widget _buildActionButton({
     required IconData icon,
-    String? sfSymbol,
     String? label,
     required String semanticLabel,
     required VoidCallback onTap,
   }) {
-    return LiquidGlassButton(
-      isNavigationAction: true,
-      sfSymbol: sfSymbol,
-      onTap: onTap,
+    void activate() {
+      HapticFeedback.lightImpact();
+      onTap();
+    }
+
+    if (label == null) {
+      return ZhIconButton(
+        icon: icon,
+        tooltip: semanticLabel,
+        onPressed: activate,
+      );
+    }
+    return ZhButton(
+      icon: icon,
       label: label,
-      semanticLabel: semanticLabel,
-      padding: EdgeInsets.zero,
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: label != null ? 12 : 10,
-          vertical: 8,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 18, color: Colors.white),
-            if (label != null) ...[
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: AppTextStyle.bodySmall.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
+      variant: ZhButtonVariant.text,
+      onPressed: activate,
     );
   }
 

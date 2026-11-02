@@ -5,7 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// 阶段 4 样式源码检查：视图不再写死颜色、玻璃组件；渐变只允许用 scrim 压暗。
 const _forbidden = ['Color(0x', 'withOpacity(', 'LiquidGlass', 'GlassButton'];
 
-final _namedColor = RegExp(r'Colors\.(?!transparent\b)[a-zA-Z]+');
+// 前面不能紧跟字母，避免把 AppColors / ZhColors 误判为 Material 颜色。
+final _namedColor = RegExp(r'(?<![A-Za-z])Colors\.(?!transparent\b)[a-zA-Z]+');
 
 void expectStyleClean(List<String> paths) {
   final files = <File>[

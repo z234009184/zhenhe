@@ -2,7 +2,7 @@ import 'package:zhenhe/app/common/cached_network_image_widget.dart';
 import 'package:zhenhe/app/data/movie_info_entity.dart';
 import 'package:zhenhe/app/data/type_model.dart';
 import 'package:zhenhe/app/design/colors/color_font.dart';
-import 'package:zhenhe/app/design/theme/theme_manager.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
 import 'package:zhenhe/app/routes/app_pages.dart';
 import 'package:zhenhe/app/services/vip_service.dart';
 import 'package:flutter/material.dart';
@@ -34,10 +34,10 @@ class OptimizedHomeRecommendView extends GetView<HomeController> {
   Widget build(BuildContext context) {
     return CustomScrollView(
       slivers: [
-        if (!useCompactVipBanner) _buildVipBannerSection(),
+        if (!useCompactVipBanner) _buildVipBannerSection(context),
         const _SectionHeader(title: '热门剧集', subtitle: '精选口碑内容'),
         _buildHotPlaySection(),
-        if (useCompactVipBanner) _buildVipBannerSection(compact: true),
+        if (useCompactVipBanner) _buildVipBannerSection(context, compact: true),
         const _SectionHeader(title: '年度榜单', subtitle: '豆瓣年度盘点'),
         _buildAnnualBannerSection(),
         _buildDiscoverSection(),
@@ -47,7 +47,7 @@ class OptimizedHomeRecommendView extends GetView<HomeController> {
   }
 
   /// 构建 VIP 推广横幅（非 VIP 用户可见，可滚动）
-  Widget _buildVipBannerSection({bool compact = false}) {
+  Widget _buildVipBannerSection(BuildContext context, {bool compact = false}) {
     return SliverToBoxAdapter(
       child: Obx(() {
         final vipService = Get.find<VipService>();
@@ -71,18 +71,9 @@ class OptimizedHomeRecommendView extends GetView<HomeController> {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      const Color(0xFFFFD700).withValues(alpha: 0.15),
-                      const Color(0xFFFFA500).withValues(alpha: 0.08),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: AppColors.cardBackground,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: const Color(0xFFFFA500).withValues(alpha: 0.2),
-                  ),
+                  border: Border.all(color: AppColors.divider),
                 ),
                 child: Row(
                   children: [
@@ -90,18 +81,12 @@ class OptimizedHomeRecommendView extends GetView<HomeController> {
                       width: compact ? 28 : 30,
                       height: compact ? 28 : 30,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [
-                            Color(0xFFFFD700),
-                            Color(0xFFFFA500),
-                            Color(0xFFFF8C00),
-                          ],
-                        ),
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.workspace_premium_rounded,
-                        color: Colors.white,
+                        color: ZhColors.of(context).onBrand,
                         size: 18,
                       ),
                     ),
@@ -146,15 +131,13 @@ class OptimizedHomeRecommendView extends GetView<HomeController> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFFFD700), Color(0xFFFFA500)],
-                        ),
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         compact ? '查看' : '开通',
                         style: AppTextStyle.bodySmall.copyWith(
-                          color: Colors.white,
+                          color: ZhColors.of(context).onBrand,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -520,7 +503,7 @@ class _GradientOverlay extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: AppColors.maskGradient,
+            colors: [Colors.transparent, ZhColors.of(context).scrim],
           ),
         ),
       ),
@@ -781,9 +764,9 @@ class _DiscoverItemContent extends StatelessWidget {
                 },
                 child: Text('更多', style: AppTextStyle.bodySmall),
               ),
-              const Icon(
+              Icon(
                 Icons.arrow_forward_ios,
-                color: AppColors.white,
+                color: AppColors.textSecondary,
                 size: 12,
               ),
             ],
@@ -919,53 +902,6 @@ class _AnnualBannerCardState extends State<_AnnualBannerCard>
     super.dispose();
   }
 
-  /// 获取年度配色（支持明暗主题）
-  List<Color> _getGradientColors() {
-    final isDark = ThemeManager.currentBrightness.value == Brightness.dark;
-
-    // 9种不同的年度配色方案 - 暗色模式更深沉，亮色模式更柔和
-    final colorSchemes = [
-      // 2025 - 金色
-      isDark
-          ? [const Color(0xFF3D2E0A), const Color(0xFF4A3810)]
-          : [const Color(0xFFF5E6C8), const Color(0xFFE8D5A8)],
-      // 2024 - 紫色
-      isDark
-          ? [const Color(0xFF2D1B4E), const Color(0xFF1F1535)]
-          : [const Color(0xFFE8DEF8), const Color(0xFFD0BCFF)],
-      // 2023 - 蓝色
-      isDark
-          ? [const Color(0xFF1A2744), const Color(0xFF0F1A2E)]
-          : [const Color(0xFFD6E4FF), const Color(0xFFB8CFFF)],
-      // 2022 - 青色
-      isDark
-          ? [const Color(0xFF0A2E33), const Color(0xFF062228)]
-          : [const Color(0xFFCCF4F8), const Color(0xFFADE8F0)],
-      // 2021 - 绿色
-      isDark
-          ? [const Color(0xFF0F2A1A), const Color(0xFF081F12)]
-          : [const Color(0xFFD4F2DC), const Color(0xFFB8E8C4)],
-      // 2020 - 橙色
-      isDark
-          ? [const Color(0xFF3A2010), const Color(0xFF2E1A0C)]
-          : [const Color(0xFFFEE8D6), const Color(0xFFFDD8BB)],
-      // 2019 - 粉色
-      isDark
-          ? [const Color(0xFF3A1A28), const Color(0xFF2E1420)]
-          : [const Color(0xFFFDE7F0), const Color(0xFFFBD0E0)],
-      // 2018 - 靛蓝
-      isDark
-          ? [const Color(0xFF1A1A3A), const Color(0xFF12122A)]
-          : [const Color(0xFFE0E0F8), const Color(0xFFC8C8F0)],
-      // 2017 - 棕色
-      isDark
-          ? [const Color(0xFF2E2015), const Color(0xFF251A10)]
-          : [const Color(0xFFF0E4D8), const Color(0xFFE8D8C8)],
-    ];
-
-    return colorSchemes[widget.item.colorIndex % colorSchemes.length];
-  }
-
   void _onTapDown(TapDownDetails details) {
     if (MediaQuery.disableAnimationsOf(context)) return;
     _animationController.forward();
@@ -987,15 +923,10 @@ class _AnnualBannerCardState extends State<_AnnualBannerCard>
 
   @override
   Widget build(BuildContext context) {
-    final gradientColors = _getGradientColors();
-    final isDark = ThemeManager.currentBrightness.value == Brightness.dark;
-
-    // 根据主题模式设置文字颜色
-    final textColor = isDark ? Colors.white : Colors.black87;
-    final subTextColor = isDark ? Colors.white70 : Colors.black54;
-    final decorColor = isDark
-        ? Colors.white.withValues(alpha: 0.1)
-        : Colors.black.withValues(alpha: 0.05);
+    final colors = ZhColors.of(context);
+    final textColor = colors.textPrimary;
+    final subTextColor = colors.textSecondary;
+    final decorColor = colors.divider;
 
     return AnimatedBuilder(
       animation: _scaleAnimation,
@@ -1014,11 +945,7 @@ class _AnnualBannerCardState extends State<_AnnualBannerCard>
             width: widget.isFeatured ? 300 : 154,
             height: 82,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: gradientColors,
-              ),
+              color: AppColors.cardBackground,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: decorColor),
             ),

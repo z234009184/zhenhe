@@ -1,3 +1,5 @@
+import '../../../design/tokens/zh_colors.dart';
+import 'package:flutter/services.dart';
 import 'package:zhenhe/app/data/movie_info_entity.dart';
 import 'package:flutter/material.dart';
 
@@ -8,7 +10,7 @@ import '../../../design/colors/color_font.dart';
 import '../../../common/empty_widget.dart';
 import '../../../common/loading_widget.dart';
 import '../../../common/video_card.dart';
-import '../../../common/liquid_glass_widget.dart';
+import '../../../design/components/zh_icon_button.dart';
 import '../controllers/home_more_controller.dart';
 
 class HomeMoreView extends GetView<HomeMoreController> {
@@ -56,7 +58,18 @@ class HomeMoreView extends GetView<HomeMoreController> {
           SliverAppBar(
             centerTitle: true,
             leadingWidth: 56,
-            leading: const Center(child: LiquidGlassBackButton()),
+            leading: Center(
+              child: ModalRoute.of(context)?.canPop == true
+                  ? ZhIconButton(
+                      icon: Icons.arrow_back_ios_new_rounded,
+                      tooltip: '返回',
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        Get.back();
+                      },
+                    )
+                  : const SizedBox.shrink(),
+            ),
             floating: true,
             snap: false,
             pinned: true,
@@ -87,7 +100,10 @@ class HomeMoreView extends GetView<HomeMoreController> {
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: AppColors.maskGradientLight,
+                          colors: [
+                            Colors.transparent,
+                            ZhColors.of(context).scrim,
+                          ],
                         ),
                       ),
                     ),

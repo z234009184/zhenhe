@@ -300,7 +300,8 @@
 
 **规则**：视图中不得出现字面色值、`Colors.*`（`Colors.transparent` 除外）、`withOpacity(`、`LiquidGlass*`、`GlassButton`；海报文字压暗渐变允许 `LinearGradient`，但颜色须来自 `ZhColors.scrim`；排行榜前三名用 `brand`，其余 `textTertiary`；分类卡片底色用 `surface`；返回按钮用 `ZhNavigationBar` 或 `ZhIconButton(tooltip: '返回')`。业务逻辑与布局结构不改。
 
-- [ ] **T23 首页、筛选、更多与搜索**（`gpt-6-astra` / `medium`）：`lib/app/modules/home/views/`、`home_sift/views/`、`home_more/views/`、`search/views/`。验收测试：`test/app/modules/home/home_style_source_test.dart`（上述目录源码检查）；现有 home、search 测试保持通过。
+- [x] **T23 首页、筛选、更多与搜索**（`gpt-6-astra` / `medium`）：`lib/app/modules/home/views/`、`home_sift/views/`、`home_more/views/`、`search/views/`。验收测试：`test/app/modules/home/home_style_source_test.dart`（上述目录源码检查）；现有 home、search 测试保持通过。
+  - 结果（2026-11-02，未打回）：改 12 个视图文件，排行榜与会员横幅的金橙渐变、马卡龙色分类卡片改为令牌，玻璃按钮改 Zh 组件。Claude 验收时发现自己的检查正则会把 `AppColors.` / `ZhColors.` 误判为 Material 颜色，Codex 为绕过而引入 `typedef` 别名；已修正正则（要求 `Colors` 前不紧跟字母）并还原全部别名。
 - [ ] **T24 详情页（不含播放器）**（`gpt-6-astra` / `medium`）：`lib/app/modules/video_detail/views/`、`controllers/video_detail_controller.dart` 中的界面颜色（底部面板、提示等）改读令牌，`LiquidGlassButton` 改 `ZhIconButton`。验收测试：`test/app/modules/video_detail/video_detail_style_source_test.dart`；现有 video_detail 测试保持通过。
 
 **批次 4 收尾（Claude）**：全量测试、全仓 analyze、三端 Debug 构建；登录态截图待用户回来验收。
@@ -343,3 +344,4 @@
 | T20 根视图与迷你播放条 | `gpt-6-astra` / `medium` | 0 | ZhBottomBar / ZhSideRail 与迷你播放条；Claude 修正测试异步写法 |
 | T21 标题栏外壳与弹窗 | `gpt-6-astra` / `medium` | 0 | 外壳改用 ZhNavigationBar，确认/输入弹窗委托 Zh，移除原生工具栏宿主 |
 | T22 认证组件与页面 | `gpt-6-astra` / `medium` | 0 | 登录/注册/找回密码改用 Zh 组件与令牌，去掉 Lottie 与旧装饰 |
+| T23 首页、筛选、更多与搜索 | `gpt-6-astra` / `medium` | 0 | 12 个视图去掉写死颜色与玻璃按钮；Claude 修正检查正则并还原别名 |
