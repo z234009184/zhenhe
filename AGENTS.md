@@ -63,6 +63,7 @@
 - 搜索或接口异常时不要默认“清缓存”或直接删除缓存目录。先确认请求的 `CachePolicy`、Hive cache store 状态、缓存 key、网络失败回退和包版本；只有证据表明缓存损坏时才做可控恢复。
 - WebView 新版错误回调会包含子资源失败。若产品语义只关心整页加载，必须保留 `request.isForMainFrame == true` 过滤，避免图片/脚本错误误判为页面失败。
 - Supabase 表、RPC、RLS、认证用户和 `profiles` 是同一业务链。修改 VIP/账号逻辑时要核对真实 schema 和脚本；`profiles.id` 必须继续对应 `auth.users.id`。不得凭客户端模型猜数据库约束。
+- 会员体系以金币为唯一来源：管理员按充值套餐给用户入账金币（`admin_recharge`）或带备注调整金币（`admin_adjust_coins`），用户用金币兑换会员（`exchange_vip`），被邀请人首充按比例给邀请人发放奖励。余额只能经 `SECURITY DEFINER` 函数写入且 `coin_ledger` 流水为账目真源；客户端钱包状态以 `CoinService` 为准。不得恢复管理员直接加减会员时长的接口，套餐与邀请参数改后台配置而非写死在客户端。迁移见 `database/migrations/002_coin_invite_membership.sql`、`003_remove_legacy_vip.sql`。
 - 本项目已经在 `.codex/config.toml`（Codex）和 `.mcp.json`（Claude）配置项目级 MCP `supabase_zhenhe`，本机入口为 `http://127.0.0.1:8081/api/mcp`。涉及 Supabase 的 schema、表、迁移、SQL、日志、Advisor、项目 URL、publishable key 或类型生成时，应先检查并优先使用该 MCP 获取真实状态；用户明确要求修改数据库时，可直接通过 MCP 执行已授权范围内的操作，不要仅因新会话缺少历史上下文就让用户手工执行 SQL。
 - 自托管 Supabase 位于 SSH 别名 `zhenhe-server`（`root@38.76.202.224:22`，仅密钥登录）的 `/www/supabase-project`（Docker Compose），对外 API 为 `https://supabase.zhenhewenyin.top`（宝塔 nginx 反代到 `127.0.0.1:8000` 的 Kong）。MCP 只允许经 SSH 隧道访问：Kong 的 `/mcp` 路由保持默认 403，禁止为 MCP 修改 Kong 白名单或 nginx 暴露到公网（反代后 Kong 无法区分公网与隧道来源）；隧道不可用时，先检查 `codex mcp list` 和本机 `127.0.0.1:8081`，再运行 `scripts/zhenhe_mcp_tunnel.sh` 重建 `127.0.0.1:8081 -> supabase-studio 容器 :3000` 隧道。不得在仓库、命令输出或回复中记录密码、数据库凭据、私钥或 service-role key。
 - 旧项目 danbo 的服务器（SSH 别名 `danbo-server`）与数据库与本项目无关，仅在迁移任务中只读导出，禁止对其做任何写操作；本项目不得再使用其地址、密钥或 anon key。
