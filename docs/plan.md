@@ -216,7 +216,8 @@
   - 文件：`zh_poster_card.dart`、`zh_section.dart`、`zh_list_tile.dart`、`zh_empty_state.dart`、`zh_loading.dart`、`zh_skeleton.dart`、`zh_error_retry.dart`。实现约定（测试依赖）：海报图片区用 `AspectRatio`（2/3 或 16/9）；无 `imageUrl`（null 或空串）时显示 `Icons.movie_outlined` 占位，否则用 `CachedNetworkImageWidget`；进度条用 `FractionallySizedBox(widthFactor: progress.clamp(0, 1))`，`progress` 为 null 时不渲染进度条；文字颜色显式写在 `Text.style`；`ZhEmptyState`、`ZhErrorRetry` 的按钮用 `ZhButton`，重试按钮文案「重试」；`ZhListTile` 最小高度 `ZhSize.minTap`；`ZhSkeleton` 默认循环闪烁动画，`MediaQuery.disableAnimations` 为 true 时静止。
   - 验收测试：`test/app/design/components/zh_content_components_test.dart`：海报 2:3 / 16:9 比例、`progress` 0.5 时进度条宽度为一半、长标题在 320 宽 + `textScaler 2.0` 下无溢出异常、无 `imageUrl` 显示占位、`ZhSection` 无 `onMore` 时无「更多」、`ZhErrorRetry` 点击重试回调、`ZhSkeleton` 在 `disableAnimations: true` 时无持续动画（`pumpAndSettle` 能结束）、深浅两模式均渲染。
 
-- [ ] **T17 框架与弹层组件**（`gpt-6-astra` / `medium`；依赖 T13、T15）
+- [x] **T17 框架与弹层组件**（`gpt-6-astra` / `medium`；依赖 T13、T15）
+  - 结果（2026-11-02，未打回）：新增 `zh_navigation_bar.dart`、`zh_bottom_bar.dart`、`zh_side_rail.dart`、`zh_dialogs.dart`；20 项验收测试通过，`test/app/design` 124 项通过，全量测试仅已知失败。弹层函数按现有 `showIOS26Dialog` 约定改为显式传入 `context`（计划同步修正）。
   - `ZhNavigationBar({String? title, bool showBack = true, VoidCallback? onBack, List<Widget> actions = const [], ScrollController? scrollController})`：实现 `PreferredSizeWidget`，高 64；未滚动时背景透明，`scrollController.offset > 0` 时为 `bg` × `ZhBlur.overlayOpacity` + 模糊；返回按钮用 `ZhIconButton`，默认 `Get.back()`。
   - `ZhBottomBar({required List<ZhNavItem> items, required int currentIndex, required ValueChanged<int> onTap})` 与 `ZhSideRail({同上, bool extended = false})`，`class ZhNavItem { final String label; final IconData icon; final IconData selectedIcon; }`：选中项用 `selectedIcon` 与 `brand`，未选中 `textTertiary`；悬浮层样式。
   - `Future<bool> showZhConfirm({required BuildContext context, required String title, String? message, String confirmLabel = '确定', String cancelLabel = '取消', bool destructive = false})`、`Future<String?> showZhInput({required BuildContext context, required String title, String? initialValue, String? hint, String confirmLabel = '确定'})`（控制器在退出动画结束后释放）、`Future<T?> showZhSheet<T>({required BuildContext context, required Widget Function(BuildContext) builder, String? title})`、`void showZhToast(String message)`；弹层基于 `elevated` 与圆角 16，沿用 SmartDialog 位于最上层的约定。
@@ -257,3 +258,4 @@
 | T14 主题精简与外观迁移 | `gpt-6-astra` / `medium` | 0 | 外观三选一与旧设置迁移，12 项验收测试通过；3 处过时色值断言由 Claude 更新 |
 | T15 操作类组件 | `gpt-6-astra` / `medium` | 0 | 5 个组件，36 项验收测试通过；Claude 小改透明色写法 |
 | T16 内容类组件 | `gpt-6-astra` / `medium` | 0 | 7 个组件，34 项验收测试通过；Claude 放慢骨架闪烁 |
+| T17 框架与弹层组件 | `gpt-6-astra` / `medium` | 0 | 标题栏、底栏、侧栏与四个弹层函数，20 项验收测试通过 |
