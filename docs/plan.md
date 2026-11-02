@@ -294,9 +294,20 @@
 **批次 3 收尾（Claude）**：全量测试、全仓 analyze、三端 Debug 构建；iOS 模拟器登录页深浅色截图。
 - 批次 3 收尾（2026-11-02）：全量 1179 项全部通过、全仓 0 error、三端 Debug 构建通过；iOS 27.0 模拟器登录页深浅色截图见 `docs/design/review/batch3_login_dark.png`、`batch3_login_light.png`（浅色通过改写模拟器内 `appearance_mode` 后重启获得，截图后已恢复为深色）。待用户回来统一设备验收。
 
-### 批次 4–7
+### 批次 4：影视页
 
-批次 3 后逐批写计划，内容与顺序见规范 §5。
+**范围调整（Claude，用户外出期间）**：播放器（`lib/app/common/video_player/`，约 8600 行）是最高风险区域且需真机验证，本批**不改播放器控件**，留待用户回来决定；本批只改首页、筛选、更多、搜索、详情页的非播放器部分。
+
+**规则**：视图中不得出现字面色值、`Colors.*`（`Colors.transparent` 除外）、`withOpacity(`、`LiquidGlass*`、`GlassButton`；海报文字压暗渐变允许 `LinearGradient`，但颜色须来自 `ZhColors.scrim`；排行榜前三名用 `brand`，其余 `textTertiary`；分类卡片底色用 `surface`；返回按钮用 `ZhNavigationBar` 或 `ZhIconButton(tooltip: '返回')`。业务逻辑与布局结构不改。
+
+- [ ] **T23 首页、筛选、更多与搜索**（`gpt-6-astra` / `medium`）：`lib/app/modules/home/views/`、`home_sift/views/`、`home_more/views/`、`search/views/`。验收测试：`test/app/modules/home/home_style_source_test.dart`（上述目录源码检查）；现有 home、search 测试保持通过。
+- [ ] **T24 详情页（不含播放器）**（`gpt-6-astra` / `medium`）：`lib/app/modules/video_detail/views/`、`controllers/video_detail_controller.dart` 中的界面颜色（底部面板、提示等）改读令牌，`LiquidGlassButton` 改 `ZhIconButton`。验收测试：`test/app/modules/video_detail/video_detail_style_source_test.dart`；现有 video_detail 测试保持通过。
+
+**批次 4 收尾（Claude）**：全量测试、全仓 analyze、三端 Debug 构建；登录态截图待用户回来验收。
+
+### 批次 5–7
+
+批次 4 后逐批写计划，内容与顺序见规范 §5。
 
 ## 5b. 阶段 5
 
