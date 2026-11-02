@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:zhenhe/app/utils/app_constants.dart';
 
 import 'package:zhenhe/app/services/vip_service.dart';
 import 'package:zhenhe/app/utils/toast_util.dart';
@@ -22,7 +23,7 @@ class VipAdminController extends GetxController {
        _messagePresenter = messagePresenter ?? _showToast,
        _allowedAdminOverride = allowedAdminOverride;
 
-  static const adminEmail = '234009184@qq.com';
+  static const adminEmail = AppConstants.vipAdminEmail;
   static const _historyPageSize = 20;
   static final RegExp _emailPattern = RegExp(
     r'[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}',

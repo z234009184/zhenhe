@@ -18,6 +18,9 @@ class AppConstants {
   /// Supabase 服务器地址
   static const String supabaseUrl = 'https://supabase.zhenhewenyin.top/';
 
+  /// 会员管理入口的管理员邮箱（服务端另以 admin_users 表校验权限）。
+  static const String vipAdminEmail = '1533727663@qq.com';
+
   /// Supabase 匿名密钥
   static const String supabaseAnonKey =
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzg1NjY4MjcyLCJleHAiOjE5NDMzNDgyNzJ9.A4jaTTpK20G2IlA7r7TA7k25MT-4avPx5GCrknXmGzo';

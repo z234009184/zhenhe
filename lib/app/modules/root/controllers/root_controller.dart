@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:zhenhe/app/utils/app_constants.dart';
 
 import 'package:zhenhe/app/modules/home/views/home_view.dart';
 import 'package:zhenhe/app/modules/live/controllers/live_controller.dart';
@@ -31,8 +32,6 @@ class RootController extends GetxController {
   RootTabId? tabIdAt(int index) =>
       index >= 0 && index < tabIds.length ? tabIds[index] : null;
   bool isMediaTab(int index) => tabIdAt(index) == RootTabId.live;
-
-  static const _adminEmail = '234009184@qq.com';
 
   //TODO: Implement RootController
   var currentIndex = 0.obs;
@@ -312,7 +311,7 @@ class RootController extends GetxController {
 
   void onLongPressLogo() {
     final email = app.getCurrentUserEmail().toLowerCase();
-    if (email != _adminEmail) return;
+    if (email != AppConstants.vipAdminEmail) return;
     Get.toNamed(Routes.VIP_ADMIN);
   }
 }
