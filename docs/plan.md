@@ -173,7 +173,9 @@
 
 **风险关注**（测试已覆盖）：老用户的 `selected_brightness` 必须保留明暗选择；`selected_theme` 只读不删；跟随系统时系统切换明暗要即时生效；组件禁用态不得触发回调；海报标题在窄屏 + 最大字体缩放下不溢出。
 
-- [ ] **T13 设计令牌**（`gpt-6-astra` / `medium`）
+- [x] **T13 设计令牌**（`gpt-6-astra` / `medium`）
+  - 结果（2026-11-02，未打回）：新增 `zh_colors.dart`、`zh_typography.dart`、`zh_metrics.dart`，`theme.dart` 注册 `extensions`；13 项验收测试通过，目标文件 analyze 仅原有 `year2023` 弃用提示，全量测试仅已知失败 `shortplay_share_view_test`。纯 Dart 改动，未做平台构建。
+  - 发现：`AppTheme.theme()` 仍设置 `fontFamily: 'HarmonyOS_Sans'`（打包字体），与规范 §2.2「使用系统字体」不一致，待用户决定后在后续批次处理。
   - 新建 `zh_colors.dart`：`class ZhColors extends ThemeExtension<ZhColors>`，字段 `bg, surface, elevated, brand, onBrand, textPrimary, textSecondary, textTertiary, divider, success, warning, error, scrim`（均为 `Color`），`static const ZhColors dark`、`static const ZhColors light`（值取规范 §2.1；`divider` 深色 `Color(0x14FFFFFF)`、浅色 `Color(0x14000000)`；`scrim` 深色 `Color(0x99000000)`、浅色 `Color(0x66000000)`），`static ZhColors of(BuildContext)`（取不到扩展时按 `Theme.of(context).brightness` 回落 dark/light），实现 `copyWith`、`lerp`。
   - 新建 `zh_typography.dart`：`class ZhTypography`，`static TextStyle display/title/headline/body/callout/caption(ZhColors c)`，字号 28/20/17/15/13/12，`display/title/headline` 用 `FontWeight.w600` 行高 1.3，其余 `w400` 行高 1.5，颜色 `textPrimary`（`callout`、`caption` 用 `textSecondary`）。
   - 新建 `zh_metrics.dart`：`abstract final class ZhSpace { xs=4, sm=8, md=12, lg=16, xl=24, xxl=32, pagePhone=16, pageWide=24 }`，`ZhRadius { poster=8, card=12, sheet=16 }`，`ZhSize { minTap=44, button=48, input=48, navBar=64, formMaxWidth=480, contentMaxWidth=1200 }`，`ZhMotion { fast=150ms, normal=250ms, curve=Curves.easeOut }`，`ZhBlur { sigma=20, overlayOpacity=0.8 }`。
@@ -245,3 +247,4 @@
 | T10a 文案与品牌残留 | `gpt-6.1-terra` / `low` | 0 | 37 个文件；公众号入口改「暂未开放」；cast_service_test 有并发不稳定 |
 | T10b 图标与 logo | `gpt-6.1-terra` / `high` | 0 | 可重复的图标生成脚本，全平台图标与 logo 换新；三平台构建由 Claude 执行通过 |
 | T11 打包脚本、签名与残留清理 | `gpt-6.1-terra` / `xhigh` | 0 | 签名改读 key.properties；脚本改名；全仓身份检查 51 项通过；签名由 Claude 用临时 keystore 验证 |
+| T13 设计令牌 | `gpt-6-astra` / `medium` | 0 | 三个令牌文件 + 主题注册，13 项验收测试通过 |

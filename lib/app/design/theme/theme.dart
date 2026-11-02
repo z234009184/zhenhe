@@ -2,6 +2,7 @@ import 'package:zhenhe/app/design/theme/theme_manager.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../colors/color_font.dart';
+import '../tokens/zh_colors.dart';
 
 class AppTheme {
   static CupertinoThemeData cupertinoTheme() {
@@ -19,6 +20,11 @@ class AppTheme {
 
   static ThemeData theme() {
     return ThemeData(
+      extensions: [
+        ThemeManager.currentBrightness.value == Brightness.dark
+            ? ZhColors.dark
+            : ZhColors.light,
+      ],
       cupertinoOverrideTheme: cupertinoTheme(),
       fontFamily: 'HarmonyOS_Sans',
       pageTransitionsTheme: const PageTransitionsTheme(
