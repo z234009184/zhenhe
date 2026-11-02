@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:zhenhe/app/common/video_player/player_controller.dart';
 import 'package:zhenhe/app/data/movie_detail_entity.dart';
 import 'package:zhenhe/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
 import 'package:zhenhe/app/utils/extension.dart';
 import 'package:zhenhe/app/utils/toast_util.dart';
 import 'package:zhenhe/app/utils/downloader/download_manager.dart';
@@ -599,15 +600,15 @@ class VideoDetailController extends GetxController
       case DownloadStatus.notStarted:
         return AppColors.textSecondary;
       case DownloadStatus.downloading:
-        return Colors.blue;
+        return AppColors.primary;
       case DownloadStatus.paused:
-        return Colors.orange;
+        return AppColors.warning;
       case DownloadStatus.completed:
-        return Colors.green;
+        return AppColors.success;
       case DownloadStatus.failed:
-        return Colors.red;
+        return AppColors.error;
       case DownloadStatus.waiting:
-        return Colors.amber;
+        return AppColors.warning;
     }
   }
 
@@ -739,12 +740,7 @@ class VideoDetailController extends GetxController
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.primary.withValues(alpha: 0.2),
-                          AppColors.primary.withValues(alpha: 0.1),
-                        ],
-                      ),
+                      color: AppColors.cardBackground,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -797,9 +793,6 @@ class VideoDetailController extends GetxController
                       icon: Icons.ios_share_rounded,
                       title: '系统分享',
                       subtitle: '使用系统分享功能',
-                      gradient: LinearGradient(
-                        colors: [Colors.blue.shade400, Colors.blue.shade600],
-                      ),
                       onTap: () => _shareViaSystem(shareContent),
                     ),
                     const SizedBox(height: 12),
@@ -809,12 +802,6 @@ class VideoDetailController extends GetxController
                       icon: Icons.content_copy_rounded,
                       title: '复制信息',
                       subtitle: '复制影视信息和播放链接',
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.purple.shade400,
-                          Colors.purple.shade600,
-                        ],
-                      ),
                       onTap: () => _copyToClipboard(shareContent),
                     ),
                     const SizedBox(height: 12),
@@ -824,12 +811,6 @@ class VideoDetailController extends GetxController
                       icon: Icons.link_rounded,
                       title: '仅复制链接',
                       subtitle: '只复制当前播放链接',
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.orange.shade400,
-                          Colors.orange.shade600,
-                        ],
-                      ),
                       onTap: () => _copyToClipboard(
                         playerController.curPlayUrlForShotScreen,
                       ),
@@ -849,7 +830,6 @@ class VideoDetailController extends GetxController
     required IconData icon,
     required String title,
     required String subtitle,
-    required Gradient gradient,
     required VoidCallback onTap,
   }) {
     return Material(
@@ -876,17 +856,17 @@ class VideoDetailController extends GetxController
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  gradient: gradient,
+                  color: AppColors.cardBackground,
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: gradient.colors.first.withValues(alpha: 0.3),
+                      color: AppColors.mask.withValues(alpha: 0.3),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
                   ],
                 ),
-                child: Icon(icon, color: Colors.white, size: 24),
+                child: Icon(icon, color: AppColors.primary, size: 24),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -1192,7 +1172,7 @@ class VideoDetailController extends GetxController
                     ? source.sourceName[0].toUpperCase()
                     : '?',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: ZhColors.of(context).onBrand,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -1301,13 +1281,13 @@ class VideoDetailController extends GetxController
       case 'current':
         return AppColors.primary;
       case 'perfect':
-        return Colors.green;
+        return AppColors.success;
       case 'douban':
-        return Colors.blue;
+        return AppColors.primary;
       case 'name':
-        return Colors.orange;
+        return AppColors.warning;
       case 'search':
-        return Colors.purple;
+        return AppColors.primary;
       default:
         return AppColors.background;
     }
@@ -1325,31 +1305,31 @@ class VideoDetailController extends GetxController
         break;
       case 'perfect':
         text = '完美匹配';
-        color = Colors.green;
+        color = AppColors.success;
         break;
       case 'douban':
         text = '豆瓣匹配';
-        color = Colors.blue;
+        color = AppColors.primary;
         break;
       case 'name':
         text = '名称匹配';
-        color = Colors.orange;
+        color = AppColors.warning;
         break;
       case 'search':
         text = '搜索结果';
-        color = Colors.purple;
+        color = AppColors.primary;
         break;
       default:
         text = '未知';
-        color = Colors.grey;
+        color = AppColors.textTertiary;
     }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         text,
@@ -1483,7 +1463,7 @@ class VideoDetailController extends GetxController
                             width: 1,
                             color: isSelected
                                 ? AppColors.primary
-                                : AppColors.white,
+                                : AppColors.divider,
                           ),
                         ),
                         child: Text(

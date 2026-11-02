@@ -6,7 +6,7 @@ import 'package:zhenhe/app/utils/downloader/download_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:zhenhe/app/common/liquid_glass_widget.dart';
+import 'package:zhenhe/app/design/components/zh_icon_button.dart';
 import '../controllers/multi_source_controller.dart';
 import '../controllers/video_detail_controller.dart';
 
@@ -231,7 +231,7 @@ class VideoDetailView extends GetView<VideoDetailController> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: AppColors.mask.withValues(alpha: 0.08),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
@@ -272,20 +272,14 @@ class VideoDetailView extends GetView<VideoDetailController> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Obx(
-                          () => LiquidGlassButton(
-                            semanticLabel: controller.isFavorited.isTrue
+                          () => ZhIconButton(
+                            tooltip: controller.isFavorited.isTrue
                                 ? '取消收藏'
                                 : '收藏',
-                            sfSymbol: controller.isFavorited.isTrue
-                                ? 'heart.fill'
-                                : 'heart',
                             icon: controller.isFavorited.isTrue
                                 ? Icons.favorite_rounded
                                 : Icons.favorite_border_rounded,
-                            iconColor: controller.isFavorited.isTrue
-                                ? AppColors.error
-                                : AppColors.textSecondary,
-                            onTap: controller.onTapFavorite,
+                            onPressed: controller.onTapFavorite,
                           ),
                         ),
                         const SizedBox(width: 5),
@@ -294,11 +288,10 @@ class VideoDetailView extends GetView<VideoDetailController> {
                           height: 24,
                           color: AppColors.textSecondary.withValues(alpha: 0.1),
                         ),
-                        LiquidGlassButton(
-                          semanticLabel: '分享',
-                          sfSymbol: 'square.and.arrow.up',
+                        ZhIconButton(
+                          tooltip: '分享',
                           icon: Icons.ios_share_rounded,
-                          onTap: controller.onTapShare,
+                          onPressed: controller.onTapShare,
                         ),
                       ],
                     ),
@@ -837,7 +830,7 @@ class VideoDetailView extends GetView<VideoDetailController> {
 
           return Positioned.fill(
             child: Material(
-              color: Colors.black.withValues(alpha: 0.28),
+              color: AppColors.mask.withValues(alpha: 0.28),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final maxHeight = constraints.maxHeight;
