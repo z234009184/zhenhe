@@ -1,7 +1,5 @@
-// 原生标题栏以 MediaQuery 传递避让距离；直接验证页面提交给外框的 body，
-// 不依赖桌面测试宿主的 iOS 版本，也不创建原生工具栏平台视图。
-import 'package:adaptive_platform_ui/src/toolbar/toolbar_chrome_scope.dart';
-import 'package:adaptive_platform_ui/src/widgets/ios26/ios26_scaffold.dart';
+// 标题栏统一为 ZhNavigationBar 后，内容只应避让状态栏与 64 高标题栏一次。
+import 'package:zhenhe/app/design/components/zh_navigation_bar.dart';
 import 'package:zhenhe/app/data/shortplay/shortplay_models.dart';
 import 'package:zhenhe/app/data/shortplay/shortplay_playback_record.dart';
 import 'package:zhenhe/app/design/glass/app_glass_navigation_scaffold.dart';
@@ -17,9 +15,11 @@ import 'shortplay_storage_fixture.dart';
 
 void main() {
   for (final history in [false, true]) {
-    testWidgets('${history ? '记录' : '搜索'}内容避让状态栏和原生标题栏', (tester) async {
+    testWidgets('${history ? '记录' : '搜索'}内容只避让一次状态栏和标题栏', (tester) async {
       tester.view.physicalSize = const Size(393, 852);
       tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(top: 62, bottom: 34);
+      tester.view.viewPadding = const FakeViewPadding(top: 62, bottom: 34);
       final f = ShortplayStorageFixture();
       await tester.runAsync(f.open);
       addTearDown(() async {
@@ -27,6 +27,8 @@ void main() {
         await tester.runAsync(f.close);
         tester.view.resetPhysicalSize();
         tester.view.resetDevicePixelRatio();
+        tester.view.resetPadding();
+        tester.view.resetViewPadding();
       });
       if (history) {
         await tester.runAsync(
@@ -63,37 +65,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final scaffold = tester.widget<AppGlassNavigationScaffold>(
-        find.byType(AppGlassNavigationScaffold),
-      );
-      // 用依赖的真实 iOS26Scaffold 承接原页面 body，复现导航栏覆盖布局。
-      await tester.pumpWidget(
-        GetMaterialApp(
-          home: MediaQuery(
-            data: const MediaQueryData(
-              size: Size(393, 852),
-              padding: EdgeInsets.only(top: 62, bottom: 34),
-              viewPadding: EdgeInsets.only(top: 62, bottom: 34),
-            ),
-            child: ToolbarChromeScope(
-              hostsToolbar: true,
-              hostsDuoControls: false,
-              child: Material(
-                child: IOS26Scaffold(
-                  title: scaffold.title,
-                  children: [scaffold.body],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
+      expect(find.byType(AppGlassNavigationScaffold), findsOneWidget);
+      expect(find.byType(ZhNavigationBar), findsOneWidget);
       final content = history
           ? find.byKey(const ValueKey('shortplay-series-s'))
           : find.byKey(const ValueKey('shortplay-search-input'));
-      // 62 状态栏 + 44 原生标题栏 + 12 页面内边距，仅避让一次。
-      expect(tester.getTopLeft(content).dy, closeTo(118, 0.01));
+      // 62 状态栏 + 64 标题栏 + 12 页面内边距，仅避让一次。
+      expect(tester.getTopLeft(content).dy, closeTo(138, 0.01));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });

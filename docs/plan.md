@@ -270,7 +270,7 @@
   - `AppGlassNavigationScaffold`：保留构造参数，内部统一改为 `Scaffold(appBar: ZhNavigationBar(title:, actions: trailingAction 转为 ZhIconButton(icon, tooltip: effectiveLabel, onPressed)))`，删除 `AdaptiveScaffold` 原生分支（`trailingAction` 的类型留到批次 7 再换）。
   - `lib/main.dart`：删除 `AdaptiveToolbarHost` 包裹。
   - `ios26_dialog.dart`：`showIOS26ConfirmDialog`、`showIOS26InputDialog` 删除 `AdaptiveAlertDialog` 原生分支，改为直接调用 `showZhConfirm` / `showZhInput`（参数一一对应，`content → message`、`confirmText → confirmLabel`、`cancelText → cancelLabel`、`isDestructive → destructive`、`placeholder → hint`）；`showIOS26Dialog` 保持不变（自定义动作的旧弹层留到后续批次）。
-  - 验收测试：Claude 更新 `test/app/common/app_glass_navigation_test.dart` 与 `shortplay_navigation_safe_area_test.dart` 中对旧 `AppBar`（高 72）的断言为 `ZhNavigationBar`（高 64）；新增 `test/app/common/ios26_dialog_delegation_test.dart`：确认与输入便捷方法返回值不变、在 iOS 平台下也走 `Zh` 弹层。
+  - 验收测试：Claude 更新 `test/app/common/app_glass_navigation_test.dart` 与 `shortplay_navigation_safe_area_test.dart` 中对旧 `AppBar`（高 72）的断言为 `ZhNavigationBar`（高 64）；在同一测试文件中新增：外壳使用 64 高 `ZhNavigationBar`、`trailingAction` 渲染为 `ZhIconButton`、确认与输入便捷方法渲染 `ZhButton` / `ZhTextField` 且返回值不变；`shortplay_navigation_safe_area_test` 改为渲染真实页面并断言内容只避让一次（62 状态栏 + 64 标题栏 + 12 内边距 = 138）。
 
 **批次 2 收尾（Claude）**：全量测试、全仓 analyze 0 error、三端 Debug 构建；iOS 27.0 与 Android 模拟器上底栏五项、文音分段、直播切换、迷你播放条深浅两模式截图；macOS 宽屏侧栏截图；用户设备验收后进入批次 3。
 

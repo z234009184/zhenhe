@@ -1,4 +1,9 @@
+import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
 import 'package:zhenhe/app/common/ios26_dialog.dart';
+import 'package:zhenhe/app/design/components/zh_button.dart';
+import 'package:zhenhe/app/design/components/zh_icon_button.dart';
+import 'package:zhenhe/app/design/components/zh_navigation_bar.dart';
+import 'package:zhenhe/app/design/components/zh_text_field.dart';
 import 'package:zhenhe/app/design/glass/app_glass_navigation_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +40,33 @@ void main() {
     expect(find.text('打开'), findsOneWidget);
   });
 
+  testWidgets('共用标题栏外壳使用 64 高 ZhNavigationBar 与图标操作', (tester) async {
+    var tapped = 0;
+    await tester.pumpWidget(
+      GetMaterialApp(
+        home: AppGlassNavigationScaffold(
+          title: '缓存管理',
+          backgroundColor: Colors.black,
+          trailingAction: AdaptiveAppBarAction(
+            icon: Icons.delete_outline,
+            title: '清空',
+            onPressed: () => tapped++,
+          ),
+          body: const Center(child: Text('内容')),
+        ),
+      ),
+    );
+    expect(find.byType(ZhNavigationBar), findsOneWidget);
+    expect(tester.getSize(find.byType(ZhNavigationBar)).height, 64);
+    expect(find.byType(AppBar), findsNothing);
+    expect(
+      find.widgetWithIcon(ZhIconButton, Icons.delete_outline),
+      findsOneWidget,
+    );
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    expect(tapped, 1);
+  });
+
   testWidgets('共用确认弹层保持取消与确认结果', (tester) async {
     BuildContext? hostContext;
     await tester.pumpWidget(
@@ -49,6 +81,8 @@ void main() {
     );
     final cancel = showIOS26ConfirmDialog(context: hostContext!, title: '删除记录');
     await tester.pumpAndSettle();
+    // 便捷方法统一委托给 Zh 弹层。
+    expect(find.widgetWithText(ZhButton, '确定'), findsOneWidget);
     await tester.tap(find.text('取消'));
     await tester.pumpAndSettle();
     expect(await cancel, isFalse);
@@ -82,6 +116,7 @@ void main() {
       placeholder: '名称',
     );
     await tester.pumpAndSettle();
+    expect(find.byType(ZhTextField), findsOneWidget);
     await tester.enterText(find.byType(TextField), '测试名称');
     await tester.tap(find.text('确定'));
     await tester.pumpAndSettle();
