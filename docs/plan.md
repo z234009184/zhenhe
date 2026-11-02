@@ -292,6 +292,7 @@
   - 验收测试：Claude 改写 `test/app/modules/auth/views/auth_glass_pages_test.dart`（返回按钮断言改为 `ZhNavigationBar` 与 tooltip「返回」）；新增 `test/app/modules/auth/auth_style_source_test.dart`（`lib/app/modules/auth/views`、`widgets` 下源码不含 `Color(0x`、`LinearGradient`、`LiquidGlass`、`GlassButton`、`AppGlassBackButton`、`withOpacity(`、`PowerAwareLottie`、`ear_left`、`ear_right`）；页面测试新增：登录页显示 logo 与「欢迎回来」、背景为 `ZhColors.bg`、深浅两模式与 320 宽 + 2 倍字体无溢出；组件测试新增 `AuthTextField` 内含 `ZhTextField`、`AuthButton` 内含 `ZhButton`。
 
 **批次 3 收尾（Claude）**：全量测试、全仓 analyze、三端 Debug 构建；iOS 模拟器登录页深浅色截图。
+- 批次 3 收尾（2026-11-02）：全量 1179 项全部通过、全仓 0 error、三端 Debug 构建通过；iOS 27.0 模拟器登录页深浅色截图见 `docs/design/review/batch3_login_dark.png`、`batch3_login_light.png`（浅色通过改写模拟器内 `appearance_mode` 后重启获得，截图后已恢复为深色）。待用户回来统一设备验收。
 
 ### 批次 4–7
 
