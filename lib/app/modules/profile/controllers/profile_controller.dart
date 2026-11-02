@@ -19,7 +19,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../common/cached_network_image_widget.dart';
 import '../../../common/ios26_dialog.dart';
-import '../../../data/contribute_entity.dart';
 import '../../../routes/app_pages.dart';
 import '../../../utils/downloader/download_manager.dart';
 
@@ -853,18 +852,6 @@ $url
     Get.toNamed(Routes.SUPER_WEBVIEW, arguments: url);
   }
 
-  void onTapMoney() async {
-    final map = await app.supabase.client
-        .from('contribute')
-        .select()
-        .eq('flag', 1)
-        .single();
-    final contributeEntity = ContributeEntity.fromJson(map);
-    if (contributeEntity.wechatUrl.isNotEmpty) {
-      Get.toNamed(Routes.SUPER_WEBVIEW, arguments: contributeEntity.wechatUrl);
-    }
-  }
-
   void onTapUpdate() async {
     HapticFeedback.lightImpact();
     if (kDebugMode) {
@@ -887,11 +874,6 @@ $url
   void onTapContactDeveloper() {
     HapticFeedback.lightImpact();
     ToastUtil.show('暂未开放');
-  }
-
-  void onTapRank() async {
-    HapticFeedback.lightImpact();
-    Get.toNamed(Routes.THANKS);
   }
 
   void onTapDataCenter() async {

@@ -6,7 +6,6 @@
 import 'package:flutter/material.dart' show debugPrint;
 import 'package:zhenhe/app/data/app_config_entity.dart';
 import 'package:zhenhe/app/data/app_update_entity.dart';
-import 'package:zhenhe/app/data/contribute_entity.dart';
 import 'package:zhenhe/app/data/data_center_entity.dart';
 import 'package:zhenhe/app/data/json_parse_rule_entity.dart';
 import 'package:zhenhe/app/data/live_detail_entity.dart';
@@ -161,10 +160,6 @@ class JsonConvert {
       return data.map<AppUpdateEntity>((Map<String, dynamic> e) =>
           AppUpdateEntity.fromJson(e)).toList() as M;
     }
-    if (<ContributeEntity>[] is M) {
-      return data.map<ContributeEntity>((Map<String, dynamic> e) =>
-          ContributeEntity.fromJson(e)).toList() as M;
-    }
     if (<DataCenterEntity>[] is M) {
       return data.map<DataCenterEntity>((Map<String, dynamic> e) =>
           DataCenterEntity.fromJson(e)).toList() as M;
@@ -220,7 +215,6 @@ class JsonConvertClassCollection {
   Map<String, JsonConvertFunction> convertFuncMap = {
     (AppConfigEntity).toString(): AppConfigEntity.fromJson,
     (AppUpdateEntity).toString(): AppUpdateEntity.fromJson,
-    (ContributeEntity).toString(): ContributeEntity.fromJson,
     (DataCenterEntity).toString(): DataCenterEntity.fromJson,
     (JsonParseRuleEntity).toString(): JsonParseRuleEntity.fromJson,
     (LiveDetailEntity).toString(): LiveDetailEntity.fromJson,

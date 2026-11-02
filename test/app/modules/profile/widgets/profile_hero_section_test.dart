@@ -19,32 +19,27 @@ void main() {
     ThemeManager.currentTheme.value = originalTheme;
   });
 
-  testWidgets('VIP 和贡献者状态展示正确且交互只触发一次', (tester) async {
+  testWidgets('VIP 状态正常显示且不显示贡献者标识', (tester) async {
     var avatarTapCount = 0;
     var vipTapCount = 0;
-    var contributorTapCount = 0;
 
     await _pumpHero(
       tester,
       isVip: true,
-      isContributor: true,
       vipStatusText: 'VIP 会员 · 剩余 8 天',
       onAvatarTap: () => avatarTapCount += 1,
       onVipTap: () => vipTapCount += 1,
-      onContributorTap: () => contributorTapCount += 1,
     );
 
     expect(find.text('VIP'), findsOneWidget);
     expect(find.text('VIP 会员 · 剩余 8 天'), findsOneWidget);
-    expect(find.text('贡献者'), findsOneWidget);
+    expect(find.text('贡献者'), findsNothing);
 
     await tester.tap(find.bySemanticsLabel('查看头像'));
     await tester.tap(find.text('VIP 会员 · 剩余 8 天'));
-    await tester.tap(find.text('贡献者'));
 
     expect(avatarTapCount, 1);
     expect(vipTapCount, 1);
-    expect(contributorTapCount, 1);
   });
 
   testWidgets('非 VIP 空简介显示准确的空状态', (tester) async {
@@ -166,7 +161,6 @@ Future<void> _pumpHero(
   Brightness brightness = Brightness.dark,
   bool isVip = false,
   bool isLoading = false,
-  bool isContributor = false,
   String description = '认真看好内容',
   String? vipStatusText,
   bool disableAnimations = false,
@@ -175,7 +169,6 @@ Future<void> _pumpHero(
   bool enableVipTap = true,
   VoidCallback? onAvatarTap,
   VoidCallback? onVipTap,
-  VoidCallback? onContributorTap,
 }) async {
   ThemeManager.currentTheme.value = AppThemeMode.dark;
   ThemeManager.currentBrightness.value = brightness;
@@ -199,11 +192,9 @@ Future<void> _pumpHero(
               description: description,
               isVip: isVip,
               isLoading: isLoading,
-              isContributor: isContributor,
               vipStatusText: vipStatusText,
               onAvatarTap: onAvatarTap ?? () {},
               onVipTap: onVipTap ?? () {},
-              onContributorTap: onContributorTap ?? () {},
               showVipStatus: showVipStatus,
               enableVipTap: enableVipTap,
             ),

@@ -50,18 +50,15 @@ void main() {
           _item('官网地址', () => taps.add('web')),
           _item('检查更新', () => taps.add('update')),
         ],
-        secondaryItems: [
-          _item('联系开发者', () => taps.add('contact')),
-          _item('贡献者', () => taps.add('thanks')),
-        ],
+        secondaryItems: [_item('联系开发者', () => taps.add('contact'))],
       ),
     );
 
-    for (final title in ['影视工具', '分享好友', '官网地址', '检查更新', '联系开发者', '贡献者']) {
+    for (final title in ['影视工具', '分享好友', '官网地址', '检查更新', '联系开发者']) {
       await tester.tap(find.text(title));
     }
 
-    expect(taps, ['tool', 'share', 'web', 'update', 'contact', 'thanks']);
+    expect(taps, ['tool', 'share', 'web', 'update', 'contact']);
   });
 
   testWidgets('常用服务网格不重复应用顶部安全区', (tester) async {

@@ -71,20 +71,11 @@ class ProfileView extends GetView<ProfileController> {
                           description: controller.desc,
                           isVip: isVip,
                           isLoading: controller.isLoading,
-                          isContributor:
-                              controller.userProfile?.cdkey
-                                  ?.trim()
-                                  .isNotEmpty ==
-                              true,
                           vipStatusText: controller.vipStatusText,
                           onAvatarTap: controller.onTapAvatar,
                           onVipTap: controller.onJumpVip,
                           showVipStatus: isVip || showVipCenterEntry,
                           enableVipTap: showVipCenterEntry,
-                          onContributorTap: () {
-                            HapticFeedback.lightImpact();
-                            _showContributorDialog();
-                          },
                         ),
                       ),
                     ),
@@ -262,13 +253,6 @@ class ProfileView extends GetView<ProfileController> {
         color: AppColors.success,
         onTap: controller.onTapContactDeveloper,
       ),
-      ProfileServiceItem(
-        icon: Icons.volunteer_activism_rounded,
-        title: '贡献者',
-        subtitle: '感谢每一位支持帧盒文音的用户',
-        color: AppColors.warning,
-        onTap: controller.onTapRank,
-      ),
     ];
   }
 
@@ -305,17 +289,5 @@ class ProfileView extends GetView<ProfileController> {
         },
       ),
     ];
-  }
-
-  void _showContributorDialog() {
-    Get.dialog<void>(
-      AlertDialog(
-        title: const Text('贡献者说明'),
-        content: const Text(
-          '感谢你曾经打赏支持此 App。历史兑换码贡献者每个月会额外多获取 7 天 VIP 时长，一共获取一年的时间。\n\n现在打赏功能已经完全关闭，此功能仅限之前打赏过的兑换码用户。',
-        ),
-        actions: [TextButton(onPressed: Get.back, child: const Text('知道了'))],
-      ),
-    );
   }
 }

@@ -230,14 +230,15 @@ void main() {
     api.dispose();
   });
 
-  test('播放解析走新版签名接口并返回 1080p 密钥', () async {
+  test('播放解析使用匿名设备并返回 1080p 密钥', () async {
     final adapter = FakeAdapter((options) {
+      if (options.uri.path == '/service/2/device_register/') {
+        return jsonBody({'device_id_str': '123', 'install_id_str': '456'});
+      }
       if (options.method == 'POST') {
         expect(options.uri.path, '/novel/player/multi_video_model/v1/');
-        expect(
-          options.headers.keys.map((key) => key.toLowerCase()),
-          containsAll(['x-gorgon', 'x-khronos', 'x-medusa', 'x-helios']),
-        );
+        expect(options.uri.queryParameters['device_id'], '123');
+        expect(options.uri.queryParameters['iid'], '456');
         final payload = payloadOf(options);
         expect(payload['mixed_video_id_map'], {
           '1004': [_video],

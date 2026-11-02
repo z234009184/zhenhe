@@ -218,3 +218,7 @@
   `fvm flutter test integration_test/hongguo_data_probe_test.dart -d BYWOTCHUT4FALRYX`。
 - 测试构建临时加的 `applicationIdSuffix = ".debug"` 已还原，`android/app/build.gradle.kts`
   无 diff；并行桌面短剧文件未修改。
+
+## 2026-11-01 播放协议更新
+
+本节取代第 13 节中播放随机设备号与签名的规定：播放前通过红果注册接口创建匿名身份，进程内共享并限制失败重试；请求采用上游已注册设备的播放请求，支持直接 video_list 及旧 fallback。注册不持久化、不采集真实设备标识；取消与释放保持现有链路。保留白名单和媒体解密，失败显示中文错误；验证实际取流及原生首帧，不能以模拟响应代替真机。

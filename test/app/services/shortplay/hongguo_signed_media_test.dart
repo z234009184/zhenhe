@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:zhenhe/app/services/shortplay/hongguo/hongguo_media_codec.dart';
 import 'package:zhenhe/app/services/shortplay/hongguo/hongguo_signed_media.dart';
+import 'package:zhenhe/app/services/shortplay/hongguo/hongguo_playback_device.dart';
 import 'package:zhenhe/app/services/shortplay/shortplay_api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -126,6 +127,109 @@ void main() {
         'vheight': '$height',
       },
     };
+
+    test('直接返回 video_list 时无需 fallback 请求即可解析片源', () async {
+      final calls = <RequestOptions>[];
+      final fixture = buildSigner(
+        dio: Dio()
+          ..httpClientAdapter = _FakeAdapter((options) async {
+            calls.add(options);
+            return ResponseBody.fromString(
+              jsonEncode({
+                'data': {
+                  vid: {
+                    'video_model': jsonEncode({
+                      'video_list': [
+                        row(
+                          quality: '720p',
+                          codec: 'h264',
+                          url: 'https://v5.qznovelvod.com/720.mp4',
+                          spade: golden['derive']['spade'] as String,
+                        ),
+                      ],
+                    }),
+                  },
+                },
+              }),
+              200,
+            );
+          }),
+      );
+      final source = await fixture.signer.fetchAppPlayUrl(
+        vid,
+        cancelToken: CancelToken(),
+      );
+      expect(source.url.path, '/720.mp4');
+      expect(source.keyHex, golden['derive']['key']);
+      expect(calls, hasLength(1));
+      fixture.signer.dispose();
+    });
+
+    test('播放接口空响应时换匿名身份并只重试一次', () async {
+      var registrations = 0;
+      var requests = 0;
+      final adapter = _FakeAdapter((options) async {
+        requests++;
+        if (requests == 1) return ResponseBody.fromString('', 200);
+        expect(options.uri.queryParameters['device_id'], '789');
+        return ResponseBody.fromString(
+          jsonEncode({
+            'data': {
+              vid: {
+                'video_model': jsonEncode({
+                  'video_list': [
+                    row(
+                      quality: '720p',
+                      codec: 'h264',
+                      url: 'https://v5.qznovelvod.com/720.mp4',
+                      spade: golden['derive']['spade'] as String,
+                    ),
+                  ],
+                }),
+              },
+            },
+          }),
+          200,
+        );
+      });
+      final signer = HongguoSignedMedia(
+        dio: Dio()..httpClientAdapter = adapter,
+        identityProvider: ({rejected}) async {
+          registrations++;
+          return rejected == null
+              ? const HongguoPlaybackIdentity('123', '456', 'first')
+              : const HongguoPlaybackIdentity('789', '987', 'second');
+        },
+      );
+      final result = await signer.fetchAppPlayUrl(
+        vid,
+        cancelToken: CancelToken(),
+      );
+      expect(result.definition, '720p');
+      expect(requests, 2);
+      expect(registrations, 2);
+      signer.dispose();
+    });
+
+    test('等待注册时取消不会继续发起播放请求', () async {
+      final identity = Completer<HongguoPlaybackIdentity>();
+      var requests = 0;
+      final signer = HongguoSignedMedia(
+        dio: Dio()
+          ..httpClientAdapter = _FakeAdapter((_) async {
+            requests++;
+            return ResponseBody.fromString('{}', 200);
+          }),
+        identityProvider: ({rejected}) => identity.future,
+      );
+      final token = CancelToken();
+      final future = signer.fetchAppPlayUrl(vid, cancelToken: token);
+      token.cancel();
+      identity.complete(const HongguoPlaybackIdentity('123', '456', 'test'));
+      await expectLater(future, throwsA(isA<DioException>()));
+      expect(requests, 0);
+      signer.dispose();
+    });
 
     test('全 HEVC 多档时自动选择最高 1080p 并给出全部清晰度', () async {
       final spade = golden['derive']['spade'] as String;
@@ -340,6 +444,8 @@ class _SignerFixture {
     ];
     signer = HongguoSignedMedia(
       dio: dio,
+      identityProvider: ({rejected}) async =>
+          const HongguoPlaybackIdentity('123', '456', 'test-cdid'),
       now: () => DateTime.fromMillisecondsSinceEpoch(golden['fixedNow'] as int),
       random: HongguoMediaRandom(
         random: replay,

@@ -58,7 +58,6 @@ abstract class Routes {
   static const SHORTPLAY_HISTORY = _Paths.SHORTPLAY_HISTORY;
   // ignore: constant_identifier_names
   static const SHORTPLAY_CACHE = _Paths.SHORTPLAY_CACHE;
-  static const THANKS = _Paths.THANKS;
   static const DATA_CENTER = _Paths.DATA_CENTER;
   static const DOWNLOAD_PAGE = _Paths.DOWNLOAD_PAGE;
   static const FAVORITE = _Paths.FAVORITE;
@@ -135,7 +134,6 @@ abstract class _Paths {
   static const SHORTPLAY_HISTORY = '/shortplay-history';
   // ignore: constant_identifier_names
   static const SHORTPLAY_CACHE = '/shortplay-cache';
-  static const THANKS = '/thanks';
   static const DATA_CENTER = '/data-center';
   static const DOWNLOAD_PAGE = '/download-page';
   static const FAVORITE = '/favorite';

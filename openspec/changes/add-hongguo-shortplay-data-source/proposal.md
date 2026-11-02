@@ -43,3 +43,7 @@
 - **旧实现**：设备注册、换号与旧版签名不再参与请求，相关文件与测试在验证后删除；`HongguoTransport` 的目录/详情/媒体调用全部退出生产路径。
 
 新增文件：`hongguo_web_api.dart`、`hongguo_signed_media.dart`、`hongguo_media_codec.dart`、`shortplay_features.dart`；移植代码保留 GPL-3.0-only 来源与许可说明。`ShortplayMediaSource`、预热、缓存、历史与续播契约不变。
+
+## 2026-11-01 播放协议兼容修复
+
+对照上游，播放使用匿名设备注册与进程内身份，支持直接片源模型和旧 fallback；目录、历史与播放器接口不变，不采集真实设备身份、Cookie 或 Token。

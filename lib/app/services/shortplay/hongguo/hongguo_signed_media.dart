@@ -16,6 +16,7 @@ import 'package:dio/dio.dart';
 import '../../../data/shortplay/shortplay_models.dart';
 import '../shortplay_api.dart';
 import 'hongguo_media_codec.dart';
+import 'hongguo_playback_device.dart';
 
 /// 一次签名请求的 URL、头与请求体。
 class HongguoSignedRequest {
@@ -38,12 +39,17 @@ class HongguoSignedMedia {
     HongguoMediaRandom? random,
     String? processNonce,
     int? processStarted,
+    Future<HongguoPlaybackIdentity> Function({
+      HongguoPlaybackIdentity? rejected,
+    })?
+    identityProvider,
   }) : _dio = dio ?? _defaultClient(),
        _now = now ?? DateTime.now,
        _random = random ?? HongguoMediaRandom(),
        _processStarted =
            processStarted ?? (now ?? DateTime.now)().millisecondsSinceEpoch,
-       _processNonce = processNonce ?? _randomNonce();
+       _processNonce = processNonce ?? _randomNonce(),
+       _identityProvider = identityProvider;
 
   static const _apiDomains = ['fqnovel.com', 'snssdk.com'];
   static const _mediaDomains = [
@@ -58,6 +64,19 @@ class HongguoSignedMedia {
   final HongguoMediaRandom _random;
   final String _processNonce;
   final int _processStarted;
+  final Future<HongguoPlaybackIdentity> Function({
+    HongguoPlaybackIdentity? rejected,
+  })?
+  _identityProvider;
+  late final HongguoPlaybackDevice _playbackDevice = HongguoPlaybackDevice(
+    dio: _dio,
+  );
+
+  Future<HongguoPlaybackIdentity> _identity({
+    HongguoPlaybackIdentity? rejected,
+  }) =>
+      _identityProvider?.call(rejected: rejected) ??
+      _playbackDevice.resolve(rejected: rejected);
 
   static Dio _defaultClient() => Dio(
     BaseOptions(
@@ -162,15 +181,44 @@ class HongguoSignedMedia {
         '1004': [vid],
       },
     });
-    final signed = signedVideoRequest(payload);
-    final response = await _requestJson(
-      signed.url,
-      method: 'POST',
-      headers: signed.headers,
-      data: signed.body,
-      domains: _apiDomains,
-      cancelToken: cancelToken,
-    );
+    var identity = await _identity();
+    _checkCancel(cancelToken);
+    Map<String, dynamic> response;
+    for (var attempt = 0; ; attempt++) {
+      final query = HongguoMediaCodec.pythonUrlEncode({
+        ...HongguoMediaCodec.device,
+        'device_id': identity.deviceId,
+        'iid': identity.installId,
+        'cdid': identity.cdid,
+        '_rticket': '${_now().millisecondsSinceEpoch}',
+      });
+      try {
+        response = await _requestJson(
+          '${HongguoMediaCodec.videoApi}?$query',
+          method: 'POST',
+          headers: const {
+            'User-Agent':
+                'com.phoenix.read/71532 (Linux; U; Android 9; SM-N9860; Build/PQ3A.190705.10241111;tt-ok/3.12.13.20)',
+            'Accept': 'application/json; charset=utf-8,application/x-protobuf',
+            'Content-Type': 'application/json; charset=UTF-8',
+          },
+          data: utf8.encode(payload),
+          domains: _apiDomains,
+          cancelToken: cancelToken,
+        );
+        break;
+      } on _EmptyPlaybackResponse {
+        if (attempt > 0) {
+          throw const ShortplayApiException('解析：播放接口返回空数据，请稍后重试');
+        }
+        final renewed = await _identity(rejected: identity);
+        _checkCancel(cancelToken);
+        if (identical(renewed, identity)) {
+          throw const ShortplayApiException('解析：播放接口返回空数据，请稍后重试');
+        }
+        identity = renewed;
+      }
+    }
     if (_number(response['Code'] ?? response['code'] ?? 0) != 0) {
       throw const ShortplayApiException('解析：接口暂未提供本集播放信息');
     }
@@ -187,23 +235,29 @@ class HongguoSignedMedia {
             : '解析：App 接口未返回所选分集',
       );
     }
-    final fallback = _parseFallback(model['fallback_api']);
-    if (fallback.isEmpty) {
-      throw const ShortplayApiException('解析：App 接口未返回本集片源地址');
+    Map<String, dynamic> info;
+    final inline = model['video_list'];
+    if (inline is List && inline.isNotEmpty) {
+      info = Map<String, dynamic>.from(model);
+    } else {
+      final fallback = _parseFallback(model['fallback_api']);
+      if (fallback.isEmpty) {
+        throw const ShortplayApiException('解析：App 接口未返回本集片源地址');
+      }
+      _checkCancel(cancelToken);
+      final outer = await _requestJson(
+        fallback,
+        headers: {'User-Agent': HongguoMediaCodec.videoUserAgent},
+        domains: _apiDomains,
+        cancelToken: cancelToken,
+      );
+      final videoInfo = _map(outer['video_info']);
+      if (_number(outer['Code'] ?? outer['code'] ?? 0) != 0 ||
+          _number(videoInfo['Code'] ?? videoInfo['code'] ?? 0) != 0) {
+        throw const ShortplayApiException('解析：接口暂未提供本集播放信息');
+      }
+      info = _map(videoInfo['data']);
     }
-    _checkCancel(cancelToken);
-    final outer = await _requestJson(
-      fallback,
-      headers: {'User-Agent': HongguoMediaCodec.videoUserAgent},
-      domains: _apiDomains,
-      cancelToken: cancelToken,
-    );
-    final videoInfo = _map(outer['video_info']);
-    if (_number(outer['Code'] ?? outer['code'] ?? 0) != 0 ||
-        _number(videoInfo['Code'] ?? videoInfo['code'] ?? 0) != 0) {
-      throw const ShortplayApiException('解析：接口暂未提供本集播放信息');
-    }
-    final info = _map(videoInfo['data']);
     if (info.isEmpty) {
       throw const ShortplayApiException('解析：App 接口未返回本集片源模型');
     }
@@ -400,6 +454,9 @@ class HongguoSignedMedia {
         throw ShortplayApiException('解析：App 片源请求失败（HTTP $status）');
       }
       final text = response.data ?? '';
+      if (text.trim().isEmpty && method == 'POST') {
+        throw const _EmptyPlaybackResponse();
+      }
       if (text.length > 2 * 1024 * 1024) {
         throw const ShortplayApiException('解析：App 接口返回内容过大');
       }
@@ -495,6 +552,10 @@ class HongguoSignedMedia {
   }
 
   void dispose() => _dio.close(force: true);
+}
+
+class _EmptyPlaybackResponse implements Exception {
+  const _EmptyPlaybackResponse();
 }
 
 class _MediaRow {

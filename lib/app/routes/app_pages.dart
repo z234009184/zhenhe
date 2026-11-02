@@ -69,8 +69,6 @@ import '../modules/setting/bindings/setting_binding.dart';
 import '../modules/setting/views/setting_view.dart';
 import '../modules/short_video/bindings/short_video_binding.dart';
 import '../modules/short_video/views/short_video_view.dart';
-import '../modules/thanks/bindings/thanks_binding.dart';
-import '../modules/thanks/views/thanks_view.dart';
 import '../modules/time/bindings/time_binding.dart';
 import '../modules/time/views/fliqio_clock_view.dart';
 import '../modules/tool/bindings/tool_binding.dart';
@@ -325,11 +323,6 @@ class AppPages {
       name: _Paths.SHORT_VIDEO,
       page: () => const ShortVideoView(),
       binding: ShortVideoBinding(),
-    ),
-    GetPage(
-      name: _Paths.THANKS,
-      page: () => const ThanksView(),
-      binding: ThanksBinding(),
     ),
     GetPage(
       name: _Paths.DATA_CENTER,
