@@ -328,7 +328,7 @@
 
 - [x] **T27a 我的与设置相关页**（`gpt-6-astra` / `medium`）：`profile`（views、widgets）、`setting`、`account_security`、`privacy`、`privacy_security`、`about`、`vip`、`message`、`favorite`、`history`、`download_page` 的 views。验收测试：`test/app/modules/profile/profile_settings_style_source_test.dart`；现有相关测试保持通过。
   - 结果（2026-11-02，未打回）：改 11 个模块 19 个视图文件；`profile_hero_section_test` 中「白天 VIP 深金色」断言按新规范改为 `ZhColors.light.brand`（Claude）；全仓 0 error，全量 1171 项全部通过（删除 3 个无用卡片测试后总数减少）。
-- [ ] **T27b 其余工具类页**：`timer`、`exception`、`unit_converter`、`webpage`、`super_webview`、`tool`、`vip_admin`、`data_center`、`app_lock`、`analytics`、`device_support` 的 views。
+- [ ] **T27b 其余工具类页**（`gpt-6-astra` / `medium`）：`timer`、`exception`、`unit_converter`、`webpage`、`super_webview`、`tool`、`vip_admin`、`data_center`、`app_lock`、`analytics`、`device_support` 的 views。 验收测试：`test/app/modules/tool/tool_pages_style_source_test.dart`。
 - [ ] **T28 玻璃依赖移除**（`gpt-6-astra` / `xhigh`）：项目自有封装（`LiquidGlassBackButton`、`LiquidGlassButton`、`LiquidGlassSwitch`、`LiquidGlassWidget`、`LiquidGlassTabBar`、`AppGlass*`、`AppGlassNavigationScaffold` 的 `trailingAction` 类型等）保持对外接口、内部改用 `Zh` 组件；删除 `liquid_glass_widgets`、`adaptive_platform_ui` 依赖并 `pub get`；同步 iOS / macOS Pods 与 SPM、Linux / Windows 插件注册文件；三端构建验证。
 - [ ] **T29 规范收尾**（Claude）：删除 `docs/design/liquid_glass.md`，更新 `AGENTS.md` §15 指向 `zhenhe_design.md`。
 
