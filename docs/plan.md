@@ -250,7 +250,8 @@
   - 新建 `lib/app/modules/media/bindings/media_binding.dart`：注册 `MediaHomeController`、`MusicPlayerBinding().dependencies()`（仅当 `showMusic`）、`ReadingBinding().dependencies()`，均先判 `Get.isRegistered`。
   - 验收测试：`test/app/modules/media/media_home_view_test.dart`：VIP 显示两个分段且默认音乐；点「阅读」切换且切回音乐不重建（同一 State）；非 VIP 显示会员提示并点击调用 `requireVip`；`showMusic == false` 时无分段控件、直接显示阅读；`embedded` 时无退出按钮和内置迷你播放条。`music_home_view_test.dart` 新增「嵌入文音页」用例（无「返回影视模式」按钮、无 `MiniPlayerWidget`、「发现」「资料库」为 `ZhChip`）；其中依赖 `isMusicMode` 的旧用例由 Claude 在 T19 改写。
 
-- [ ] **T19 根 Tab、控制器与入口调整**（`gpt-6-astra` / `xhigh`；依赖 T18）
+- [x] **T19 根 Tab、控制器与入口调整**（`gpt-6-astra` / `xhigh`；依赖 T18）
+  - 结果（2026-11-02，未打回）：改 11 个文件。Codex 额外发现并修复 `LiveController` 中 6 处写死「直播 Tab 下标为 1」的判断（新顺序直播为 2，改为按 `RootTabId.live` 判断），属必要连带修复；全仓再无写死 Tab 下标。Claude 修正自己测试中的 4 处问题（缺 `PlayMode` 导入、旧玻璃底栏文字叠层导致的重复匹配、音乐侧栏与旧侧栏测试的过时断言）。全仓 analyze 0 error，全量测试仅已知失败。
   - `root_tab_destination.dart`：`enum RootTabId { movies, shortplay, live, media, profile }`；`List<RootTabId> buildRootTabIds()` 固定返回上述顺序（删除 `reviewMode`、`showShortplay` 参数与 `tool`）；名称与图标：影视 `Icons.movie_outlined`/`Icons.movie`，短剧 `Icons.smart_display_outlined`/`Icons.smart_display`，直播 `Icons.live_tv_outlined`/`Icons.live_tv`，文音 `Icons.headphones_outlined`/`Icons.headphones`，我的 `Icons.person_outline`/`Icons.person`。
   - `root_controller.dart`：`widgets` 映射 `movies → HomeView`、`shortplay →` `ShortplayPlatformPolicy.isEnabled()` 为真时 `ShortplayCatalogView`，否则 `ZhEmptyState(title: '当前平台暂不支持短剧')`、`live → LiveView(presentation: tab)`、`media → MediaHomeView`、`profile → ProfileView`；`isMediaTab` 仍只认 `live`；删除 `isMusicMode`、`toggleMode`、`switchToVideoMode`、`switchToMusicMode`、`_trySwitchToMusicMode`、`app_mode` 读写及模式切换时停止音乐的逻辑（音乐跨 Tab 继续播放）；`handleBackPressed`：先 `dismissMusicLayer`（仅当前为文音 Tab 时处理全屏播放 / 搜索层），再「非影视 Tab 先回影视」，最后保持 Android 双击退出；新增 `void openMusicFullPlayer()`：切到文音 Tab、选中音乐分段并调用 `MusicPlayerController.openFullPlayer()`。
   - `root_binding.dart`：总是注册 `ShortplayCatalogBinding`（平台支持时）与 `MediaBinding`。
@@ -307,3 +308,4 @@
 | T16 内容类组件 | `gpt-6-astra` / `medium` | 0 | 7 个组件，34 项验收测试通过；Claude 放慢骨架闪烁 |
 | T17 框架与弹层组件 | `gpt-6-astra` / `medium` | 0 | 标题栏、底栏、侧栏与四个弹层函数，20 项验收测试通过 |
 | T18 文音页 | `gpt-6-astra` / `medium` | 0 | 文音分段与音乐嵌入模式；Claude 修正安全区重复留白 |
+| T19 根 Tab、控制器与入口 | `gpt-6-astra` / `xhigh` | 0 | 五个固定 Tab、去掉音乐模式；连带修复直播控制器写死下标 |

@@ -1,19 +1,17 @@
 import 'package:zhenhe/app/common/app_category_tab_bar.dart';
-import 'package:zhenhe/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/design/colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
-/// 首页分类与独立短剧入口共用横向滚动区域。
+/// 首页分类共用横向滚动区域。
 class HomeCategoryNavigation extends StatefulWidget {
   const HomeCategoryNavigation({
     super.key,
     required this.controller,
     required this.categories,
-    required this.onOpenShortDrama,
   });
 
   final TabController controller;
   final List<String> categories;
-  final VoidCallback onOpenShortDrama;
 
   @override
   State<HomeCategoryNavigation> createState() => _HomeCategoryNavigationState();
@@ -62,9 +60,6 @@ class _HomeCategoryNavigationState extends State<HomeCategoryNavigation> {
 
   @override
   Widget build(BuildContext context) {
-    final labelStyle = AppTextStyle.xiBodyLarge.copyWith(
-      fontWeight: FontWeight.w500,
-    );
     return ColoredBox(
       color: AppColors.background,
       child: SingleChildScrollView(
@@ -86,16 +81,6 @@ class _HomeCategoryNavigationState extends State<HomeCategoryNavigation> {
                     ),
                   ),
               ],
-            ),
-            TextButton(
-              onPressed: widget.onOpenShortDrama,
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.textSecondary,
-                textStyle: labelStyle,
-                minimumSize: const Size(64, 48),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-              ),
-              child: const Text('短剧'),
             ),
           ],
         ),

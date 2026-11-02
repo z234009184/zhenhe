@@ -18,7 +18,7 @@ import 'music_full_player_view.dart';
 import 'music_library_view.dart';
 import 'music_search_view.dart';
 
-/// 帧盒文音音乐模式 2.0 响应式壳层。
+/// 帧盒文音音乐页响应式壳层。
 class MusicHomeView extends GetView<MusicBrowseController> {
   const MusicHomeView({super.key, this.embedded = false});
 
@@ -106,9 +106,6 @@ class MusicHomeView extends GetView<MusicBrowseController> {
         _MusicTopBar(
           onSearch: controller.openSearch,
           onDownloads: () => Get.to(() => const MusicDownloadView()),
-          onExit: embedded
-              ? null
-              : Get.find<RootController>().switchToVideoMode,
         ),
         if (embedded) _buildEmbeddedNavigation(),
         Expanded(child: _buildDestinationContent()),
@@ -137,9 +134,6 @@ class MusicHomeView extends GetView<MusicBrowseController> {
                 compact: true,
                 onSearch: controller.openSearch,
                 onDownloads: () => Get.to(() => const MusicDownloadView()),
-                onExit: embedded
-                    ? null
-                    : Get.find<RootController>().switchToVideoMode,
               ),
               Expanded(
                 child: Align(
@@ -363,12 +357,6 @@ class MusicHomeView extends GetView<MusicBrowseController> {
               onTap: () => controller.openCollection(MusicCollectionKind.queue),
             ),
             const Spacer(),
-            if (!embedded)
-              _SideNavigationItem(
-                icon: CupertinoIcons.arrow_left_circle,
-                label: '返回影视',
-                onTap: Get.find<RootController>().switchToVideoMode,
-              ),
           ],
         ),
       ),
@@ -380,13 +368,11 @@ class _MusicTopBar extends StatelessWidget {
   const _MusicTopBar({
     required this.onSearch,
     required this.onDownloads,
-    this.onExit,
     this.compact = false,
   });
 
   final VoidCallback onSearch;
   final VoidCallback onDownloads;
-  final VoidCallback? onExit;
   final bool compact;
 
   @override
@@ -395,13 +381,6 @@ class _MusicTopBar extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(compact ? 22 : 12, 10, compact ? 22 : 12, 8),
       child: Row(
         children: [
-          if (!compact && onExit != null)
-            IconButton(
-              tooltip: '返回影视模式',
-              onPressed: onExit,
-              icon: const Icon(CupertinoIcons.chevron_down_circle),
-            ),
-          if (!compact && onExit != null) const SizedBox(width: 2),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

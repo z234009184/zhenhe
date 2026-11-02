@@ -7,33 +7,23 @@ import 'package:zhenhe/app/modules/profile/controllers/profile_controller.dart';
 import 'package:zhenhe/app/modules/profile/views/profile_view.dart';
 import 'package:zhenhe/app/utils/toast_util.dart';
 import 'package:zhenhe/app_session.dart';
-import 'package:zhenhe/app/services/vip_service.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:flutter/widgets.dart';
-import 'package:get_storage/get_storage.dart';
 
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import '../../../design/components/zh_empty_state.dart';
 import '../../../routes/app_pages.dart';
-import '../../tool/views/tool_view.dart';
+import '../../media/controllers/media_home_controller.dart';
+import '../../media/views/media_home_view.dart';
 import '../models/root_tab_destination.dart';
 import '../../../services/shortplay/shortplay_platform_policy.dart';
 import '../../shortplay/views/shortplay_catalog_view.dart';
 import '../../music_player/controllers/music_player_controller.dart';
 import '../../music_player/controllers/music_browse_controller.dart';
-import '../../music_player/services/music_audio_service.dart';
-import '../../music_player/bindings/music_player_binding.dart';
 
 class RootController extends GetxController {
   RootController({List<RootTabId>? tabs})
-    : tabIds = List.unmodifiable(
-        tabs ??
-            buildRootTabIds(
-              reviewMode: app.isReviewing.value,
-              showShortplay: ShortplayPlatformPolicy.isEnabled(),
-            ),
-      );
+    : tabIds = List.unmodifiable(tabs ?? buildRootTabIds());
 
   final List<RootTabId> tabIds;
   List<RootTabDestination> get destinations =>
@@ -71,7 +61,7 @@ class RootController extends GetxController {
 
   /// 音乐覆盖层共用返回顺序；对话框由 Navigator 优先消费。
   bool dismissMusicLayer() {
-    if (!isMusicMode.value) return false;
+    if (tabIdAt(currentIndex.value) != RootTabId.media) return false;
     if (Get.isRegistered<MusicPlayerController>() &&
         Get.find<MusicPlayerController>().dismissPlayerLayer()) {
       return true;
@@ -92,11 +82,12 @@ class RootController extends GetxController {
       _lastBackPressedAt = null;
       return false;
     }
-    if (!isMusicMode.value &&
-        (tabIdAt(currentIndex.value) == RootTabId.shortplay ||
-            tabIdAt(selectedIndex.value) == RootTabId.shortplay)) {
+    final moviesIndex = tabIds.indexOf(RootTabId.movies);
+    if (moviesIndex >= 0 &&
+        (currentIndex.value != moviesIndex ||
+            selectedIndex.value != moviesIndex)) {
       _lastBackPressedAt = null;
-      unawaited(onTap(tabIds.indexOf(RootTabId.home)));
+      unawaited(onTap(moviesIndex));
       return false;
     }
     // 只在 Android 平台处理
@@ -115,124 +106,43 @@ class RootController extends GetxController {
     return true;
   }
 
-  // ==================== 模式管理 (影视/音乐) ====================
-
-  /// 是否为音乐模式
-  final RxBool isMusicMode = false.obs;
-
-  /// 切换模式（影视 <-> 音乐）
-  void toggleMode() {
-    if (isMusicMode.value) {
-      switchToVideoMode();
-    } else {
-      _trySwitchToMusicMode();
+  /// 返回文音的音乐分段并展开播放器，沿用根 Tab 的切换流程。
+  void openMusicFullPlayer() {
+    final mediaIndex = tabIds.indexOf(RootTabId.media);
+    if (_isClosed || mediaIndex < 0) return;
+    unawaited(onTap(mediaIndex));
+    if (Get.isRegistered<MediaHomeController>()) {
+      Get.find<MediaHomeController>().select(MediaSegment.music);
+    }
+    if (Get.isRegistered<MusicPlayerController>()) {
+      Get.find<MusicPlayerController>().openFullPlayer();
     }
   }
-
-  /// 尝试切换到音乐模式（VIP 校验）
-  void _trySwitchToMusicMode() {
-    if (!app.isVipUser.value) {
-      Get.find<VipService>().requireVip(feature: '音乐模式');
-      return;
-    }
-    switchToMusicMode();
-  }
-
-  /// 切换到影视模式
-  void switchToVideoMode() {
-    if (!isMusicMode.value) return; // 已经在影视模式
-    isMusicMode.value = false;
-    _saveModeToStorage();
-    SmartDialog.showToast('已切换到影视模式');
-
-    // 切换到影视模式时，直接停止底层音频服务，避免页面销毁后仍残留播放。
-    unawaited(_stopMusicPlayback());
-  }
-
-  /// 切换到音乐模式
-  void switchToMusicMode() {
-    if (isMusicMode.value) return; // 已经在音乐模式
-    // 在通知视图切换之前完成注册，避免在组件构建期间初始化全局服务。
-    MusicPlayerBinding().dependencies();
-    isMusicMode.value = true;
-    _saveModeToStorage();
-    SmartDialog.showToast('已切换到音乐模式');
-  }
-
-  /// 保存模式到本地存储
-  void _saveModeToStorage() {
-    try {
-      GetStorage().write('app_mode', isMusicMode.value ? 'music' : 'video');
-    } catch (e) {
-      // ignore
-    }
-  }
-
-  /// 从本地存储加载模式
-  void _loadModeFromStorage() {
-    try {
-      final mode = GetStorage().read<String>('app_mode');
-      if (mode == 'music') {
-        MusicPlayerBinding().dependencies();
-      }
-      isMusicMode.value = mode == 'music';
-    } catch (e) {
-      isMusicMode.value = false;
-    }
-  }
-
-  Future<void> _stopMusicPlayback() async {
-    try {
-      if (Get.isRegistered<MusicPlayerController>()) {
-        final musicController = Get.find<MusicPlayerController>();
-        musicController.closeFullPlayer();
-        await musicController.stopPlayback();
-        return;
-      }
-
-      if (Get.isRegistered<MusicAudioService>()) {
-        final audioService = Get.find<MusicAudioService>();
-        await audioService.stop();
-      }
-    } catch (e) {
-      // ignore
-    }
-  }
-
-  // ==================== END 模式管理 ====================
-
-  // late Worker work;
 
   late List<Widget> widgets = [
     for (final id in tabIds)
       switch (id) {
-        RootTabId.home => const HomeView(),
+        RootTabId.movies => const HomeView(),
         RootTabId.live => const LiveView(
           presentation: LiveViewPresentation.tab,
         ),
-        RootTabId.shortplay => const ShortplayCatalogView(),
+        RootTabId.shortplay =>
+          ShortplayPlatformPolicy.isEnabled()
+              ? const ShortplayCatalogView()
+              : const ZhEmptyState(title: '当前平台暂不支持短剧'),
+        RootTabId.media => const MediaHomeView(),
         RootTabId.profile => const ProfileView(),
-        RootTabId.tool => const ToolView(),
       },
   ];
   @override
   void onInit() async {
     super.onInit();
 
-    // 加载模式状态
-    _loadModeFromStorage();
-
     if (app.isPrivacyLockEnabled.value && app.isRequireLockOnLaunch.value) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         await Get.toNamed(Routes.APP_LOCK, arguments: {'mode': 'unlock'});
       });
     }
-    // work = ever(app.isReviewing, (isReviewing) {
-    //   if (isReviewing == false) {
-    //     widgets[0] = const HomeView();
-    //     update();
-    //   }
-    // });
   }
 
   @override
@@ -240,7 +150,6 @@ class RootController extends GetxController {
     _isClosed = true;
     _tapGeneration++;
     logger.w('toolController close');
-    // work.disposed;
     super.onClose();
   }
 

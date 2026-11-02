@@ -15,6 +15,7 @@ import 'package:video_player/video_player.dart';
 import '../../../../app_session.dart';
 import '../../../common/video_player/dlna_controller.dart';
 import '../../root/controllers/root_controller.dart';
+import '../../root/models/root_tab_destination.dart';
 import '../views/live_view.dart';
 import '../data/live_channel.dart';
 import '../utils/live_source_type.dart';
@@ -121,14 +122,14 @@ class LiveController extends GetxController with GetTickerProviderStateMixin {
 
   void _initWorker() {
     _worker = ever(rootController.currentIndex, (index) async {
-      if (index != 1) {
+      if (rootController.tabIdAt(index) != RootTabId.live) {
         if (_leavingTab) return;
         await _disposeVideoController();
       } else if (videoController == null && currentChannel != null) {
         _leavingTab = false;
         onTapScreen();
         unawaited(_initializeVideo(currentChannel!.currentUrl));
-      } else if (index == 1) {
+      } else if (rootController.tabIdAt(index) == RootTabId.live) {
         _leavingTab = false;
       }
     });
@@ -156,7 +157,8 @@ class LiveController extends GetxController with GetTickerProviderStateMixin {
   void resumeAfterTabCleanup() {
     _leavingTab = false;
     final channel = currentChannel;
-    if (rootController.currentIndex.value == 1 &&
+    if (rootController.tabIdAt(rootController.currentIndex.value) ==
+            RootTabId.live &&
         videoController == null &&
         channel != null) {
       unawaited(_initializeVideo(channel.currentUrl));
@@ -310,7 +312,8 @@ class LiveController extends GetxController with GetTickerProviderStateMixin {
     // 重置源的索引，从第一个源开始尝试
     targetChannelList[index].resetSource();
 
-    if (rootController.currentIndex.value != 1) {
+    if (rootController.tabIdAt(rootController.currentIndex.value) !=
+        RootTabId.live) {
       isLoading.value = false;
       update();
       return;
@@ -338,7 +341,9 @@ class LiveController extends GetxController with GetTickerProviderStateMixin {
 
   /// 初始化视频播放器（含自动切换备用源）
   Future<void> _initializeVideo(String url) async {
-    if (_leavingTab || rootController.currentIndex.value != 1) {
+    if (_leavingTab ||
+        rootController.tabIdAt(rootController.currentIndex.value) !=
+            RootTabId.live) {
       isLoading.value = false;
       return;
     }
@@ -346,7 +351,9 @@ class LiveController extends GetxController with GetTickerProviderStateMixin {
     if (videoController != null) {
       await _disposeVideoController();
     }
-    if (_leavingTab || rootController.currentIndex.value != 1) {
+    if (_leavingTab ||
+        rootController.tabIdAt(rootController.currentIndex.value) !=
+            RootTabId.live) {
       isLoading.value = false;
       return;
     }
@@ -373,7 +380,8 @@ class LiveController extends GetxController with GetTickerProviderStateMixin {
         return;
       }
 
-      if (rootController.currentIndex.value == 1) {
+      if (rootController.tabIdAt(rootController.currentIndex.value) ==
+          RootTabId.live) {
         await controller.play();
         isPlaying.value = true;
         isLoading.value = false;
@@ -414,7 +422,8 @@ class LiveController extends GetxController with GetTickerProviderStateMixin {
   }
 
   void _startInitialPlaybackIfVisible() {
-    if (rootController.currentIndex.value != 1) {
+    if (rootController.tabIdAt(rootController.currentIndex.value) !=
+        RootTabId.live) {
       isLoading.value = false;
       return;
     }

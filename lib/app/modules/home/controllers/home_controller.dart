@@ -34,7 +34,6 @@ class HomeController extends GetxController
   List<TypeModel> get discoverList => _discoverList;
 
   DateTime? _lastPressedAt;
-  bool _isOpeningShortDrama = false;
   final Rxn<MovieDetailEntity> latestContinueRecord = Rxn<MovieDetailEntity>();
   bool isContinuePromptVisible = true;
   bool isContinuePromptMounted = false;
@@ -183,16 +182,6 @@ class HomeController extends GetxController
 
   void onJumpSearch([String? name]) {
     Get.toNamed(Routes.SEARCH, arguments: name);
-  }
-
-  Future<void> onJumpShortDrama() async {
-    if (_isOpeningShortDrama || isClosed) return;
-    _isOpeningShortDrama = true;
-    try {
-      await Get.toNamed(Routes.SHORT_VIDEO);
-    } finally {
-      _isOpeningShortDrama = false;
-    }
   }
 
   void onJumpLive() {

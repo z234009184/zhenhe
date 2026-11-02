@@ -45,11 +45,7 @@ class AppGlassSideNavigationRail extends StatelessWidget {
       ),
       destinations: [
         for (final destination
-            in destinations ??
-                buildRootTabIds(
-                  reviewMode: reviewMode,
-                  showShortplay: false,
-                ).map(RootTabDestination.forId))
+            in destinations ?? buildRootTabIds().map(RootTabDestination.forId))
           NavigationRailDestination(
             icon: Icon(destination.icon),
             selectedIcon: Icon(destination.selectedIcon),

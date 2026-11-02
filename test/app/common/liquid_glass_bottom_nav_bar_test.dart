@@ -85,11 +85,12 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('电视'));
-    expect(tapped, [1]);
-    expect(find.text('短剧'), findsNothing);
+    // 默认入口为新的五个一级 Tab：影视、短剧、直播、文音、我的。
+    await tester.tap(find.text('直播'));
+    expect(tapped, [2]);
+    expect(find.text('短剧'), findsOneWidget);
     await tester.tap(find.text('我的'));
-    expect(tapped, [1, 2]);
+    expect(tapped, [2, 4]);
     expect(find.byType(Focus), findsWidgets);
   });
 }

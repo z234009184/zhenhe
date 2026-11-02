@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
 import '../controllers/root_controller.dart';
-import '../../music_player/views/music_home_view.dart';
 
 class RootView extends GetView<RootController> {
   const RootView({super.key});
@@ -17,26 +16,21 @@ class RootView extends GetView<RootController> {
     final showSideNavDetail = MediaQuery.sizeOf(context).width >= 700;
     return GetBuilder<RootController>(
       builder: (controller) {
-        return Obx(() {
-          final isMusicMode = controller.isMusicMode.value;
-          // 使用 PopScope 包装，拦截 Android 返回键
-          return PopScope(
-            canPop: false, // 阻止默认返回行为
-            onPopInvokedWithResult: (didPop, result) {
-              if (didPop) return; // 如果已经 pop 了，不做处理
-              // 调用双击返回处理逻辑
-              controller.handleBackPressed();
-            },
-            child: isMusicMode
-                ? const MusicHomeView()
-                : _buildContent(
-                    context,
-                    controller,
-                    useSideNavRail,
-                    showSideNavDetail,
-                  ),
-          );
-        });
+        // 使用 PopScope 包装，拦截 Android 返回键
+        return PopScope(
+          canPop: false, // 阻止默认返回行为
+          onPopInvokedWithResult: (didPop, result) {
+            if (didPop) return; // 如果已经 pop 了，不做处理
+            // 调用双击返回处理逻辑
+            controller.handleBackPressed();
+          },
+          child: _buildContent(
+            context,
+            controller,
+            useSideNavRail,
+            showSideNavDetail,
+          ),
+        );
       },
     );
   }

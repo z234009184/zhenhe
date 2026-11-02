@@ -7,6 +7,7 @@ import 'package:zhenhe/app/modules/music_player/controllers/music_player_control
 import 'package:zhenhe/app/modules/music_player/models/music_navigation.dart';
 import 'package:zhenhe/app/modules/music_player/models/playlist_model.dart';
 import 'package:zhenhe/app/modules/music_player/models/track_model.dart';
+import 'package:zhenhe/app/modules/music_player/services/music_audio_service.dart';
 import 'package:zhenhe/app/modules/music_player/services/music_download_service.dart';
 import 'package:zhenhe/app/modules/music_player/services/music_storage_service.dart';
 import 'package:zhenhe/app/modules/music_player/views/music_home_view.dart';
@@ -125,7 +126,7 @@ void main() {
     expect(find.text('快捷入口'), findsOneWidget);
     expect(find.text('发现'), findsOneWidget);
     expect(find.text('资料库'), findsOneWidget);
-    expect(find.text('返回影视'), findsOneWidget);
+    expect(find.text('返回影视'), findsNothing);
   });
 
   testWidgets('宽屏榜单与迷你播放器渲染时没有运行时断言', (tester) async {

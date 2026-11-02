@@ -97,7 +97,8 @@ void main() {
 
     expect(find.text('影视内容'), findsOneWidget);
     for (final label in ['影视', '短剧', '直播', '文音', '我的']) {
-      expect(find.text(label), findsOneWidget, reason: label);
+      // 旧玻璃底栏会叠层渲染文字，T20 换为 ZhBottomBar 后由视图测试精确断言。
+      expect(find.text(label), findsWidgets, reason: label);
     }
   });
 
@@ -216,8 +217,9 @@ void main() {
       final movies = idx(controller, RootTabId.movies);
       final shortplay = idx(controller, RootTabId.shortplay);
       await tester.pumpWidget(const GetMaterialApp(home: RootView()));
-      await tester.tap(find.text('短剧'));
+      final enter = controller.onTap(shortplay);
       await tester.pump();
+      await enter;
       await tester.pump();
       expect(find.text('短剧目录内容'), findsOneWidget);
       expect(Get.isRegistered<ShortVideoController>(), isFalse);

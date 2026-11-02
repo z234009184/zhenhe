@@ -11,10 +11,7 @@ import '../../../../app_session.dart';
 import '../../../common/liquid_glass_widget.dart';
 import '../../../routes/app_pages.dart';
 import '../../../services/vip_service.dart';
-import '../../root/controllers/root_controller.dart';
 import '../controllers/profile_controller.dart';
-import '../widgets/music_mode_entry_card.dart';
-import '../widgets/reading_entry_card.dart';
 import '../widgets/profile_ambient_backdrop.dart';
 import '../widgets/profile_dashboard_sections.dart';
 import '../widgets/profile_hero_section.dart';
@@ -106,29 +103,24 @@ class ProfileView extends GetView<ProfileController> {
                                     ),
                                     const SizedBox(height: 16),
                                   ],
-                                  if (showVipProtectedFeatureEntry)
-                                    MusicModeEntryCard(
-                                      isVip: isVip,
-                                      onTap: () {
-                                        HapticFeedback.lightImpact();
-                                        Get.find<RootController>().toggleMode();
-                                      },
-                                    ),
-                                  if (!isReviewing) ...[
-                                    if (showVipProtectedFeatureEntry)
-                                      const SizedBox(height: 16),
-                                    ReadingEntryCard(
-                                      onTap: () => Get.toNamed(Routes.READING),
-                                    ),
-                                  ],
                                   const SizedBox(height: 24),
                                   ProfileServiceSections(
                                     primaryTitle: isReviewing ? '账户服务' : '常用服务',
-                                    primaryItems: isReviewing
-                                        ? _buildReviewServiceItems()
-                                        : _buildPrimaryServiceItems(
-                                            showVipProtectedFeatureEntry,
-                                          ),
+                                    primaryItems: [
+                                      if (isReviewing)
+                                        ..._buildReviewServiceItems()
+                                      else
+                                        ..._buildPrimaryServiceItems(
+                                          showVipProtectedFeatureEntry,
+                                        ),
+                                      ProfileServiceItem(
+                                        icon: Icons.grid_view_rounded,
+                                        title: '工具',
+                                        subtitle: '实用工具与效率助手',
+                                        color: AppColors.primary,
+                                        onTap: () => Get.toNamed(Routes.TOOL),
+                                      ),
+                                    ],
                                     secondaryItems: isReviewing
                                         ? const []
                                         : _buildSecondaryServiceItems(),

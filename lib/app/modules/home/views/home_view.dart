@@ -389,14 +389,13 @@ class HomeView extends GetView<HomeController> {
     );
   }
 
-  /// 分类页保持原索引，短剧通过独立路由打开。
+  /// 分类页与分类栏保持相同索引。
   PreferredSizeWidget _buildTabBar(HomeController controller) {
     return PreferredSize(
       preferredSize: const Size.fromHeight(52),
       child: HomeCategoryNavigation(
         controller: controller.tabController,
         categories: controller.tabs.map((type) => type.typeName).toList(),
-        onOpenShortDrama: controller.onJumpShortDrama,
       ),
     );
   }
