@@ -242,7 +242,8 @@
 
 **风险关注**（测试已覆盖）：从直播切到其他 Tab 的释放顺序；文音页切走后音乐继续播放、迷你播放条仍显示；迷你播放条点击回到文音并展开全屏播放；返回键在非首个 Tab 先回影视；短剧不支持的平台显示空状态而不是崩溃。
 
-- [ ] **T18 文音页**（`gpt-6-astra` / `medium`）
+- [x] **T18 文音页**（`gpt-6-astra` / `medium`）
+  - 结果（2026-11-02，未打回）：新增 `media` 模块控制器、视图、绑定（会员状态晚到时由 Worker 补注册音乐依赖）；`MusicHomeView` 增加 `embedded`。验收 54 项通过，全量仅已知失败。Claude 验收时修正：顶部 `SafeArea` 原只包分段控件，子页面会重复留白，改为整页一层。
   - 新建 `lib/app/modules/media/views/media_home_view.dart`：`class MediaHomeView extends StatefulWidget`，顶部 `ZhSegmented<MediaSegment>`（`enum MediaSegment { music, reading }`，文案「音乐」「阅读」），下方 `IndexedStack` 保留两个分段状态；构造参数 `MediaHomeView({super.key, WidgetBuilder? musicBuilder, WidgetBuilder? readingBuilder})`（为空时分别构建 `MusicHomeView(embedded: true)` 与 `ReadingHomeView`，测试注入替身）。分段选择保存在 `MediaHomeController`（`lib/app/modules/media/controllers/media_home_controller.dart`）：构造 `MediaHomeController({bool Function()? isVip, bool Function()? showVipEntry, VoidCallback? onRequireVip})`，默认分别读 `app.isVipUser.value`、`Get.isRegistered<VipService>() && Get.find<VipService>().showVipProtectedFeatureEntry`、调用 `Get.find<VipService>().requireVip(feature: '音乐')`；`final Rx<MediaSegment> segment`（`showMusic` 为真默认音乐，否则阅读）、`bool get showMusic`、`bool get isVip`、`void select(MediaSegment)`（不可见分段忽略）、`void requireVip()`；视图用 `Obx` 读取上述状态以随会员变化刷新。
   - 音乐分段：VIP 用户显示 `MusicHomeView(embedded: true)`；非 VIP 显示上述 `ZhEmptyState`；`showMusic == false` 时不显示分段控件，只显示阅读。阅读分段显示现有 `ReadingHomeView`。
   - `MusicHomeView` 新增 `final bool embedded`（默认 false 保持现状）：`embedded` 时不显示退出按钮、不渲染自身的 `MiniPlayerWidget`（由根页统一显示），移动端底部「发现 / 曲库」导航改为顶部 `ZhChip` 行；全屏播放覆盖层与搜索层保持。
@@ -304,3 +305,4 @@
 | T15 操作类组件 | `gpt-6-astra` / `medium` | 0 | 5 个组件，36 项验收测试通过；Claude 小改透明色写法 |
 | T16 内容类组件 | `gpt-6-astra` / `medium` | 0 | 7 个组件，34 项验收测试通过；Claude 放慢骨架闪烁 |
 | T17 框架与弹层组件 | `gpt-6-astra` / `medium` | 0 | 标题栏、底栏、侧栏与四个弹层函数，20 项验收测试通过 |
+| T18 文音页 | `gpt-6-astra` / `medium` | 0 | 文音分段与音乐嵌入模式；Claude 修正安全区重复留白 |
