@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
-import '../../../common/liquid_glass_widget.dart';
+import '../../../design/components/zh_button.dart';
+import '../../../design/components/zh_icon_button.dart';
 import '../../../design/colors/color_font.dart';
 import '../controllers/unit_converter_controller.dart';
 
@@ -25,9 +26,10 @@ class UnitConverterView extends GetView<UnitConverterController> {
             fontWeight: FontWeight.w600,
           ),
         ),
-        leading: LiquidGlassBackButton(
-          color: AppColors.textPrimary,
-          onTap: () => Get.back(),
+        leading: ZhIconButton(
+          icon: Icons.arrow_back_rounded,
+          tooltip: '返回',
+          onPressed: () => Get.back(),
         ),
       ),
       child: SafeArea(
@@ -118,7 +120,9 @@ class UnitConverterView extends GetView<UnitConverterController> {
                   Text(
                     type['name'],
                     style: AppTextStyle.bodyMedium.copyWith(
-                      color: isSelected ? Colors.white : AppColors.textPrimary,
+                      color: isSelected
+                          ? AppColors.white
+                          : AppColors.textPrimary,
                       fontWeight: isSelected
                           ? FontWeight.w600
                           : FontWeight.normal,
@@ -315,16 +319,10 @@ class UnitConverterView extends GetView<UnitConverterController> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  LiquidGlassButton(
+                  ZhButton(
                     label: '完成',
-                    onTap: () => Get.back(),
-                    child: Text(
-                      '完成',
-                      style: AppTextStyle.bodyMedium.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    variant: ZhButtonVariant.text,
+                    onPressed: () => Get.back(),
                   ),
                 ],
               ),
@@ -370,7 +368,7 @@ class UnitConverterView extends GetView<UnitConverterController> {
             borderRadius: BorderRadius.circular(25),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withOpacity(0.3),
+                color: AppColors.primary.withValues(alpha: 0.3),
                 blurRadius: 8,
                 offset: const Offset(0, 4),
               ),
@@ -420,7 +418,7 @@ class UnitConverterView extends GetView<UnitConverterController> {
                         item,
                         style: AppTextStyle.headlineSmall.copyWith(
                           color: item == 'C'
-                              ? Colors.white
+                              ? AppColors.white
                               : AppColors.textPrimary,
                           fontWeight: FontWeight.w600,
                         ),

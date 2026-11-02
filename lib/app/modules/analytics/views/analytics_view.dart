@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../common/cached_network_image_widget.dart';
-import '../../../common/liquid_glass_widget.dart';
+import '../../../design/components/zh_icon_button.dart';
 import '../../../data/movie_detail_entity.dart';
 import '../../../data/watch_analytics_entity.dart';
 import '../../../design/colors/app_colors.dart';
@@ -32,7 +32,13 @@ class AnalyticsView extends StatelessWidget {
         backgroundColor: AppColors.background,
         elevation: 0,
         leadingWidth: 56,
-        leading: const Center(child: LiquidGlassBackButton()),
+        leading: Center(
+          child: ZhIconButton(
+            icon: Icons.arrow_back_rounded,
+            tooltip: '返回',
+            onPressed: () => Get.back(),
+          ),
+        ),
         actions: [
           IconButton(
             tooltip: '查看统计口径',
@@ -162,14 +168,7 @@ class AnalyticsView extends StatelessWidget {
       key: const Key('analytics-summary-card'),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.primary.withValues(alpha: 0.16),
-            AppColors.primary.withValues(alpha: 0.05),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
       ),
@@ -481,14 +480,7 @@ class AnalyticsView extends StatelessWidget {
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(5),
                 ),
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  colors: [
-                    AppColors.primary.withValues(alpha: 0.55),
-                    AppColors.primary,
-                  ],
-                ),
+                color: AppColors.primary,
               ),
             ],
           );
@@ -587,7 +579,9 @@ class AnalyticsView extends StatelessWidget {
                         backgroundColor: AppColors.primary.withValues(
                           alpha: 0.12,
                         ),
-                        foregroundColor: AppColors.primary,
+                        foregroundColor: entry.key < 3
+                            ? AppColors.primary
+                            : AppColors.textTertiary,
                         child: Text('${entry.key + 1}'),
                       ),
                       title: Text(

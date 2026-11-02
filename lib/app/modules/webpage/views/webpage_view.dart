@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../common/liquid_glass_widget.dart';
+import '../../../design/components/zh_icon_button.dart';
 
 import '../../../common/empty_widget.dart';
 import '../../../design/colors/color_font.dart';
@@ -39,8 +39,10 @@ class WebpageView extends GetView<WebpageController> {
               title: Text(controller.webTitle),
               leadingWidth: 56,
               leading: Center(
-                child: LiquidGlassBackButton(
-                  onTap: () async {
+                child: ZhIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  tooltip: '返回',
+                  onPressed: () async {
                     // 检查是否可以返回上一页
                     bool canGoBack = await controller.webViewController
                         .canGoBack();
@@ -55,23 +57,17 @@ class WebpageView extends GetView<WebpageController> {
                 ),
               ),
               actions: <Widget>[
-                LiquidGlassButton(
-                  isNavigationAction: true,
-                  semanticLabel: controller.isLandscape ? '恢复竖屏' : '旋转屏幕',
-                  sfSymbol: controller.isLandscape
-                      ? 'screen.rotation'
-                      : 'rotate.right',
+                ZhIconButton(
+                  tooltip: controller.isLandscape ? '恢复竖屏' : '旋转屏幕',
                   icon: controller.isLandscape
                       ? Icons.screen_rotation_rounded
                       : Icons.rotate_right_rounded,
-                  onTap: controller.rotate,
+                  onPressed: controller.rotate,
                 ),
-                LiquidGlassButton(
-                  isNavigationAction: true,
-                  semanticLabel: '在浏览器中打开',
-                  sfSymbol: 'link.circle.fill',
+                ZhIconButton(
+                  tooltip: '在浏览器中打开',
                   icon: Icons.open_in_browser_rounded,
-                  onTap: controller.openExternal,
+                  onPressed: controller.openExternal,
                 ),
               ],
             ),

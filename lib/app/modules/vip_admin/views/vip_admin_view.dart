@@ -572,12 +572,12 @@ class VipAdminView extends GetView<VipAdminController> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 18, color: Colors.white),
+          Icon(icon, size: 18, color: AppColors.white),
           const SizedBox(width: 8),
           Text(
             label,
             style: const TextStyle(
-              color: Colors.white,
+              color: AppColors.white,
               fontSize: 15,
               fontWeight: FontWeight.w700,
             ),

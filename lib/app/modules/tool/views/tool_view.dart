@@ -10,7 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../routes/app_pages.dart';
-import '../../../common/liquid_glass_widget.dart';
+import '../../../design/components/zh_icon_button.dart';
 import '../../../common/power_aware_lottie.dart';
 import '../controllers/tool_controller.dart';
 
@@ -54,14 +54,18 @@ class ToolView extends GetView<ToolController> {
                         backgroundColor: AppColors.background,
                         elevation: 0,
                         leadingWidth: 56,
-                        leading: const Center(child: LiquidGlassBackButton()),
+                        leading: Center(
+                          child: ZhIconButton(
+                            icon: Icons.arrow_back_rounded,
+                            tooltip: '返回',
+                            onPressed: () => Get.back(),
+                          ),
+                        ),
                         actions: [
-                          LiquidGlassButton(
-                            isNavigationAction: true,
-                            semanticLabel: '消息',
-                            sfSymbol: 'groups.fill',
+                          ZhIconButton(
+                            tooltip: '消息',
                             icon: Icons.groups_rounded,
-                            onTap: () {
+                            onPressed: () {
                               HapticFeedback.lightImpact();
                               Get.toNamed(Routes.MESSAGE);
                             },
@@ -80,12 +84,7 @@ class ToolView extends GetView<ToolController> {
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  AppColors.primary.withValues(alpha: 0.9),
-                                  AppColors.secondary.withValues(alpha: 0.8),
-                                ],
-                              ),
+                              color: AppColors.primary,
                               borderRadius: BorderRadius.circular(25),
                               boxShadow: [
                                 BoxShadow(
@@ -123,19 +122,6 @@ class ToolView extends GetView<ToolController> {
                                 'assets/other/beautiful_bg.json',
                                 fit: BoxFit.cover,
                               ),
-
-                              // Positioned.fill(
-                              //   child: Container(
-                              //     decoration: BoxDecoration(
-                              //       gradient: LinearGradient(
-                              //         begin: Alignment.topCenter,
-                              //         end: Alignment.bottomCenter,
-                              //         colors: AppColors.maskGradient,
-                              //       ),
-                              //     ),
-                              //   ),
-                              // ),
-                              // 添加毛玻璃效果
                             ],
                           ),
                           stretchModes: const <StretchMode>[
@@ -229,7 +215,7 @@ class ToolView extends GetView<ToolController> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // 图标容器 - 带渐变背景
+                    // 图标容器
                     TweenAnimationBuilder<double>(
                       duration: Duration(milliseconds: 600 + (index * 100)),
                       tween: Tween(begin: 0.0, end: 1.0),
@@ -241,14 +227,7 @@ class ToolView extends GetView<ToolController> {
                             width: 60,
                             height: 60,
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  AppColors.primary.withValues(alpha: 0.2),
-                                  AppColors.secondary.withValues(alpha: 0.15),
-                                ],
-                              ),
+                              color: AppColors.surface,
                               borderRadius: BorderRadius.circular(18),
                               border: Border.all(
                                 color: AppColors.primary.withValues(alpha: 0.3),

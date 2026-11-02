@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import '../../../common/liquid_glass_widget.dart';
+import '../../../design/components/zh_icon_button.dart';
 
 import '../../../common/loading_widget.dart';
 import '../../../common/empty_widget.dart';
@@ -55,7 +55,7 @@ class SuperWebviewView extends GetView<SuperWebviewController> {
             if (controller.currentUrl.value.isNotEmpty)
               Text(
                 _formatUrl(controller.currentUrl.value),
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -64,8 +64,10 @@ class SuperWebviewView extends GetView<SuperWebviewController> {
       ),
       leadingWidth: 56,
       leading: Center(
-        child: LiquidGlassBackButton(
-          onTap: () async {
+        child: ZhIconButton(
+          icon: Icons.arrow_back_rounded,
+          tooltip: '返回',
+          onPressed: () async {
             HapticFeedback.lightImpact();
             await controller.goBack();
           },
@@ -83,14 +85,10 @@ class SuperWebviewView extends GetView<SuperWebviewController> {
         // 屏幕旋转
         if (GetPlatform.isMobile)
           Obx(
-            () => LiquidGlassButton(
-              isNavigationAction: true,
-              semanticLabel: controller.isLandscape.value ? '恢复竖屏' : '旋转屏幕',
+            () => ZhIconButton(
+              tooltip: controller.isLandscape.value ? '恢复竖屏' : '旋转屏幕',
               icon: Icons.screen_rotation_rounded,
-              sfSymbol: controller.isLandscape.value
-                  ? 'screen.rotation'
-                  : 'rotate.right',
-              onTap: controller.rotateScreen,
+              onPressed: controller.rotateScreen,
             ),
           ),
 

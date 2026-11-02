@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../design/colors/color_font.dart';
-import '../../../common/liquid_glass_widget.dart';
+import '../../../design/components/zh_icon_button.dart';
 import '../controllers/device_support_controller.dart';
 import '../models/device_info.dart';
 
@@ -53,17 +53,7 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
   Widget _buildBackground() {
     return Positioned.fill(
       child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppColors.primary.withOpacity(0.05),
-              AppColors.secondary.withOpacity(0.03),
-              AppColors.background,
-            ],
-          ),
-        ),
+        decoration: BoxDecoration(color: AppColors.background),
         child: Stack(
           children: [
             // 装饰性圆形
@@ -75,12 +65,7 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
                 height: 300,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      AppColors.primary.withOpacity(0.1),
-                      AppColors.primary.withOpacity(0.0),
-                    ],
-                  ),
+                  color: AppColors.surface,
                 ),
               ),
             ),
@@ -92,12 +77,7 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
                 height: 400,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      AppColors.secondary.withOpacity(0.08),
-                      AppColors.secondary.withOpacity(0.0),
-                    ],
-                  ),
+                  color: AppColors.surface,
                 ),
               ),
             ),
@@ -113,7 +93,11 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
       child: Row(
         children: [
           // 返回按钮
-          const LiquidGlassBackButton(),
+          ZhIconButton(
+            icon: Icons.arrow_back_rounded,
+            tooltip: '返回',
+            onPressed: () => Get.back(),
+          ),
 
           const SizedBox(width: 16),
 
@@ -142,7 +126,7 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
+              color: AppColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
@@ -188,14 +172,14 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: AppColors.primary.withOpacity(0.3),
+                            color: AppColors.primary.withValues(alpha: 0.3),
                             blurRadius: 12,
                             offset: const Offset(0, 4),
                           ),
                         ]
                       : [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
+                            color: AppColors.mask.withValues(alpha: 0.05),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -206,7 +190,7 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
                     Icon(
                       _getCategoryIcon(index),
                       color: isSelected
-                          ? Colors.white
+                          ? AppColors.white
                           : AppColors.textSecondary,
                       size: 20,
                     ),
@@ -215,7 +199,7 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
                       category.title,
                       style: AppTextStyle.bodyMedium.copyWith(
                         color: isSelected
-                            ? Colors.white
+                            ? AppColors.white
                             : AppColors.textPrimary,
                         fontWeight: isSelected
                             ? FontWeight.w600
@@ -244,17 +228,10 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
             padding: const EdgeInsets.all(20),
             margin: const EdgeInsets.only(bottom: 16),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.primary.withOpacity(0.1),
-                  AppColors.secondary.withOpacity(0.05),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: AppColors.primary.withOpacity(0.2),
+                color: AppColors.primary.withValues(alpha: 0.2),
                 width: 1,
               ),
             ),
@@ -263,7 +240,7 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.15),
+                    color: AppColors.primary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
@@ -314,13 +291,16 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
         border: device.isPopular
-            ? Border.all(color: AppColors.primary.withOpacity(0.3), width: 1.5)
+            ? Border.all(
+                color: AppColors.primary.withValues(alpha: 0.3),
+                width: 1.5,
+              )
             : null,
         boxShadow: [
           BoxShadow(
             color: device.isPopular
-                ? AppColors.primary.withOpacity(0.1)
-                : Colors.black.withOpacity(0.05),
+                ? AppColors.primary.withValues(alpha: 0.1)
+                : AppColors.mask.withValues(alpha: 0.05),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -343,14 +323,7 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            device.iconColor.withOpacity(0.2),
-                            device.iconColor.withOpacity(0.1),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Icon(
@@ -383,18 +356,13 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: [
-                                        AppColors.primary,
-                                        AppColors.primary.withOpacity(0.8),
-                                      ],
-                                    ),
+                                    color: AppColors.primary,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
                                     '热门',
                                     style: AppTextStyle.labelSmall.copyWith(
-                                      color: Colors.white,
+                                      color: AppColors.white,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -416,7 +384,7 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.secondary.withOpacity(0.1),
+                              color: AppColors.secondary.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -458,10 +426,10 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
                       margin: const EdgeInsets.only(top: 16),
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.background.withOpacity(0.5),
+                        color: AppColors.background.withValues(alpha: 0.5),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: AppColors.divider.withOpacity(0.5),
+                          color: AppColors.divider.withValues(alpha: 0.5),
                           width: 1,
                         ),
                       ),
@@ -486,15 +454,12 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
                                   vertical: 6,
                                 ),
                                 decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      AppColors.primary.withOpacity(0.1),
-                                      AppColors.secondary.withOpacity(0.05),
-                                    ],
-                                  ),
+                                  color: AppColors.surface,
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: AppColors.primary.withOpacity(0.2),
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.2,
+                                    ),
                                     width: 1,
                                   ),
                                 ),

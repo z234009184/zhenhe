@@ -3,7 +3,7 @@ import 'package:zhenhe/app/design/colors/color_font.dart' as AppTextStyle;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../common/liquid_glass_widget.dart';
+import '../../../design/components/zh_icon_button.dart';
 import '../controllers/app_lock_controller.dart';
 
 class AppLockView extends GetView<AppLockController> {
@@ -19,9 +19,10 @@ class AppLockView extends GetView<AppLockController> {
         navigationBar: canBack
             ? CupertinoNavigationBar(
                 backgroundColor: AppColors.background,
-                leading: LiquidGlassBackButton(
-                  color: AppColors.textPrimary,
-                  onTap: () => Get.back(),
+                leading: ZhIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  tooltip: '返回',
+                  onPressed: () => Get.back(),
                 ),
               )
             : null,

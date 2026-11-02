@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
-import '../../../common/liquid_glass_widget.dart';
+import '../../../design/tokens/zh_colors.dart';
+import '../../../design/components/zh_icon_button.dart';
 import '../../../design/colors/color_font.dart';
 import '../controllers/timer_controller.dart';
 
@@ -25,9 +26,10 @@ class TimerView extends GetView<TimerController> {
             fontWeight: FontWeight.w600,
           ),
         ),
-        leading: LiquidGlassBackButton(
-          color: AppColors.textPrimary,
-          onTap: () => Get.back(),
+        leading: ZhIconButton(
+          icon: Icons.arrow_back_rounded,
+          tooltip: '返回',
+          onPressed: () => Get.back(),
         ),
       ),
       child: SafeArea(
@@ -78,7 +80,7 @@ class TimerView extends GetView<TimerController> {
                         const SizedBox(height: 30),
 
                         // 提示设置
-                        _buildAlertSettings(controller),
+                        _buildAlertSettings(context, controller),
                       ],
                     ),
                   ),
@@ -119,7 +121,7 @@ class TimerView extends GetView<TimerController> {
                     '倒计时',
                     style: AppTextStyle.bodyMedium.copyWith(
                       color: controller.mode.value == TimerMode.countdown
-                          ? Colors.white
+                          ? AppColors.white
                           : AppColors.textPrimary,
                       fontWeight: FontWeight.w600,
                     ),
@@ -144,7 +146,7 @@ class TimerView extends GetView<TimerController> {
                     '计时器',
                     style: AppTextStyle.bodyMedium.copyWith(
                       color: controller.mode.value == TimerMode.stopwatch
-                          ? Colors.white
+                          ? AppColors.white
                           : AppColors.textPrimary,
                       fontWeight: FontWeight.w600,
                     ),
@@ -169,7 +171,7 @@ class TimerView extends GetView<TimerController> {
         border: Border.all(color: AppColors.divider),
         boxShadow: [
           BoxShadow(
-            color: AppColors.mask.withOpacity(0.1),
+            color: AppColors.mask.withValues(alpha: 0.1),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -306,7 +308,7 @@ class TimerView extends GetView<TimerController> {
           boxShadow: isPrimary
               ? [
                   BoxShadow(
-                    color: color.withOpacity(0.3),
+                    color: color.withValues(alpha: 0.3),
                     blurRadius: 15,
                     offset: const Offset(0, 8),
                   ),
@@ -319,13 +321,13 @@ class TimerView extends GetView<TimerController> {
             Icon(
               icon,
               size: isPrimary ? 32 : 24,
-              color: isPrimary ? Colors.white : color,
+              color: isPrimary ? AppColors.white : color,
             ),
             const SizedBox(height: 8),
             Text(
               label,
               style: AppTextStyle.bodySmall.copyWith(
-                color: isPrimary ? Colors.white : AppColors.textPrimary,
+                color: isPrimary ? AppColors.white : AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -500,7 +502,7 @@ class TimerView extends GetView<TimerController> {
   }
 
   // 提示设置
-  Widget _buildAlertSettings(TimerController controller) {
+  Widget _buildAlertSettings(BuildContext context, TimerController controller) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -540,10 +542,10 @@ class TimerView extends GetView<TimerController> {
                   ),
                 ],
               ),
-              LiquidGlassSwitch(
+              Switch(
                 value: controller.enableVibration.value,
                 onChanged: (value) => controller.toggleVibration(),
-                activeColor: AppColors.primary,
+                activeThumbColor: ZhColors.of(context).brand,
               ),
             ],
           ),
@@ -570,10 +572,10 @@ class TimerView extends GetView<TimerController> {
                   ),
                 ],
               ),
-              LiquidGlassSwitch(
+              Switch(
                 value: controller.enableSound.value,
                 onChanged: (value) => controller.toggleSound(),
-                activeColor: AppColors.primary,
+                activeThumbColor: ZhColors.of(context).brand,
               ),
             ],
           ),

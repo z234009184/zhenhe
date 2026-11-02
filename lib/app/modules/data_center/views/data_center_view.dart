@@ -2,7 +2,7 @@ import 'package:zhenhe/app/design/colors/color_font.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
-import '../../../common/liquid_glass_widget.dart';
+import '../../../design/components/zh_icon_button.dart';
 
 import '../controllers/data_center_controller.dart';
 
@@ -16,7 +16,13 @@ class DataCenterView extends GetView<DataCenterController> {
         title: const Text('公开数据'),
         centerTitle: true,
         leadingWidth: 56,
-        leading: const Center(child: LiquidGlassBackButton()),
+        leading: Center(
+          child: ZhIconButton(
+            icon: Icons.arrow_back_rounded,
+            tooltip: '返回',
+            onPressed: () => Get.back(),
+          ),
+        ),
       ),
       body: GetBuilder<DataCenterController>(
         builder: (controller) {
