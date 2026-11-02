@@ -343,7 +343,8 @@
 
 ### 验收调整（2026-11-02 用户验收后提出）
 
-- [ ] **T30 移除 Lottie 与自带字体**（`gpt-6-astra` / `medium`）
+- [x] **T30 移除 Lottie 与自带字体**（`gpt-6-astra` / `medium`）
+  - 结果（2026-11-02，未打回）：删除 `lottie` 依赖、17 个 Lottie 资源与 13 个字体文件（约 10MB），代码改动 16 个文件；全仓 0 error，全量 1175 项全部通过，三端 Debug 构建通过，平台工程无已跟踪文件变化。
   - 用户要求：所有 Lottie 换掉；我的页顶部背景用渐变色代替；加载用其他方式代替；登录页 Lottie 删除（批次 3 已删，补测试防回归）；自定义字体换系统自带字体。
   - 删除 `lottie` 依赖、`lib/app/common/power_aware_lottie.dart`、`lib/app/utils/lottie_util.dart`、`assets/other/` 目录（17 个 Lottie JSON）及 pubspec 中的 `- assets/other/`；删除 `assets/fonts/` 与 pubspec 的 `fonts:` 段；执行 `fvm flutter pub get`。
   - `ProfileAmbientBackdrop(hero: true)`：纯渐变，`LinearGradient(begin: topCenter, end: bottomCenter, colors: [brand.withValues(alpha: 0.45), bg])`，高对比度模式下降低透明度；非 hero 背景保持静态。
@@ -398,3 +399,4 @@
 | T27a 我的与设置相关页 | `gpt-6-astra` / `medium` | 0 | 19 个视图改令牌、玻璃开关改 Switch |
 | T27b 其余工具类页 | `gpt-6-astra` / `medium` | 0 | 11 个工具类视图改令牌 |
 | T28 玻璃依赖移除 | `gpt-6-astra` / `xhigh` | 0 | 自有封装改用 Zh 组件，删除两个玻璃依赖与三个旧导航组件 |
+| T30 移除 Lottie 与自带字体 | `gpt-6-astra` / `medium` | 0 | 我的页品牌渐变、加载改 ZhLoading、全部系统字体 |

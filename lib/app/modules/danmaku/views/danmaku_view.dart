@@ -120,7 +120,7 @@ class DanmakuView extends GetView<DanmakuController> {
         fontSize: controller.fontSize.value,
         fontWeight: FontWeight.bold,
         color: controller.currentTextColor,
-        fontFamily: 'DINPro-Bold',
+        fontFeatures: const [FontFeature.tabularFigures()],
         letterSpacing: 2.0,
         decoration: TextDecoration.none,
       ),

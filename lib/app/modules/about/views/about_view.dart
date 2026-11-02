@@ -1,3 +1,4 @@
+import 'package:zhenhe/app/design/tokens/zh_metrics.dart';
 import 'package:flutter/services.dart';
 import 'package:zhenhe/app/design/components/zh_icon_button.dart';
 import 'package:zhenhe/app/design/tokens/zh_colors.dart';
@@ -5,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../design/colors/color_font.dart';
 import '../../../design/theme/theme_manager.dart';
-import '../../../common/power_aware_lottie.dart';
 import '../controllers/about_controller.dart';
 
 class AboutView extends GetView<AboutController> {
@@ -88,11 +88,11 @@ class AboutView extends GetView<AboutController> {
         background: Stack(
           fit: StackFit.expand,
           children: [
-            // UFO Lottie 动画
-            const RepaintBoundary(
-              child: PowerAwareLottie.asset(
-                'assets/other/ufo_camping.json',
-                fit: BoxFit.cover,
+            Padding(
+              padding: const EdgeInsets.all(ZhSpace.xxl),
+              child: Image.asset(
+                'assets/images/app_logo.png',
+                fit: BoxFit.contain,
               ),
             ),
 

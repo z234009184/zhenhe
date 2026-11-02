@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:zhenhe/app/data/tool_entity.dart';
-import 'package:zhenhe/app/design/theme/theme_manager.dart';
 import 'package:zhenhe/app/design/colors/app_colors.dart';
 import 'package:zhenhe/app/design/colors/color_font.dart' as AppTextStyle;
 import 'package:flutter/material.dart';
@@ -11,7 +10,7 @@ import 'package:get/get.dart';
 
 import '../../../routes/app_pages.dart';
 import '../../../design/components/zh_icon_button.dart';
-import '../../../common/power_aware_lottie.dart';
+import '../../../design/tokens/zh_metrics.dart';
 import '../controllers/tool_controller.dart';
 
 class ToolView extends GetView<ToolController> {
@@ -33,14 +32,6 @@ class ToolView extends GetView<ToolController> {
               return Stack(
                 fit: StackFit.expand,
                 children: [
-                  // 背景动画
-                  PowerAwareLottie.asset(
-                    ThemeManager.currentBrightness.value == Brightness.dark
-                        ? 'assets/other/background_lottie.json'
-                        : 'assets/other/anim_white_bg.json',
-                    fit: BoxFit.cover,
-                    key: ValueKey(ThemeManager.currentBrightness.value),
-                  ),
                   CustomScrollView(
                     physics: const BouncingScrollPhysics(),
                     slivers: [
@@ -115,14 +106,12 @@ class ToolView extends GetView<ToolController> {
                             ),
                           ),
                           centerTitle: true,
-                          background: Stack(
-                            fit: StackFit.expand,
-                            children: <Widget>[
-                              PowerAwareLottie.asset(
-                                'assets/other/beautiful_bg.json',
-                                fit: BoxFit.cover,
-                              ),
-                            ],
+                          background: Padding(
+                            padding: const EdgeInsets.all(ZhSpace.xxl),
+                            child: Image.asset(
+                              'assets/images/app_logo.png',
+                              fit: BoxFit.contain,
+                            ),
                           ),
                           stretchModes: const <StretchMode>[
                             StretchMode.blurBackground,

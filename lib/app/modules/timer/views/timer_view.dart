@@ -184,7 +184,7 @@ class TimerView extends GetView<TimerController> {
             style: AppTextStyle.displayLarge.copyWith(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w300,
-              fontFamily: 'SF Mono',
+              fontFeatures: const [FontFeature.tabularFigures()],
               letterSpacing: 2.0,
             ),
           ),

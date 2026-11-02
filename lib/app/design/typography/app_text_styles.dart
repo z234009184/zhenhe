@@ -8,7 +8,6 @@ class AppTextStyles {
     color: AppColors.textPrimary,
     fontSize: 32,
     fontWeight: FontWeight.bold,
-    fontFamily: 'HarmonyOS_Sans',
     decoration: TextDecoration.none,
   );
 
@@ -16,7 +15,6 @@ class AppTextStyles {
     color: AppColors.textPrimary,
     fontSize: 28,
     fontWeight: FontWeight.bold,
-    fontFamily: 'HarmonyOS_Sans',
     decoration: TextDecoration.none,
   );
 
@@ -24,7 +22,6 @@ class AppTextStyles {
     color: AppColors.textPrimary,
     fontSize: 24,
     fontWeight: FontWeight.bold,
-    fontFamily: 'HarmonyOS_Sans',
     decoration: TextDecoration.none,
   );
 
@@ -33,7 +30,6 @@ class AppTextStyles {
     color: AppColors.textPrimary,
     fontSize: 22,
     fontWeight: FontWeight.bold,
-    fontFamily: 'HarmonyOS_Sans',
     decoration: TextDecoration.none,
   );
 
@@ -41,7 +37,6 @@ class AppTextStyles {
     color: AppColors.textPrimary,
     fontSize: 20,
     fontWeight: FontWeight.bold,
-    fontFamily: 'HarmonyOS_Sans',
     decoration: TextDecoration.none,
   );
 
@@ -49,7 +44,6 @@ class AppTextStyles {
     color: AppColors.textPrimary,
     fontSize: 18,
     fontWeight: FontWeight.bold,
-    fontFamily: 'HarmonyOS_Sans',
     decoration: TextDecoration.none,
   );
 
@@ -58,7 +52,6 @@ class AppTextStyles {
     color: AppColors.textPrimary,
     fontSize: 16,
     fontWeight: FontWeight.normal,
-    fontFamily: 'HarmonyOS_Sans',
     decoration: TextDecoration.none,
   );
 
@@ -66,7 +59,6 @@ class AppTextStyles {
     color: AppColors.textPrimary,
     fontSize: 14,
     fontWeight: FontWeight.normal,
-    fontFamily: 'HarmonyOS_Sans',
     decoration: TextDecoration.none,
   );
 
@@ -74,7 +66,6 @@ class AppTextStyles {
     color: AppColors.textPrimary,
     fontSize: 12,
     fontWeight: FontWeight.normal,
-    fontFamily: 'HarmonyOS_Sans',
     decoration: TextDecoration.none,
   );
 
@@ -83,7 +74,6 @@ class AppTextStyles {
     color: AppColors.textSecondary,
     fontSize: 14,
     fontWeight: FontWeight.w500,
-    fontFamily: 'HarmonyOS_Sans',
     decoration: TextDecoration.none,
   );
 
@@ -91,7 +81,6 @@ class AppTextStyles {
     color: AppColors.textSecondary,
     fontSize: 12,
     fontWeight: FontWeight.w500,
-    fontFamily: 'HarmonyOS_Sans',
     decoration: TextDecoration.none,
   );
 
@@ -99,7 +88,6 @@ class AppTextStyles {
     color: AppColors.textTertiary,
     fontSize: 10,
     fontWeight: FontWeight.w500,
-    fontFamily: 'HarmonyOS_Sans',
     decoration: TextDecoration.none,
   );
 
@@ -108,7 +96,6 @@ class AppTextStyles {
     color: AppColors.textTertiary,
     fontSize: 11,
     fontWeight: FontWeight.normal,
-    fontFamily: 'HarmonyOS_Sans',
     decoration: TextDecoration.none,
   );
 
@@ -116,7 +103,6 @@ class AppTextStyles {
     color: AppColors.textTertiary,
     fontSize: 10,
     fontWeight: FontWeight.normal,
-    fontFamily: 'HarmonyOS_Sans',
     decoration: TextDecoration.none,
   );
 }

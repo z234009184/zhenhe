@@ -10,8 +10,7 @@ import 'package:flutter/services.dart';
 
 import 'package:get/get.dart';
 
-import '../../../design/theme/theme_manager.dart';
-import '../../../common/power_aware_lottie.dart';
+import '../widgets/profile_ambient_backdrop.dart';
 
 class ProfileUpdateView extends GetView<ProfileController> {
   const ProfileUpdateView({super.key});
@@ -21,23 +20,7 @@ class ProfileUpdateView extends GetView<ProfileController> {
       backgroundColor: AppColors.background,
       body: Stack(
         children: [
-          // 动态背景
-          Positioned.fill(
-            child: Obx(() {
-              final isDark =
-                  ThemeManager.currentBrightness.value == Brightness.dark;
-              return Opacity(
-                opacity: 0.3,
-                child: PowerAwareLottie.asset(
-                  isDark
-                      ? 'assets/other/background_lottie.json'
-                      : 'assets/other/anim_white_bg.json',
-                  key: ValueKey('update_bg_${isDark ? 'dark' : 'light'}'),
-                  fit: BoxFit.cover,
-                ),
-              );
-            }),
-          ),
+          const Positioned.fill(child: ProfileAmbientBackdrop()),
           // 主要内容
           GetBuilder<ProfileController>(
             builder: (c) {

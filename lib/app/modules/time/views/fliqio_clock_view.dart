@@ -189,7 +189,7 @@ class _FliqioClockState extends State<FliqioClock> {
                 fontSize: Get.width / 6,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
-                fontFamily: 'SF Mono',
+                fontFeatures: const [FontFeature.tabularFigures()],
                 height: 1.0,
                 letterSpacing: 2.0,
               ),

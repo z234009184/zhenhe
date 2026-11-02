@@ -26,7 +26,6 @@ class AppTheme {
             : ZhColors.light,
       ],
       cupertinoOverrideTheme: cupertinoTheme(),
-      fontFamily: 'HarmonyOS_Sans',
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: <TargetPlatform, PageTransitionsBuilder>{
           TargetPlatform.android: ZoomPageTransitionsBuilder(),

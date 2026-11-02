@@ -1,10 +1,9 @@
 import 'package:zhenhe/app/design/tokens/zh_colors.dart';
 import 'package:flutter/material.dart';
 
-import '../../../common/power_aware_lottie.dart';
 import '../../../design/colors/app_colors.dart';
 
-/// 个人中心的氛围背景；头部使用原 Lottie，页面其余区域保持静态。
+/// 个人中心的氛围背景；头部使用品牌渐变，页面其余区域保持静态。
 class ProfileAmbientBackdrop extends StatelessWidget {
   const ProfileAmbientBackdrop({super.key, this.hero = false});
 
@@ -12,46 +11,27 @@ class ProfileAmbientBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = ZhColors.of(context);
     final highContrast = MediaQuery.highContrastOf(context);
     final primary = AppColors.primary;
 
     return IgnorePointer(
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: hero ? AppColors.surface : AppColors.background,
+          color: hero ? colors.bg : AppColors.background,
+          gradient: hero
+              ? LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    colors.brand.withValues(alpha: highContrast ? 0.2 : 0.45),
+                    colors.bg,
+                  ],
+                )
+              : null,
         ),
         child: hero
-            ? Stack(
-                fit: StackFit.expand,
-                children: [
-                  PowerAwareLottie.asset(
-                    isDark
-                        ? 'assets/other/underwater-ocean_fish.json'
-                        : 'assets/other/top_gradient_bg.json',
-                    key: ValueKey('profile_hero_${isDark ? 'dark' : 'light'}'),
-                    fit: BoxFit.cover,
-                  ),
-                  if (highContrast)
-                    ColoredBox(color: AppColors.mask.withValues(alpha: 0.18)),
-                  Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Container(
-                      height: 82,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.transparent,
-                            ZhColors.of(context).scrim.withValues(alpha: 0.2),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              )
+            ? const SizedBox.expand()
             : highContrast
             ? const SizedBox.expand()
             : Stack(

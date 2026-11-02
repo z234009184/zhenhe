@@ -104,7 +104,7 @@ class AppTextStyle {
   static TextStyle get caption => AppTextStyles.caption;
   static TextStyle get overline => AppTextStyles.overline;
 
-  // TTXiChaoYuanJ 字体样式
+  // 系统字体样式
   static TextStyle get xiDisplayLarge => SpecialTextStyles.xiDisplayLarge;
   static TextStyle get xiHeadlineLarge => SpecialTextStyles.xiHeadlineLarge;
   static TextStyle get xiHeadlineMedium => SpecialTextStyles.xiHeadlineMedium;
@@ -113,7 +113,7 @@ class AppTextStyle {
   static TextStyle get xiBodyMedium => SpecialTextStyles.xiBodyMedium;
   static TextStyle get xiBodySmall => SpecialTextStyles.xiBodySmall;
 
-  // DINPro 字体样式
+  // 系统等宽数字样式
   static TextStyle get dinDisplayLarge => SpecialTextStyles.dinDisplayLarge;
   static TextStyle get dinHeadlineLarge => SpecialTextStyles.dinHeadlineLarge;
   static TextStyle get dinHeadlineMedium => SpecialTextStyles.dinHeadlineMedium;
@@ -122,7 +122,7 @@ class AppTextStyle {
   static TextStyle get dinBodyMedium => SpecialTextStyles.dinBodyMedium;
   static TextStyle get dinBodySmall => SpecialTextStyles.dinBodySmall;
 
-  // DINPro Medium 字体样式
+  // 中等字重的系统等宽数字样式
   static TextStyle get dinMediumBodyLarge =>
       SpecialTextStyles.dinMediumBodyLarge;
   static TextStyle get dinMediumBodyMedium =>

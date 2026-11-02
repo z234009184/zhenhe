@@ -13,7 +13,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:lottie/lottie.dart';
+import 'package:zhenhe/app/design/components/zh_loading.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -333,7 +333,7 @@ class ProfileController extends GetxController {
           id: 'avatarList',
           builder: (controller) {
             if (isLoading) {
-              return Center(child: Lottie.asset('assets/other/sandglass.json'));
+              return const ZhLoading();
             }
             return SafeArea(
               top: false,

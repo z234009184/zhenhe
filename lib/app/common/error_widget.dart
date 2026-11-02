@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 
-import '../design/colors/color_font.dart';
+import '../design/components/zh_button.dart';
+import '../design/tokens/zh_colors.dart';
+import '../design/tokens/zh_metrics.dart';
+import '../design/tokens/zh_typography.dart';
 
 class ErrorAnimateWidget extends StatelessWidget {
   final VoidCallback? onPressed;
@@ -9,18 +11,40 @@ class ErrorAnimateWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = ZhColors.of(context);
     return Center(
-      child: InkWell(
-        onTap: onPressed,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(ZhSpace.md),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(child: Lottie.asset('assets/other/error.json')),
+            const Icon(
+              Icons.error_outline_rounded,
+              color: Colors.white,
+              size: ZhSpace.xxl,
+            ),
+            const SizedBox(height: ZhSpace.sm),
             Text(
-              '播放失败\n点击重试或更换片源',
-              style: AppTextStyle.bodyLarge.copyWith(fontWeight: FontWeight.bold),
+              '加载失败',
+              style: ZhTypography.body(colors).copyWith(color: Colors.white),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: ZhSpace.sm),
+            InkWell(
+              onTap: onPressed,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: ZhSpace.md),
+                child: Text(
+                  '点击重试或更换片源',
+                  style: ZhTypography.callout(
+                    colors,
+                  ).copyWith(color: Colors.white),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+            const SizedBox(height: ZhSpace.md),
+            ZhButton(label: '重试', onPressed: onPressed),
           ],
         ),
       ),
