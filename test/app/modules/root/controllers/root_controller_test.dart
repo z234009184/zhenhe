@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:zhenhe/app/modules/root/controllers/root_controller.dart';
 import 'package:zhenhe/app/modules/root/models/root_tab_destination.dart';
 import 'package:zhenhe/app/modules/root/views/root_view.dart';
+import 'package:zhenhe/app/design/components/zh_bottom_bar.dart';
 import 'package:zhenhe/app/design/components/zh_empty_state.dart';
 import 'package:zhenhe/app/modules/media/controllers/media_home_controller.dart';
 import 'package:zhenhe/app/modules/music_player/controllers/music_player_controller.dart';
@@ -97,8 +98,14 @@ void main() {
 
     expect(find.text('影视内容'), findsOneWidget);
     for (final label in ['影视', '短剧', '直播', '文音', '我的']) {
-      // 旧玻璃底栏会叠层渲染文字，T20 换为 ZhBottomBar 后由视图测试精确断言。
-      expect(find.text(label), findsWidgets, reason: label);
+      expect(
+        find.descendant(
+          of: find.byType(ZhBottomBar),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+        reason: label,
+      );
     }
   });
 

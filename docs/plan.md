@@ -262,6 +262,7 @@
 - [ ] **T20 根视图、底栏、侧栏与迷你播放条**（`gpt-6-astra` / `medium`；依赖 T19）
   - `root_view.dart`：删除音乐模式分支；手机用 `ZhBottomBar`，宽度 ≥ 600 用 `ZhSideRail`，≥ 900 `extended: true`（原 700 改为 900）；侧栏顶部保留应用 logo（点击 `onTapNotice`、长按 `onLongPressLogo`）；`_buildTabContent` 的媒体保留与切换遮罩逻辑不变，遮罩改用 `ZhLoading(message: '正在切换页面…')`。
   - 迷你播放条：`MusicPlayerController` 已注册且 `currentTrack != null` 且当前不在文音 Tab 的音乐分段时，在底栏上方（宽屏在内容区底部）显示 `MiniPlayerWidget`，点击调用 `RootController.openMusicFullPlayer()`；`MiniPlayerWidget` 新增可选 `VoidCallback? onOpen`（为空时保持 `controller.openFullPlayer`）。
+  - 实现约定：窄屏 `Scaffold(extendBody: true, bottomNavigationBar: Column(mainAxisSize: min, children: [迷你播放条（按条件）, ZhBottomBar]))`，使页面底部留白自动包含迷你播放条与底栏高度，列表内容不被遮挡；宽屏迷你播放条放在内容区（侧栏右侧）底部；迷你播放条的显隐条件在 `Obx` 中读取 `MusicPlayerController.currentTrack`、`RootController.currentIndex` 与 `MediaHomeController.segment`；旧的 `LiquidGlassBottomNavBar`、`AppGlassSideNavigationRail` 组件及其测试保留到批次 7 再删除。
   - 验收测试：`test/app/modules/root/views/root_view_test.dart`：窄屏显示 `ZhBottomBar` 五项、600 宽显示收起侧栏、900 宽展开侧栏；有当前曲目时在影视 Tab 显示迷你播放条且点击后切到文音；无曲目时不显示；直播切换遮罩显示「正在切换页面…」。
 
 - [ ] **T21 标题栏外壳、弹窗与原生工具栏移除**（`gpt-6-astra` / `medium`）
