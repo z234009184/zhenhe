@@ -322,9 +322,18 @@
 - [x] **T26 音乐列表页**（`gpt-6-astra` / `medium`）：`lib/app/modules/music_player/views/music_discover_view.dart`、`music_library_view.dart`、`music_download_view.dart`。验收测试：`test/app/modules/music_player/music_style_source_test.dart`；现有 music_player、media 测试保持通过。
   - 结果（2026-11-02，未打回）：改 3 个文件；全量 1183 项全部通过。
 
-### 批次 7
+### 批次 7：其余页面、依赖移除与规范收尾
 
-批次 6 后写计划，内容见规范 §5。
+**范围说明（Claude）**：弹幕颜色（用户自选的内容色）、扫码页（叠在相机画面上且二维码须白底）以及控制器中的内容数据颜色不套用品牌色；播放器相关仍不改。T19 后已无引用的 `MusicModeEntryCard`、`ReadingEntryCard` 及其 3 个测试删除。规则同批次 4。
+
+- [ ] **T27a 我的与设置相关页**（`gpt-6-astra` / `medium`）：`profile`（views、widgets）、`setting`、`account_security`、`privacy`、`privacy_security`、`about`、`vip`、`message`、`favorite`、`history`、`download_page` 的 views。验收测试：`test/app/modules/profile/profile_settings_style_source_test.dart`；现有相关测试保持通过。
+- [ ] **T27b 其余工具类页**：`timer`、`exception`、`unit_converter`、`webpage`、`super_webview`、`tool`、`vip_admin`、`data_center`、`app_lock`、`analytics`、`device_support` 的 views。
+- [ ] **T28 玻璃依赖移除**（`gpt-6-astra` / `xhigh`）：项目自有封装（`LiquidGlassBackButton`、`LiquidGlassButton`、`LiquidGlassSwitch`、`LiquidGlassWidget`、`LiquidGlassTabBar`、`AppGlass*`、`AppGlassNavigationScaffold` 的 `trailingAction` 类型等）保持对外接口、内部改用 `Zh` 组件；删除 `liquid_glass_widgets`、`adaptive_platform_ui` 依赖并 `pub get`；同步 iOS / macOS Pods 与 SPM、Linux / Windows 插件注册文件；三端构建验证。
+- [ ] **T29 规范收尾**（Claude）：删除 `docs/design/liquid_glass.md`，更新 `AGENTS.md` §15 指向 `zhenhe_design.md`。
+
+### 播放器与直播主页（待用户回来决定）
+
+播放器控件、短剧播放页、直播主页、音乐全屏播放器需真机验证，未改。
 
 ## 5b. 阶段 5
 
