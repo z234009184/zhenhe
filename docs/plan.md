@@ -315,9 +315,15 @@
 - [x] **T25 短剧目录与直播自定义源**（`gpt-6-astra` / `medium`）：`lib/app/modules/shortplay/views/shortplay_catalog_view.dart`、`shortplay_series_tile.dart`、`lib/app/modules/live/views/custom_live_resource.dart`。验收测试：`test/app/modules/shortplay/shortplay_style_source_test.dart`（上述三个文件源码检查）；现有 shortplay、live 测试保持通过。
   - 结果（2026-11-02，未打回）：改 3 个文件（净减约 30 行）；全量 1182 项全部通过。Codex 首次全量时历史服务测试偶发失败、复跑通过，与 `cast_service_test` 同属全量并发下的不稳定用例，待后续单独排查。
 
-### 批次 6–7
+### 批次 6：文音（音乐与阅读）
 
-批次 5 后逐批写计划，内容与顺序见规范 §5。
+**范围说明（Claude）**：音乐全屏播放器、歌词面板、播放控件叠在封面氛围背景上，白色控件属规范允许的「画面上的控件」，不改；阅读器 `reading_style.dart` 是用户可选的纸张主题（内容配色），`reading_page_transition.dart` 是翻页阴影，均不改。本批只改音乐列表页。规则同批次 4。
+
+- [ ] **T26 音乐列表页**（`gpt-6-astra` / `medium`）：`lib/app/modules/music_player/views/music_discover_view.dart`、`music_library_view.dart`、`music_download_view.dart`。验收测试：`test/app/modules/music_player/music_style_source_test.dart`；现有 music_player、media 测试保持通过。
+
+### 批次 7
+
+批次 6 后写计划，内容见规范 §5。
 
 ## 5b. 阶段 5
 
