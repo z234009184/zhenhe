@@ -37,7 +37,7 @@
 
 ## 8. 整体验证
 
-- [ ] 8.1 全量 `fvm flutter test --no-pub`、`fvm flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings` 0 error、`git diff --check`；Android / iOS 无签名 / macOS Debug 构建通过
+- [x] 8.1 全量 `fvm flutter test --no-pub`、`fvm flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings` 0 error、`git diff --check`；Android / iOS 无签名 / macOS Debug 构建通过
 - [ ] 8.2 iOS 27.0 模拟器与 macOS 走通完整链路：A 复制邀请码 → B 注册填码 → 管理员给 B 入账 → A 收到奖励 → B 兑换会员 → 会员资源可见；验证：截图与服务器端账目核对一致，用户设备验收
 - [ ] 8.3 上线前在管理后台确认最终套餐价格与邀请比例（替换占位值）
 
