@@ -92,8 +92,8 @@ class _UserDetailDialogState extends State<UserDetailDialog> {
                       Icon(
                         widget.user.gender == 0 ? Icons.female : Icons.male,
                         color: widget.user.gender == 0
-                            ? Colors.pink
-                            : Colors.blue,
+                            ? AppColors.primary
+                            : AppColors.primary,
                         size: 20,
                       ),
                       const SizedBox(width: 5),

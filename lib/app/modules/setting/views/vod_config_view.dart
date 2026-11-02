@@ -1,10 +1,10 @@
+import 'package:zhenhe/app/design/components/zh_icon_button.dart';
 import 'package:zhenhe/app/modules/setting/controllers/setting_controller.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
-import '../../../common/liquid_glass_widget.dart';
 import '../../../design/colors/color_font.dart' as AppTextStyle;
 import '../../../design/colors/app_colors.dart';
 
@@ -18,20 +18,28 @@ class VodConfigView extends GetView<SettingController> {
         backgroundColor: AppColors.background,
         navigationBar: CupertinoNavigationBar(
           backgroundColor: AppColors.background,
-          leading: const LiquidGlassBackButton(),
+          leading: Builder(
+            builder: (context) => (ModalRoute.of(context)?.canPop ?? false)
+                ? ZhIconButton(
+                    icon: Icons.arrow_back,
+                    tooltip: '返回',
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      Get.back();
+                    },
+                  )
+                : const SizedBox.shrink(),
+          ),
           middle: Text(
             '自定义视频源',
             style: AppTextStyle.AppTextStyle.headlineSmall.copyWith(
               fontWeight: FontWeight.bold,
             ),
           ),
-          trailing: LiquidGlassButton(
-            isNavigationAction: true,
-            semanticLabel: '添加播放源',
-            sfSymbol: 'plus',
-            iconSize: 20,
-            tint: AppColors.primary,
-            onTap: () {
+          trailing: ZhIconButton(
+            tooltip: '添加播放源',
+            size: 20,
+            onPressed: () {
               HapticFeedback.lightImpact();
               controller.showCustomVodConfigAlert();
             },
@@ -81,19 +89,15 @@ class VodConfigView extends GetView<SettingController> {
       margin: const EdgeInsets.all(15),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.primary.withOpacity(0.1),
-            AppColors.secondary.withOpacity(0.05),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.primary.withOpacity(0.2), width: 1),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.2),
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.1),
+            color: AppColors.primary.withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -107,7 +111,7 @@ class VodConfigView extends GetView<SettingController> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.2),
+                  color: AppColors.primary.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
@@ -176,7 +180,7 @@ class VodConfigView extends GetView<SettingController> {
                 border: Border.all(color: AppColors.divider, width: 1),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.textSecondary.withOpacity(0.1),
+                    color: AppColors.textSecondary.withValues(alpha: 0.1),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -199,14 +203,7 @@ class VodConfigView extends GetView<SettingController> {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                AppColors.primary.withOpacity(0.2),
-                                AppColors.secondary.withOpacity(0.1),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
+                            color: AppColors.cardBackground,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Icon(
@@ -261,7 +258,9 @@ class VodConfigView extends GetView<SettingController> {
                               child: Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primary.withOpacity(0.1),
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.1,
+                                  ),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Icon(
@@ -280,7 +279,7 @@ class VodConfigView extends GetView<SettingController> {
                               child: Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: AppColors.error.withOpacity(0.1),
+                                  color: AppColors.error.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Icon(
@@ -319,14 +318,7 @@ class VodConfigView extends GetView<SettingController> {
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.primary.withOpacity(0.2),
-                  AppColors.secondary.withOpacity(0.1),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: AppColors.cardBackground,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Icon(CupertinoIcons.tv, color: AppColors.primary, size: 40),

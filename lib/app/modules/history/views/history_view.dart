@@ -1,3 +1,4 @@
+import 'package:zhenhe/app/design/components/zh_icon_button.dart';
 import 'package:zhenhe/app/common/empty_widget.dart';
 import 'package:zhenhe/app/services/history_service.dart';
 import 'package:zhenhe/app/utils/toast_util.dart';
@@ -7,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../../app_session.dart';
-import '../../../common/liquid_glass_widget.dart';
 import '../../../common/cached_network_image_widget.dart';
 import '../../../data/movie_detail_entity.dart';
 import '../../../design/colors/app_colors.dart';
@@ -27,30 +27,40 @@ class HistoryView extends GetView<HistoryController> {
         backgroundColor: AppColors.background,
         elevation: 0,
         leadingWidth: 56,
-        leading: const Center(child: LiquidGlassBackButton()),
+        leading: Center(
+          child: Builder(
+            builder: (context) => (ModalRoute.of(context)?.canPop ?? false)
+                ? ZhIconButton(
+                    icon: Icons.arrow_back,
+                    tooltip: '返回',
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      Get.back();
+                    },
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
         actions: [
           GetBuilder<HistoryController>(
             builder: (controller) {
-              return LiquidGlassButton(
-                isNavigationAction: true,
-                semanticLabel: controller.isClearing ? '正在清空历史' : '清空历史',
-                sfSymbol: 'trash.fill',
+              return ZhIconButton(
+                tooltip: controller.isClearing ? '正在清空历史' : '清空历史',
                 icon: controller.isClearing
                     ? Icons.hourglass_top_rounded
                     : Icons.delete_sweep_rounded,
-                onTap: controller.historyList.isEmpty || controller.isClearing
+                onPressed:
+                    controller.historyList.isEmpty || controller.isClearing
                     ? null
                     : () => _showClearConfirm(controller),
               );
             },
           ),
           const SizedBox(width: 8),
-          LiquidGlassButton(
-            isNavigationAction: true,
-            semanticLabel: '观看分析',
-            sfSymbol: 'chart.bar.fill',
+          ZhIconButton(
+            tooltip: '观看分析',
             icon: Icons.bar_chart_rounded,
-            onTap: () {
+            onPressed: () {
               Get.toNamed(
                 '/analytics',
                 arguments: const {'historyAccessGranted': true},
@@ -250,7 +260,7 @@ class HistoryView extends GetView<HistoryController> {
             },
             style: IconButton.styleFrom(
               backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
+              foregroundColor: AppColors.white,
               minimumSize: const Size(42, 42),
             ),
             icon: const Icon(Icons.play_arrow_rounded, size: 26),
@@ -341,7 +351,7 @@ class HistoryView extends GetView<HistoryController> {
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05 * value),
+                    color: AppColors.mask.withValues(alpha: 0.05 * value),
                     blurRadius: 4 * value,
                     offset: Offset(0, 2 * value),
                   ),
@@ -437,7 +447,7 @@ class HistoryView extends GetView<HistoryController> {
                               },
                               style: IconButton.styleFrom(
                                 backgroundColor: AppColors.primary,
-                                foregroundColor: Colors.white,
+                                foregroundColor: AppColors.white,
                                 minimumSize: const Size(34, 34),
                                 padding: EdgeInsets.zero,
                               ),
@@ -547,7 +557,7 @@ class HistoryView extends GetView<HistoryController> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: AppColors.mask.withValues(alpha: 0.05),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),

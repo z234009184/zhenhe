@@ -221,15 +221,7 @@ class _PrimaryLibraryTile extends StatelessWidget {
       onTap: onTap,
       borderRadius: 20,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            color.withValues(alpha: 0.24),
-            color.withValues(alpha: 0.08),
-            AppColors.cardBackground.withValues(alpha: 0.72),
-          ],
-        ),
+        color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color.withValues(alpha: 0.22)),
       ),
@@ -425,14 +417,7 @@ class _ServiceGridTile extends StatelessWidget {
               width: 39,
               height: 39,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    item.color.withValues(alpha: 0.22),
-                    item.color.withValues(alpha: 0.08),
-                  ],
-                ),
+                color: AppColors.cardBackground,
                 borderRadius: BorderRadius.circular(13),
               ),
               child: Icon(item.icon, color: item.color, size: 21),
@@ -606,7 +591,7 @@ class _InteractiveSurface extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(borderRadius),
             mouseCursor: SystemMouseCursors.click,
-            hoverColor: Colors.white.withValues(alpha: 0.045),
+            hoverColor: AppColors.white.withValues(alpha: 0.045),
             focusColor: AppColors.primary.withValues(alpha: 0.08),
             child: child,
           ),

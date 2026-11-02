@@ -111,12 +111,12 @@ class _ProfileHeroContent extends StatelessWidget {
     final resolvedDescription = description.trim().isEmpty
         ? '暂无个人简介'
         : description.trim();
-    final primaryForeground = isDark ? Colors.white : AppColors.textPrimary;
+    final primaryForeground = isDark ? AppColors.white : AppColors.textPrimary;
     final secondaryForeground = isDark
-        ? Colors.white.withValues(alpha: 0.7)
+        ? AppColors.white.withValues(alpha: 0.7)
         : AppColors.textSecondary;
     final tertiaryForeground = isDark
-        ? Colors.white.withValues(alpha: 0.54)
+        ? AppColors.white.withValues(alpha: 0.54)
         : AppColors.textTertiary;
 
     return Row(
@@ -138,17 +138,10 @@ class _ProfileHeroContent extends StatelessWidget {
                   padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: isVip
-                          ? const [Color(0xFFFFE175), Color(0xFFFF9B3D)]
-                          : [
-                              Colors.white.withValues(alpha: 0.95),
-                              AppColors.primary.withValues(alpha: 0.78),
-                            ],
-                    ),
+                    color: AppColors.primary,
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.28),
+                        color: AppColors.mask.withValues(alpha: 0.28),
                         blurRadius: 18,
                         offset: const Offset(0, 8),
                       ),
@@ -250,20 +243,18 @@ class _VipStarBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFFD86F), Color(0xFFFF943D)],
-        ),
+        color: AppColors.primary,
         borderRadius: BorderRadius.circular(999),
       ),
       child: const Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.star_rounded, size: 11, color: Colors.white),
+          Icon(Icons.star_rounded, size: 11, color: AppColors.white),
           SizedBox(width: 2),
           Text(
             'VIP',
             style: TextStyle(
-              color: Colors.white,
+              color: AppColors.white,
               fontSize: 9,
               fontWeight: FontWeight.w800,
             ),
@@ -288,16 +279,16 @@ class _VipStatusPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: isVip
-            ? const Color(0xFFFFB448).withValues(alpha: 0.22)
+            ? AppColors.primary.withValues(alpha: 0.22)
             : isDark
-            ? Colors.white.withValues(alpha: 0.11)
+            ? AppColors.white.withValues(alpha: 0.11)
             : AppColors.textPrimary.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
           color: isVip
-              ? const Color(0xFFFFD16D).withValues(alpha: 0.46)
+              ? AppColors.primary.withValues(alpha: 0.46)
               : isDark
-              ? Colors.white.withValues(alpha: 0.17)
+              ? AppColors.white.withValues(alpha: 0.17)
               : AppColors.textPrimary.withValues(alpha: 0.12),
         ),
       ),
@@ -307,11 +298,9 @@ class _VipStatusPill extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: isVip
-              ? isDark
-                    ? const Color(0xFFFFE6AB)
-                    : const Color(0xFF7A4600)
+              ? AppColors.primary
               : isDark
-              ? Colors.white.withValues(alpha: 0.88)
+              ? AppColors.white.withValues(alpha: 0.88)
               : AppColors.textPrimary.withValues(alpha: 0.82),
           fontSize: 11,
           fontWeight: FontWeight.w700,
@@ -328,7 +317,7 @@ class _ProfileHeroLoading extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final placeholderColor = isDark
-        ? Colors.white.withValues(alpha: 0.13)
+        ? AppColors.white.withValues(alpha: 0.13)
         : AppColors.textPrimary.withValues(alpha: 0.1);
 
     return Row(
@@ -380,7 +369,7 @@ class _LoadingLine extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: isDark
-            ? Colors.white.withValues(alpha: 0.12)
+            ? AppColors.white.withValues(alpha: 0.12)
             : AppColors.textPrimary.withValues(alpha: 0.09),
         borderRadius: BorderRadius.circular(999),
       ),

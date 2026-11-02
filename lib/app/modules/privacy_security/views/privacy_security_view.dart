@@ -1,3 +1,4 @@
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
 import 'package:zhenhe/app/design/colors/app_colors.dart';
 import 'package:zhenhe/app/design/colors/color_font.dart' as AppTextStyle;
 import 'package:zhenhe/app/design/glass/app_glass_navigation_scaffold.dart';
@@ -6,7 +7,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../app_session.dart';
-import '../../../common/liquid_glass_widget.dart';
 import '../controllers/privacy_security_controller.dart';
 
 class PrivacySecurityView extends GetView<PrivacySecurityController> {
@@ -41,8 +41,8 @@ class PrivacySecurityView extends GetView<PrivacySecurityController> {
                       '密码保护',
                       style: AppTextStyle.AppTextStyle.bodyLarge,
                     ),
-                    trailing: LiquidGlassSwitch(
-                      activeColor: AppColors.primary,
+                    trailing: CupertinoSwitch(
+                      activeTrackColor: ZhColors.of(context).brand,
                       value: app.isPrivacyLockEnabled.value,
                       onChanged: (isOn) => controller.togglePrivacyLock(isOn),
                     ),
@@ -61,12 +61,12 @@ class PrivacySecurityView extends GetView<PrivacySecurityController> {
                       ignoring: !app.isPrivacyLockEnabled.value,
                       child: Opacity(
                         opacity: app.isPrivacyLockEnabled.value ? 1 : 0.5,
-                        child: LiquidGlassSwitch(
-                          activeColor: AppColors.primary,
+                        child: CupertinoSwitch(
+                          activeTrackColor: ZhColors.of(context).brand,
                           value: app.isRequireLockOnLaunch.value,
-                          enabled: app.isPrivacyLockEnabled.value,
-                          onChanged: (isOn) =>
-                              controller.toggleRequireOnLaunch(isOn),
+                          onChanged: app.isPrivacyLockEnabled.value
+                              ? (isOn) => controller.toggleRequireOnLaunch(isOn)
+                              : null,
                         ),
                       ),
                     ),
@@ -85,12 +85,13 @@ class PrivacySecurityView extends GetView<PrivacySecurityController> {
                       ignoring: !app.isPrivacyLockEnabled.value,
                       child: Opacity(
                         opacity: app.isPrivacyLockEnabled.value ? 1 : 0.5,
-                        child: LiquidGlassSwitch(
-                          activeColor: AppColors.primary,
+                        child: CupertinoSwitch(
+                          activeTrackColor: ZhColors.of(context).brand,
                           value: app.isRequireLockOnHistory.value,
-                          enabled: app.isPrivacyLockEnabled.value,
-                          onChanged: (isOn) =>
-                              controller.toggleRequireOnHistory(isOn),
+                          onChanged: app.isPrivacyLockEnabled.value
+                              ? (isOn) =>
+                                    controller.toggleRequireOnHistory(isOn)
+                              : null,
                         ),
                       ),
                     ),

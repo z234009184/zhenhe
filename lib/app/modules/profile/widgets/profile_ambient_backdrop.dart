@@ -1,3 +1,4 @@
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
 import 'package:flutter/material.dart';
 
 import '../../../common/power_aware_lottie.dart';
@@ -14,30 +15,11 @@ class ProfileAmbientBackdrop extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final highContrast = MediaQuery.highContrastOf(context);
     final primary = AppColors.primary;
-    final secondary = AppColors.secondary;
 
     return IgnorePointer(
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: hero
-                ? [
-                    Color.lerp(primary, const Color(0xFF17122D), 0.52)!,
-                    Color.lerp(primary, const Color(0xFF33205B), 0.46)!,
-                    Color.lerp(secondary, const Color(0xFF7A285E), 0.68)!,
-                  ]
-                : [
-                    AppColors.background,
-                    Color.lerp(
-                      AppColors.background,
-                      primary,
-                      isDark ? 0.08 : 0.045,
-                    )!,
-                    AppColors.background,
-                  ],
-          ),
+          color: hero ? AppColors.surface : AppColors.background,
         ),
         child: hero
             ? Stack(
@@ -51,7 +33,7 @@ class ProfileAmbientBackdrop extends StatelessWidget {
                     fit: BoxFit.cover,
                   ),
                   if (highContrast)
-                    ColoredBox(color: Colors.black.withValues(alpha: 0.18)),
+                    ColoredBox(color: AppColors.mask.withValues(alpha: 0.18)),
                   Align(
                     alignment: Alignment.bottomCenter,
                     child: Container(
@@ -62,7 +44,7 @@ class ProfileAmbientBackdrop extends StatelessWidget {
                           end: Alignment.bottomCenter,
                           colors: [
                             Colors.transparent,
-                            Colors.black.withValues(alpha: 0.2),
+                            ZhColors.of(context).scrim.withValues(alpha: 0.2),
                           ],
                         ),
                       ),
@@ -88,7 +70,7 @@ class ProfileAmbientBackdrop extends StatelessWidget {
                     left: -160,
                     child: _SoftOrb(
                       size: 340,
-                      color: const Color(0xFFCF4B9B).withValues(alpha: 0.045),
+                      color: AppColors.primary.withValues(alpha: 0.045),
                     ),
                   ),
                 ],

@@ -1,3 +1,4 @@
+import 'package:zhenhe/app/design/components/zh_icon_button.dart';
 import 'package:zhenhe/app/common/loading_widget.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +12,6 @@ import '../../../data/movie_detail_entity.dart';
 import '../../../data/favorite_record.dart';
 import '../../../design/colors/app_colors.dart';
 import '../../../design/typography/app_text_styles.dart';
-import '../../../common/liquid_glass_widget.dart';
 import '../controllers/favorite_controller.dart';
 
 class FavoriteView extends GetView<FavoriteController> {
@@ -26,17 +26,29 @@ class FavoriteView extends GetView<FavoriteController> {
         backgroundColor: AppColors.background,
         elevation: 0,
         leadingWidth: 56,
-        leading: const Center(child: LiquidGlassBackButton()),
+        leading: Center(
+          child: Builder(
+            builder: (context) => (ModalRoute.of(context)?.canPop ?? false)
+                ? ZhIconButton(
+                    icon: Icons.arrow_back,
+                    tooltip: '返回',
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      Get.back();
+                    },
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
         actions: [
           GetBuilder<FavoriteController>(
-            builder: (controller) => LiquidGlassButton(
-              isNavigationAction: true,
-              semanticLabel: controller.isClearing ? '正在清空收藏' : '清空全部收藏',
-              sfSymbol: 'trash.fill',
+            builder: (controller) => ZhIconButton(
+              tooltip: controller.isClearing ? '正在清空收藏' : '清空全部收藏',
               icon: controller.isClearing
                   ? Icons.hourglass_top_rounded
                   : CupertinoIcons.trash_fill,
-              onTap: controller.favoriteList.isEmpty || controller.isClearing
+              onPressed:
+                  controller.favoriteList.isEmpty || controller.isClearing
                   ? null
                   : () => _showClearConfirm(controller),
             ),
@@ -191,7 +203,9 @@ class FavoriteView extends GetView<FavoriteController> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.labelMedium.copyWith(
-                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                    color: isSelected
+                        ? AppColors.white
+                        : AppColors.textSecondary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -252,7 +266,7 @@ class FavoriteView extends GetView<FavoriteController> {
             selectedColor: AppColors.primary,
             backgroundColor: AppColors.cardBackground,
             labelStyle: AppTextStyles.labelMedium.copyWith(
-              color: selected ? Colors.white : AppColors.textSecondary,
+              color: selected ? AppColors.white : AppColors.textSecondary,
               fontWeight: FontWeight.w700,
             ),
             side: BorderSide(
@@ -334,7 +348,7 @@ class FavoriteView extends GetView<FavoriteController> {
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05 * value),
+                    color: AppColors.mask.withValues(alpha: 0.05 * value),
                     blurRadius: 4 * value,
                     offset: Offset(0, 2 * value),
                   ),
@@ -524,7 +538,7 @@ class FavoriteView extends GetView<FavoriteController> {
                   ? AppColors.primary
                   : AppColors.textSecondary.withValues(alpha: 0.12),
               foregroundColor: canContinue
-                  ? Colors.white
+                  ? AppColors.white
                   : AppColors.textSecondary,
               minimumSize: const Size(38, 38),
             ),

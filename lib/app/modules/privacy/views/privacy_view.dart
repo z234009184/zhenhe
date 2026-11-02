@@ -1,6 +1,7 @@
+import 'package:flutter/services.dart';
+import 'package:zhenhe/app/design/components/zh_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../common/liquid_glass_widget.dart';
 import '../../../design/colors/color_font.dart';
 import '../../../design/theme/theme_manager.dart';
 import '../controllers/privacy_controller.dart';
@@ -39,36 +40,38 @@ class PrivacyView extends GetView<PrivacyController> {
       pinned: true,
       backgroundColor: AppColors.primary,
       leadingWidth: 56,
-      leading: const Center(child: LiquidGlassBackButton(color: Colors.white)),
+      leading: Center(
+        child: Builder(
+          builder: (context) => (ModalRoute.of(context)?.canPop ?? false)
+              ? ZhIconButton(
+                  icon: Icons.arrow_back,
+                  tooltip: '返回',
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    Get.back();
+                  },
+                )
+              : const SizedBox.shrink(),
+        ),
+      ),
       flexibleSpace: FlexibleSpaceBar(
         titlePadding: const EdgeInsets.only(bottom: 16),
         centerTitle: true,
         title: Text(
           '用户协议',
-          style: AppTextStyle.headlineSmall.copyWith(color: Colors.white),
+          style: AppTextStyle.headlineSmall.copyWith(color: AppColors.white),
         ),
         background: Stack(
           fit: StackFit.expand,
           children: [
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppColors.primary,
-                    AppColors.primary.withOpacity(0.8),
-                  ],
-                ),
-              ),
-            ),
+            Container(decoration: BoxDecoration(color: AppColors.primary)),
             Positioned(
               right: -50,
               bottom: -50,
               child: Icon(
                 Icons.security_rounded,
                 size: 200,
-                color: Colors.white.withOpacity(0.1),
+                color: AppColors.white.withValues(alpha: 0.1),
               ),
             ),
             Positioned(
@@ -77,7 +80,7 @@ class PrivacyView extends GetView<PrivacyController> {
               child: Icon(
                 Icons.gpp_good_rounded,
                 size: 80,
-                color: Colors.white.withOpacity(0.8),
+                color: AppColors.white.withValues(alpha: 0.8),
               ),
             ),
           ],
@@ -92,7 +95,10 @@ class PrivacyView extends GetView<PrivacyController> {
       margin: const EdgeInsets.only(bottom: 20),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: AppColors.divider.withOpacity(0.5), width: 1),
+        side: BorderSide(
+          color: AppColors.divider.withValues(alpha: 0.5),
+          width: 1,
+        ),
       ),
       color: AppColors.cardBackground,
       child: Padding(

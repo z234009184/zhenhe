@@ -1,3 +1,4 @@
+import 'package:zhenhe/app/design/components/zh_icon_button.dart';
 import 'package:avatar_plus/avatar_plus.dart';
 import 'package:zhenhe/app/common/cached_network_image_widget.dart';
 import 'package:zhenhe/app/design/colors/app_colors.dart';
@@ -8,7 +9,6 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../../app_session.dart';
-import '../../../common/liquid_glass_widget.dart';
 import '../../../routes/app_pages.dart';
 import '../../../services/vip_service.dart';
 import '../controllers/profile_controller.dart';
@@ -47,7 +47,21 @@ class ProfileView extends GetView<ProfileController> {
                       elevation: 0,
                       scrolledUnderElevation: 0,
                       leadingWidth: 56,
-                      leading: const Center(child: LiquidGlassBackButton()),
+                      leading: Center(
+                        child: Builder(
+                          builder: (context) =>
+                              (ModalRoute.of(context)?.canPop ?? false)
+                              ? ZhIconButton(
+                                  icon: Icons.arrow_back,
+                                  tooltip: '返回',
+                                  onPressed: () {
+                                    HapticFeedback.lightImpact();
+                                    Get.back();
+                                  },
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ),
                       actions: _buildAppBarActions(),
                       expandedHeight: 278,
                       collapsedHeight: 80,
@@ -176,12 +190,10 @@ class ProfileView extends GetView<ProfileController> {
   }) {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: LiquidGlassButton(
-        isNavigationAction: true,
-        semanticLabel: semanticLabel,
-        sfSymbol: sfSymbol,
+      child: ZhIconButton(
+        tooltip: semanticLabel,
         icon: icon,
-        onTap: onPressed,
+        onPressed: onPressed,
       ),
     );
   }
@@ -215,14 +227,14 @@ class ProfileView extends GetView<ProfileController> {
         icon: Icons.share_rounded,
         title: '分享好友',
         subtitle: '推荐给更多朋友使用',
-        color: const Color(0xFF8D5CF6),
+        color: AppColors.primary,
         onTap: controller.onTapShare,
       ),
       ProfileServiceItem(
         icon: Icons.language_rounded,
         title: '官网地址',
         subtitle: '访问帧盒文音官方网站',
-        color: const Color(0xFF4A8DF6),
+        color: AppColors.primary,
         onTap: controller.onTapOfficialWeb,
       ),
       if (!GetPlatform.isWeb)

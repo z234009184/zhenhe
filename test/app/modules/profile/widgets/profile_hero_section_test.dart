@@ -3,6 +3,7 @@ import 'package:zhenhe/app/design/theme/theme_manager.dart';
 import 'package:zhenhe/app/modules/profile/widgets/profile_hero_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -103,7 +104,7 @@ void main() {
     expect(vipPrompt.style?.color, Colors.white.withValues(alpha: 0.88));
   });
 
-  testWidgets('白天模式 VIP 状态使用深色金色文字', (tester) async {
+  testWidgets('白天模式 VIP 状态使用品牌色文字', (tester) async {
     await _pumpHero(
       tester,
       brightness: Brightness.light,
@@ -112,7 +113,7 @@ void main() {
     );
 
     final vipStatus = tester.widget<Text>(find.text('VIP 会员 · 剩余 8 天'));
-    expect(vipStatus.style?.color, const Color(0xFF7A4600));
+    expect(vipStatus.style?.color, ZhColors.light.brand);
   });
 
   testWidgets('白天模式加载占位使用深色低透明度前景', (tester) async {

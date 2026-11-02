@@ -1,8 +1,8 @@
+import 'package:zhenhe/app/design/components/zh_icon_button.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import '../../../common/liquid_glass_widget.dart';
 
 import '../../../utils/downloader/download_manager.dart';
 import '../../../common/empty_widget.dart';
@@ -27,14 +27,25 @@ class DownloadPageView extends GetView<DownloadPageController> {
         backgroundColor: AppColors.background,
         elevation: 0,
         leadingWidth: 56,
-        leading: const Center(child: LiquidGlassBackButton()),
+        leading: Center(
+          child: Builder(
+            builder: (context) => (ModalRoute.of(context)?.canPop ?? false)
+                ? ZhIconButton(
+                    icon: Icons.arrow_back,
+                    tooltip: '返回',
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      Get.back();
+                    },
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
         actions: [
-          LiquidGlassButton(
-            isNavigationAction: true,
-            semanticLabel: '删除全部下载',
-            sfSymbol: 'trash.fill',
+          ZhIconButton(
+            tooltip: '删除全部下载',
             icon: CupertinoIcons.trash_fill,
-            onTap: controller.deleteAllDownloads,
+            onPressed: controller.deleteAllDownloads,
           ),
           const SizedBox(width: 8),
         ],
@@ -197,7 +208,7 @@ class DownloadPageView extends GetView<DownloadPageController> {
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.labelMedium.copyWith(
                       color: isSelected
-                          ? Colors.white
+                          ? AppColors.white
                           : AppColors.textSecondary,
                       fontWeight: FontWeight.w700,
                     ),
@@ -360,10 +371,10 @@ class DownloadPageView extends GetView<DownloadPageController> {
                             controller.toggleGroup(group);
                           }
                         },
-                        icon: const Icon(
+                        icon: Icon(
                           CupertinoIcons.play_circle_fill,
                           size: 21,
-                          color: Colors.green,
+                          color: AppColors.success,
                         ),
                       ),
                     IconButton(
@@ -450,7 +461,7 @@ class DownloadPageView extends GetView<DownloadPageController> {
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05 * value),
+                    color: AppColors.mask.withValues(alpha: 0.05 * value),
                     blurRadius: 4 * value,
                     offset: Offset(0, 2 * value),
                   ),
@@ -672,16 +683,16 @@ class DownloadPageView extends GetView<DownloadPageController> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.red.withValues(alpha: 0.08),
+        color: AppColors.error.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(7),
-        border: Border.all(color: Colors.red.withValues(alpha: 0.18)),
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.18)),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             CupertinoIcons.exclamationmark_circle,
             size: 14,
-            color: Colors.red,
+            color: AppColors.error,
           ),
           const SizedBox(width: 5),
           Expanded(
@@ -690,7 +701,7 @@ class DownloadPageView extends GetView<DownloadPageController> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.bodySmall.copyWith(
-                color: Colors.red,
+                color: AppColors.error,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -726,7 +737,7 @@ class DownloadPageView extends GetView<DownloadPageController> {
       case DownloadStatus.downloading:
         return Container(
           decoration: BoxDecoration(
-            color: Colors.orange.withValues(alpha: 0.1),
+            color: AppColors.warning.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: IconButton(
@@ -735,9 +746,9 @@ class DownloadPageView extends GetView<DownloadPageController> {
               HapticFeedback.lightImpact();
               controller.pauseDownload(task);
             },
-            icon: const Icon(
+            icon: Icon(
               CupertinoIcons.pause_circle,
-              color: Colors.orange,
+              color: AppColors.warning,
               size: 20,
             ),
           ),
@@ -766,7 +777,7 @@ class DownloadPageView extends GetView<DownloadPageController> {
       case DownloadStatus.completed:
         return Container(
           decoration: BoxDecoration(
-            color: Colors.green.withValues(alpha: 0.1),
+            color: AppColors.success.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: IconButton(
@@ -775,9 +786,9 @@ class DownloadPageView extends GetView<DownloadPageController> {
               HapticFeedback.lightImpact();
               controller.jumpToVideoDetail(task);
             },
-            icon: const Icon(
+            icon: Icon(
               CupertinoIcons.play_circle,
-              color: Colors.green,
+              color: AppColors.success,
               size: 20,
             ),
           ),
@@ -786,7 +797,7 @@ class DownloadPageView extends GetView<DownloadPageController> {
       case DownloadStatus.failed:
         return Container(
           decoration: BoxDecoration(
-            color: Colors.red.withValues(alpha: 0.1),
+            color: AppColors.error.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: IconButton(
@@ -795,9 +806,9 @@ class DownloadPageView extends GetView<DownloadPageController> {
               HapticFeedback.lightImpact();
               controller.startDownload(task);
             },
-            icon: const Icon(
+            icon: Icon(
               CupertinoIcons.refresh,
-              color: Colors.red,
+              color: AppColors.error,
               size: 20,
             ),
           ),
@@ -808,16 +819,16 @@ class DownloadPageView extends GetView<DownloadPageController> {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: Colors.amber.withValues(alpha: 0.1),
+            color: AppColors.warning.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Center(
+          child: Center(
             child: SizedBox(
               width: 20,
               height: 20,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.amber),
+                valueColor: AlwaysStoppedAnimation<Color>(AppColors.warning),
               ),
             ),
           ),

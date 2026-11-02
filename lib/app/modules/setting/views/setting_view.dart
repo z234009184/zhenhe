@@ -1,3 +1,6 @@
+import 'package:flutter/services.dart';
+import 'package:zhenhe/app/design/components/zh_icon_button.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
 import 'package:zhenhe/app/design/colors/color_font.dart' as app_text_style;
 import 'package:zhenhe/app/design/colors/app_colors.dart';
 import 'package:zhenhe/app/design/theme/theme_manager.dart';
@@ -7,7 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../app_session.dart';
-import '../../../common/liquid_glass_widget.dart';
 import '../../../routes/app_pages.dart';
 import '../../../utils/app_constants.dart';
 import '../controllers/setting_controller.dart';
@@ -24,7 +26,18 @@ class SettingView extends GetView<SettingController> {
             backgroundColor: AppColors.background,
             navigationBar: CupertinoNavigationBar(
               backgroundColor: AppColors.background,
-              leading: const LiquidGlassBackButton(),
+              leading: Builder(
+                builder: (context) => (ModalRoute.of(context)?.canPop ?? false)
+                    ? ZhIconButton(
+                        icon: Icons.arrow_back,
+                        tooltip: '返回',
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                          Get.back();
+                        },
+                      )
+                    : const SizedBox.shrink(),
+              ),
               middle: Text(
                 '设置',
                 style: app_text_style.AppTextStyle.headlineSmall.copyWith(
@@ -483,10 +496,12 @@ class SettingView extends GetView<SettingController> {
       backgroundColor: AppColors.cardBackground,
       leading: Icon(icon, color: iconColor),
       title: Text(title, style: app_text_style.AppTextStyle.bodyLarge),
-      trailing: LiquidGlassSwitch(
-        activeColor: AppColors.primary,
-        value: value,
-        onChanged: onChanged,
+      trailing: Builder(
+        builder: (context) => CupertinoSwitch(
+          activeTrackColor: ZhColors.of(context).brand,
+          value: value,
+          onChanged: onChanged,
+        ),
       ),
     );
   }

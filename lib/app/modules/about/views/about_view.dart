@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
+import 'package:zhenhe/app/design/components/zh_icon_button.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../design/colors/color_font.dart';
 import '../../../design/theme/theme_manager.dart';
-import '../../../common/liquid_glass_widget.dart';
 import '../../../common/power_aware_lottie.dart';
 import '../controllers/about_controller.dart';
 
@@ -15,7 +17,7 @@ class AboutView extends GetView<AboutController> {
       backgroundColor: AppColors.background,
       body: CustomScrollView(
         slivers: [
-          _buildSliverAppBar(),
+          _buildSliverAppBar(context),
           SliverToBoxAdapter(
             child: AnimatedBuilder(
               animation: controller.fadeAnimation,
@@ -44,7 +46,7 @@ class AboutView extends GetView<AboutController> {
     );
   }
 
-  Widget _buildSliverAppBar() {
+  Widget _buildSliverAppBar(BuildContext context) {
     return SliverAppBar(
       systemOverlayStyle: ThemeManager.systemUiOverlayStyle,
       expandedHeight: 320,
@@ -52,14 +54,27 @@ class AboutView extends GetView<AboutController> {
       backgroundColor: Colors.transparent,
       elevation: 0,
       leadingWidth: 56,
-      leading: const Center(child: LiquidGlassBackButton()),
+      leading: Center(
+        child: Builder(
+          builder: (context) => (ModalRoute.of(context)?.canPop ?? false)
+              ? ZhIconButton(
+                  icon: Icons.arrow_back,
+                  tooltip: '返回',
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    Get.back();
+                  },
+                )
+              : const SizedBox.shrink(),
+        ),
+      ),
       flexibleSpace: FlexibleSpaceBar(
         titlePadding: const EdgeInsets.only(bottom: 16),
         centerTitle: true,
         title: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           decoration: BoxDecoration(
-            color: AppColors.cardBackground.withOpacity(0.8),
+            color: AppColors.cardBackground.withValues(alpha: 0.8),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
@@ -89,8 +104,8 @@ class AboutView extends GetView<AboutController> {
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.transparent,
-                    AppColors.background.withOpacity(0.3),
-                    AppColors.background.withOpacity(0.8),
+                    ZhColors.of(context).scrim.withValues(alpha: 0.3),
+                    ZhColors.of(context).scrim.withValues(alpha: 0.8),
                   ],
                   stops: const [0.5, 0.8, 1.0],
                 ),
@@ -112,22 +127,15 @@ class AboutView extends GetView<AboutController> {
             margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.primary.withOpacity(0.1),
-                  AppColors.secondary.withOpacity(0.05),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: AppColors.cardBackground,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: AppColors.primary.withOpacity(0.2),
+                color: AppColors.primary.withValues(alpha: 0.2),
                 width: 2,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withOpacity(0.1),
+                  color: AppColors.primary.withValues(alpha: 0.1),
                   blurRadius: 20,
                   offset: const Offset(0, 10),
                 ),
@@ -140,18 +148,11 @@ class AboutView extends GetView<AboutController> {
                   width: 100,
                   height: 100,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        AppColors.primary,
-                        AppColors.primary.withOpacity(0.7),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    color: AppColors.cardBackground,
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withOpacity(0.3),
+                        color: AppColors.primary.withValues(alpha: 0.3),
                         blurRadius: 15,
                         offset: const Offset(0, 5),
                       ),
@@ -193,10 +194,10 @@ class AboutView extends GetView<AboutController> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.success.withOpacity(0.1),
+                    color: AppColors.success.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: AppColors.success.withOpacity(0.3),
+                      color: AppColors.success.withValues(alpha: 0.3),
                       width: 1,
                     ),
                   ),
@@ -236,7 +237,7 @@ class AboutView extends GetView<AboutController> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: AppColors.mask.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -328,17 +329,10 @@ class AboutView extends GetView<AboutController> {
           child: Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  feature.color.withOpacity(0.1),
-                  feature.color.withOpacity(0.05),
-                ],
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-              ),
+              color: AppColors.cardBackground,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: feature.color.withOpacity(0.3),
+                color: feature.color.withValues(alpha: 0.3),
                 width: 1.5,
               ),
             ),
@@ -348,7 +342,7 @@ class AboutView extends GetView<AboutController> {
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(
-                    color: feature.color.withOpacity(0.2),
+                    color: feature.color.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Icon(feature.icon, color: feature.color, size: 32),
@@ -388,14 +382,7 @@ class AboutView extends GetView<AboutController> {
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.primary.withOpacity(0.05),
-            AppColors.secondary.withOpacity(0.03),
-          ],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
+        color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -403,7 +390,7 @@ class AboutView extends GetView<AboutController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.favorite_rounded, color: Colors.red, size: 20),
+              Icon(Icons.favorite_rounded, color: AppColors.error, size: 20),
               const SizedBox(width: 8),
               Text(
                 '要开心呐, 即使有一天我不在了.',
@@ -412,7 +399,7 @@ class AboutView extends GetView<AboutController> {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(Icons.favorite_rounded, color: Colors.red, size: 20),
+              Icon(Icons.favorite_rounded, color: AppColors.error, size: 20),
             ],
           ),
           const SizedBox(height: 12),

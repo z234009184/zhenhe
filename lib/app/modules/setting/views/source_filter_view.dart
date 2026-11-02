@@ -1,3 +1,5 @@
+import 'package:zhenhe/app/design/components/zh_icon_button.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,7 +10,6 @@ import '../../../design/colors/app_colors.dart';
 import '../../../design/colors/color_font.dart' as app_text_style;
 import '../../../data/video_source_entity.dart';
 import '../../../../app_session.dart';
-import '../../../common/liquid_glass_widget.dart';
 import '../controllers/setting_controller.dart';
 
 class SourceFilterView extends StatefulWidget {
@@ -138,7 +139,18 @@ class _SourceFilterViewState extends State<SourceFilterView> {
         backgroundColor: AppColors.background,
         navigationBar: CupertinoNavigationBar(
           backgroundColor: AppColors.background,
-          leading: const LiquidGlassBackButton(),
+          leading: Builder(
+            builder: (context) => (ModalRoute.of(context)?.canPop ?? false)
+                ? ZhIconButton(
+                    icon: Icons.arrow_back,
+                    tooltip: '返回',
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      Get.back();
+                    },
+                  )
+                : const SizedBox.shrink(),
+          ),
           middle: Text(
             '影视源管理',
             style: app_text_style.AppTextStyle.headlineSmall.copyWith(
@@ -148,30 +160,20 @@ class _SourceFilterViewState extends State<SourceFilterView> {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              LiquidGlassButton(
-                isNavigationAction: true,
-                semanticLabel: '添加播放源',
-                sfSymbol: 'plus',
+              ZhIconButton(
+                tooltip: '添加播放源',
                 icon: CupertinoIcons.add,
-                iconSize: 17,
-                minimumSize: const Size(34, 34),
-                borderRadius: 12,
-                tint: AppColors.primary,
-                onTap: () {
+                size: 17,
+                onPressed: () {
                   controller.showCustomVodConfigAlert();
                 },
               ),
               const SizedBox(width: 8),
-              LiquidGlassButton(
-                isNavigationAction: true,
-                semanticLabel: '更多播放源操作',
-                sfSymbol: 'ellipsis',
+              ZhIconButton(
+                tooltip: '更多播放源操作',
                 icon: CupertinoIcons.ellipsis,
-                iconSize: 17,
-                minimumSize: const Size(34, 34),
-                borderRadius: 12,
-                tint: AppColors.primary,
-                onTap: () {
+                size: 17,
+                onPressed: () {
                   _showActionSheet();
                 },
               ),
@@ -390,19 +392,7 @@ class _SourceFilterViewState extends State<SourceFilterView> {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: isEnabled
-                          ? [
-                              AppColors.primary.withValues(alpha: 0.2),
-                              AppColors.secondary.withValues(alpha: 0.1),
-                            ]
-                          : [
-                              AppColors.textSecondary.withValues(alpha: 0.1),
-                              AppColors.textSecondary.withValues(alpha: 0.05),
-                            ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    color: AppColors.cardBackground,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
@@ -499,13 +489,13 @@ class _SourceFilterViewState extends State<SourceFilterView> {
                 ],
 
                 // 开关
-                LiquidGlassSwitch(
+                CupertinoSwitch(
                   value: isEnabled,
                   onChanged: (value) {
                     HapticFeedback.lightImpact();
                     _toggleSource(source.url);
                   },
-                  activeColor: AppColors.primary,
+                  activeTrackColor: ZhColors.of(context).brand,
                 ),
               ],
             ),
@@ -599,14 +589,7 @@ class _SourceFilterViewState extends State<SourceFilterView> {
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.primary.withValues(alpha: 0.2),
-                  AppColors.secondary.withValues(alpha: 0.1),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: AppColors.cardBackground,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Icon(CupertinoIcons.tv, color: AppColors.primary, size: 40),

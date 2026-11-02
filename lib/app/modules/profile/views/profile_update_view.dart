@@ -1,3 +1,4 @@
+import 'package:zhenhe/app/design/components/zh_icon_button.dart';
 import 'package:avatar_plus/avatar_plus.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:zhenhe/app/common/InputFormatter.dart';
@@ -10,7 +11,6 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../design/theme/theme_manager.dart';
-import '../../../common/liquid_glass_widget.dart';
 import '../../../common/power_aware_lottie.dart';
 
 class ProfileUpdateView extends GetView<ProfileController> {
@@ -50,20 +50,24 @@ class ProfileUpdateView extends GetView<ProfileController> {
                     pinned: true,
                     expandedHeight: 120,
                     leadingWidth: 56,
-                    leading: const Center(child: LiquidGlassBackButton()),
+                    leading: Center(
+                      child: Builder(
+                        builder: (context) =>
+                            (ModalRoute.of(context)?.canPop ?? false)
+                            ? ZhIconButton(
+                                icon: Icons.arrow_back,
+                                tooltip: '返回',
+                                onPressed: () {
+                                  HapticFeedback.lightImpact();
+                                  Get.back();
+                                },
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ),
                     flexibleSpace: FlexibleSpaceBar(
                       background: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              AppColors.primary.withValues(alpha: 0.8),
-                              AppColors.primary.withValues(alpha: 0.6),
-                              AppColors.secondary.withValues(alpha: 0.4),
-                            ],
-                          ),
-                        ),
+                        decoration: BoxDecoration(color: AppColors.primary),
                       ),
                       title: Container(
                         padding: const EdgeInsets.symmetric(
@@ -321,7 +325,7 @@ class ProfileUpdateView extends GetView<ProfileController> {
                         icon: Icons.female_rounded,
                         label: '女性',
                         isSelected: controller.userProfile?.gender == 0,
-                        color: Colors.pink,
+                        color: AppColors.primary,
                         onTap: () {
                           HapticFeedback.lightImpact();
                           controller.onTapGender(0);
@@ -736,12 +740,7 @@ class ProfileUpdateView extends GetView<ProfileController> {
               width: double.infinity,
               height: 56,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.primary,
-                    AppColors.primary.withValues(alpha: 0.8),
-                  ],
-                ),
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(

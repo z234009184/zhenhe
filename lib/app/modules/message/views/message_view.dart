@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:zhenhe/app/design/components/zh_icon_button.dart';
 import 'package:zhenhe/app/common/cached_network_image_widget.dart';
 import 'package:zhenhe/app/data/user_profile_entity.dart';
 import 'package:zhenhe/app/design/colors/color_font.dart';
@@ -7,7 +9,6 @@ import 'package:get/get.dart';
 
 import '../controllers/message_controller.dart';
 import 'user_detail_dialog.dart';
-import '../../../common/liquid_glass_widget.dart';
 
 class MessageView extends GetView<MessageController> {
   const MessageView({super.key});
@@ -27,14 +28,25 @@ class MessageView extends GetView<MessageController> {
         elevation: 0,
         backgroundColor: AppColors.background,
         leadingWidth: 56,
-        leading: const Center(child: LiquidGlassBackButton()),
+        leading: Center(
+          child: Builder(
+            builder: (context) => (ModalRoute.of(context)?.canPop ?? false)
+                ? ZhIconButton(
+                    icon: Icons.arrow_back,
+                    tooltip: '返回',
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      Get.back();
+                    },
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
         actions: [
-          LiquidGlassButton(
-            isNavigationAction: true,
-            semanticLabel: '刷新用户列表',
-            sfSymbol: 'arrow.clockwise',
+          ZhIconButton(
+            tooltip: '刷新用户列表',
             icon: Icons.refresh_rounded,
-            onTap: () => controller.refreshUserList(),
+            onPressed: () => controller.refreshUserList(),
           ),
           const SizedBox(width: 16),
         ],
@@ -42,15 +54,18 @@ class MessageView extends GetView<MessageController> {
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CircularProgressIndicator(color: Colors.white),
+                  CircularProgressIndicator(color: AppColors.textPrimary),
                   SizedBox(height: 16),
                   Text(
                     '正在加载用户列表...',
-                    style: TextStyle(color: Colors.white70, fontSize: 14),
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 14,
+                    ),
                   ),
                 ],
               ),
@@ -62,16 +77,26 @@ class MessageView extends GetView<MessageController> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.people_outline, size: 64, color: Colors.white38),
+                  Icon(
+                    Icons.people_outline,
+                    size: 64,
+                    color: AppColors.textTertiary,
+                  ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     '暂无用户',
-                    style: TextStyle(color: Colors.white, fontSize: 16),
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 16,
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     '下拉刷新或点击右上角刷新按钮',
-                    style: TextStyle(color: Colors.white54, fontSize: 12),
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton.icon(
@@ -79,8 +104,8 @@ class MessageView extends GetView<MessageController> {
                     icon: const Icon(Icons.refresh, size: 16),
                     label: const Text('刷新'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white24,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.divider,
+                      foregroundColor: AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -158,7 +183,7 @@ class MessageView extends GetView<MessageController> {
         ),
         subtitle: Text(
           user.website.isNotEmpty ? user.website : '最喜欢看电影了',
-          style: TextStyle(color: Colors.grey[400], fontSize: 14),
+          style: TextStyle(color: AppColors.textTertiary, fontSize: 14),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

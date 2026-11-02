@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:zhenhe/app/design/components/zh_icon_button.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -5,7 +7,6 @@ import 'package:zhenhe/app/design/colors/color_font.dart';
 import 'package:zhenhe/app/utils/cache_util.dart';
 import 'package:zhenhe/app/utils/toast_util.dart';
 import '../../../common/ios26_dialog.dart';
-import '../../../common/liquid_glass_widget.dart';
 
 class CacheManagementView extends StatefulWidget {
   const CacheManagementView({super.key});
@@ -62,7 +63,18 @@ class _CacheManagementViewState extends State<CacheManagementView> {
         backgroundColor: AppColors.background,
         navigationBar: CupertinoNavigationBar(
           backgroundColor: AppColors.background,
-          leading: const LiquidGlassBackButton(),
+          leading: Builder(
+            builder: (context) => (ModalRoute.of(context)?.canPop ?? false)
+                ? ZhIconButton(
+                    icon: Icons.arrow_back,
+                    tooltip: '返回',
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      Get.back();
+                    },
+                  )
+                : const SizedBox.shrink(),
+          ),
           middle: Text(
             '缓存管理',
             style: AppTextStyle.headlineSmall.copyWith(
@@ -196,18 +208,18 @@ class _CacheManagementViewState extends State<CacheManagementView> {
                       backgroundColor: AppColors.cardBackground,
                       leading: Icon(
                         Icons.cleaning_services_rounded,
-                        color: Colors.orange,
+                        color: AppColors.warning,
                       ),
                       title: Text(
                         '清除所有缓存',
                         style: AppTextStyle.bodyLarge.copyWith(
-                          color: Colors.orange,
+                          color: AppColors.warning,
                         ),
                       ),
                       trailing: Icon(
                         Icons.arrow_forward_ios_rounded,
                         size: 15,
-                        color: Colors.orange,
+                        color: AppColors.warning,
                       ),
                       onTap: _showClearAllCacheDialog,
                     ),

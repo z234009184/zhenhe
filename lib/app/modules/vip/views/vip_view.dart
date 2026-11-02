@@ -1,3 +1,6 @@
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
+import 'package:zhenhe/app/design/colors/app_colors.dart';
+import 'package:zhenhe/app/design/components/zh_icon_button.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -8,21 +11,15 @@ import '../controllers/vip_controller.dart';
 class VipView extends GetView<VipController> {
   const VipView({super.key});
 
-  static const _gold = Color(0xFFFFC857);
-  static const _goldDeep = Color(0xFFFF9F1C);
-  static const _dark = Color(0xFF0D0F18);
-  static const _card = Color(0xFF171A26);
-  static const _cardLight = Color(0xFF222637);
-  static const _text = Color(0xFFF8F1D8);
-  static const _muted = Color(0xFFB8B3A4);
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _dark,
+      backgroundColor: AppColors.background,
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CupertinoActivityIndicator(color: _gold));
+          return Center(
+            child: CupertinoActivityIndicator(color: AppColors.primary),
+          );
         }
 
         if (controller.shouldCloseForPublicHidden.value) {
@@ -56,35 +53,23 @@ class VipView extends GetView<VipController> {
 
   Widget _buildBackground() {
     return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF151019), Color(0xFF0D0F18), Color(0xFF080A10)],
-        ),
-      ),
+      decoration: BoxDecoration(color: AppColors.background),
       child: Stack(
         children: [
           Positioned(
             top: -120,
             right: -80,
-            child: _buildGlow(260, _gold.withValues(alpha: 0.18)),
+            child: _buildGlow(260, AppColors.primary.withValues(alpha: 0.18)),
           ),
           Positioned(
             top: 180,
             left: -120,
-            child: _buildGlow(
-              240,
-              const Color(0xFFFF7A00).withValues(alpha: 0.12),
-            ),
+            child: _buildGlow(240, AppColors.primary.withValues(alpha: 0.12)),
           ),
           Positioned(
             bottom: -100,
             right: -100,
-            child: _buildGlow(
-              260,
-              const Color(0xFF7856FF).withValues(alpha: 0.10),
-            ),
+            child: _buildGlow(260, AppColors.primary.withValues(alpha: 0.10)),
           ),
         ],
       ),
@@ -108,24 +93,17 @@ class VipView extends GetView<VipController> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Row(
         children: [
-          CupertinoButton(
-            minimumSize: const Size(40, 40),
-            padding: EdgeInsets.zero,
-            borderRadius: BorderRadius.circular(20),
-            color: Colors.white.withValues(alpha: 0.08),
-            onPressed: Get.back,
-            child: const Icon(
-              CupertinoIcons.chevron_left,
-              color: _text,
-              size: 20,
-            ),
+          ZhIconButton(
+            icon: CupertinoIcons.chevron_left,
+            tooltip: '返回',
+            onPressed: () => Get.back(),
           ),
-          const Expanded(
+          Expanded(
             child: Text(
               'VIP 会员中心',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: _text,
+                color: AppColors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
@@ -143,15 +121,14 @@ class VipView extends GetView<VipController> {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF3A2A12), Color(0xFF1B1A21), Color(0xFF10131E)],
+        color: AppColors.cardBackground,
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.35),
+          width: 1.2,
         ),
-        border: Border.all(color: _gold.withValues(alpha: 0.35), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: _gold.withValues(alpha: 0.12),
+            color: AppColors.primary.withValues(alpha: 0.12),
             blurRadius: 28,
             offset: const Offset(0, 12),
           ),
@@ -167,10 +144,10 @@ class VipView extends GetView<VipController> {
                 height: 58,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const LinearGradient(colors: [_gold, _goldDeep]),
+                  color: AppColors.primary,
                   boxShadow: [
                     BoxShadow(
-                      color: _gold.withValues(alpha: 0.35),
+                      color: AppColors.primary.withValues(alpha: 0.35),
                       blurRadius: 18,
                       offset: const Offset(0, 6),
                     ),
@@ -178,7 +155,7 @@ class VipView extends GetView<VipController> {
                 ),
                 child: const Icon(
                   CupertinoIcons.star_fill,
-                  color: Colors.white,
+                  color: AppColors.white,
                   size: 30,
                 ),
               ),
@@ -187,10 +164,10 @@ class VipView extends GetView<VipController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       '帧盒文音 VIP',
                       style: TextStyle(
-                        color: _text,
+                        color: AppColors.textPrimary,
                         fontSize: 26,
                         fontWeight: FontWeight.w800,
                         height: 1.1,
@@ -200,7 +177,7 @@ class VipView extends GetView<VipController> {
                     Text(
                       '智能选源 / 音乐模式 / 工具箱 / TV 版支持',
                       style: TextStyle(
-                        color: _muted.withValues(alpha: 0.95),
+                        color: AppColors.textSecondary.withValues(alpha: 0.95),
                         fontSize: 13,
                       ),
                     ),
@@ -217,24 +194,27 @@ class VipView extends GetView<VipController> {
                 Text(
                   '¥${controller.price}',
                   style: TextStyle(
-                    color: _gold,
+                    color: AppColors.primary,
                     fontSize: 42,
                     fontWeight: FontWeight.w900,
                     height: 1,
                   ),
                 ),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(left: 4, bottom: 5),
                   child: Text(
                     '/ 月',
-                    style: TextStyle(color: _muted, fontSize: 16),
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 16,
+                    ),
                   ),
                 ),
               ] else
-                const Text(
+                Text(
                   '当前权益',
                   style: TextStyle(
-                    color: _gold,
+                    color: AppColors.primary,
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
                   ),
@@ -253,7 +233,7 @@ class VipView extends GetView<VipController> {
             Text(
               '每天不到 ${controller.dailyPrice} 元，适合希望少试源、常追剧，也会用到音乐和工具功能的用户。',
               style: TextStyle(
-                color: _muted.withValues(alpha: 0.95),
+                color: AppColors.textSecondary.withValues(alpha: 0.95),
                 fontSize: 13,
                 height: 1.45,
               ),
@@ -268,14 +248,14 @@ class VipView extends GetView<VipController> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        color: _gold.withValues(alpha: 0.12),
+        color: AppColors.primary.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: _gold.withValues(alpha: 0.35)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
       ),
       child: Text(
         text,
-        style: const TextStyle(
-          color: _gold,
+        style: TextStyle(
+          color: AppColors.primary,
           fontSize: 12,
           fontWeight: FontWeight.w700,
         ),
@@ -289,12 +269,12 @@ class VipView extends GetView<VipController> {
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _card.withValues(alpha: 0.92),
+        color: AppColors.cardBackground.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isVip
-              ? _gold.withValues(alpha: 0.35)
-              : Colors.white.withValues(alpha: 0.08),
+              ? AppColors.primary.withValues(alpha: 0.35)
+              : AppColors.white.withValues(alpha: 0.08),
         ),
       ),
       child: Row(
@@ -303,14 +283,16 @@ class VipView extends GetView<VipController> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: (isVip ? _gold : Colors.white).withValues(alpha: 0.12),
+              color: (isVip ? AppColors.primary : AppColors.white).withValues(
+                alpha: 0.12,
+              ),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(
               isVip
                   ? CupertinoIcons.checkmark_seal_fill
                   : CupertinoIcons.lock_fill,
-              color: isVip ? _gold : _muted,
+              color: isVip ? AppColors.primary : AppColors.textSecondary,
               size: 23,
             ),
           ),
@@ -321,8 +303,8 @@ class VipView extends GetView<VipController> {
               children: [
                 Text(
                   isVip ? '当前身份：VIP 会员' : '当前身份：免费用户',
-                  style: const TextStyle(
-                    color: _text,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
@@ -332,8 +314,8 @@ class VipView extends GetView<VipController> {
                   isVip
                       ? controller.vipExpireText.value
                       : '开通后获得智能选源、音乐模式和工具箱体验',
-                  style: const TextStyle(
-                    color: _muted,
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
                     fontSize: 13,
                     height: 1.35,
                   ),
@@ -384,18 +366,18 @@ class VipView extends GetView<VipController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'VIP 专属权益',
             style: TextStyle(
-              color: _text,
+              color: AppColors.textPrimary,
               fontSize: 20,
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             '权益围绕更稳定、更省心的日常使用体验设计。',
-            style: TextStyle(color: _muted, fontSize: 13),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
           ),
           const SizedBox(height: 14),
           ...benefits.map(_buildBenefitCard),
@@ -409,9 +391,9 @@ class VipView extends GetView<VipController> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: _card.withValues(alpha: 0.92),
+        color: AppColors.cardBackground.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -420,15 +402,10 @@ class VipView extends GetView<VipController> {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  _gold.withValues(alpha: 0.22),
-                  _goldDeep.withValues(alpha: 0.12),
-                ],
-              ),
+              color: AppColors.cardBackground,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(benefit.icon, color: _gold, size: 22),
+            child: Icon(benefit.icon, color: AppColors.primary, size: 22),
           ),
           const SizedBox(width: 13),
           Expanded(
@@ -437,8 +414,8 @@ class VipView extends GetView<VipController> {
               children: [
                 Text(
                   benefit.title,
-                  style: const TextStyle(
-                    color: _text,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
@@ -446,8 +423,8 @@ class VipView extends GetView<VipController> {
                 const SizedBox(height: 5),
                 Text(
                   benefit.description,
-                  style: const TextStyle(
-                    color: _muted,
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
                     fontSize: 13,
                     height: 1.42,
                   ),
@@ -456,9 +433,9 @@ class VipView extends GetView<VipController> {
             ),
           ),
           const SizedBox(width: 8),
-          const Icon(
+          Icon(
             CupertinoIcons.checkmark_alt_circle_fill,
-            color: _gold,
+            color: AppColors.primary,
             size: 20,
           ),
         ],
@@ -471,17 +448,17 @@ class VipView extends GetView<VipController> {
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: _cardLight.withValues(alpha: 0.88),
+        color: AppColors.surface.withValues(alpha: 0.88),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: _gold.withValues(alpha: 0.22)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.22)),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             '开通说明',
             style: TextStyle(
-              color: _text,
+              color: AppColors.textPrimary,
               fontSize: 17,
               fontWeight: FontWeight.w800,
             ),
@@ -489,7 +466,11 @@ class VipView extends GetView<VipController> {
           SizedBox(height: 10),
           Text(
             '当前版本采用二维码收款，支付后请耐心等待人工开通。管理员会在固定时间统一处理 VIP 状态。',
-            style: TextStyle(color: _muted, fontSize: 13, height: 1.55),
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+              height: 1.55,
+            ),
           ),
         ],
       ),
@@ -504,33 +485,23 @@ class VipView extends GetView<VipController> {
       bottom: 0,
       child: Container(
         padding: EdgeInsets.fromLTRB(16, 12, 16, bottom + 12),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              _dark.withValues(alpha: 0.0),
-              _dark.withValues(alpha: 0.92),
-              _dark,
-            ],
-          ),
-        ),
+        decoration: BoxDecoration(color: AppColors.cardBackground),
         child: Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: _card.withValues(alpha: 0.96),
+            color: AppColors.cardBackground.withValues(alpha: 0.96),
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: _gold.withValues(alpha: 0.2)),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
           ),
           child: CupertinoButton(
             padding: const EdgeInsets.symmetric(vertical: 15),
-            color: _gold,
+            color: AppColors.primary,
             borderRadius: BorderRadius.circular(18),
             onPressed: controller.onTapOpenVip,
             child: Text(
               app.isVipUser.value ? '续费 VIP' : '立即开通 ¥${controller.price}/月',
-              style: const TextStyle(
-                color: Color(0xFF211400),
+              style: TextStyle(
+                color: ZhColors.of(context).onBrand,
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
               ),

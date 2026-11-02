@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:zhenhe/app/design/components/zh_icon_button.dart';
 import 'package:zhenhe/app/design/colors/color_font.dart' as AppTextStyle;
 import 'package:zhenhe/app/design/colors/app_colors.dart';
 import 'package:zhenhe/app/design/theme/theme_manager.dart';
@@ -6,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../app_session.dart';
-import '../../../common/liquid_glass_widget.dart';
 import '../controllers/account_security_controller.dart';
 
 class AccountSecurityView extends GetView<AccountSecurityController> {
@@ -24,7 +25,18 @@ class AccountSecurityView extends GetView<AccountSecurityController> {
             backgroundColor: AppColors.background,
             navigationBar: CupertinoNavigationBar(
               backgroundColor: AppColors.background,
-              leading: const LiquidGlassBackButton(),
+              leading: Builder(
+                builder: (context) => (ModalRoute.of(context)?.canPop ?? false)
+                    ? ZhIconButton(
+                        icon: Icons.arrow_back,
+                        tooltip: '返回',
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                          Get.back();
+                        },
+                      )
+                    : const SizedBox.shrink(),
+              ),
               middle: Text(
                 '账号安全',
                 style: AppTextStyle.AppTextStyle.headlineSmall.copyWith(
@@ -61,7 +73,9 @@ class AccountSecurityView extends GetView<AccountSecurityController> {
                                   width: 32,
                                   height: 32,
                                   decoration: BoxDecoration(
-                                    color: AppColors.primary.withOpacity(0.15),
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.15,
+                                    ),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Icon(
@@ -102,7 +116,7 @@ class AccountSecurityView extends GetView<AccountSecurityController> {
                   Obx(() {
                     if (controller.isLoading.value) {
                       return Container(
-                        color: Colors.black.withOpacity(0.3),
+                        color: AppColors.mask.withValues(alpha: 0.3),
                         child: const Center(
                           child: CupertinoActivityIndicator(),
                         ),
@@ -138,7 +152,7 @@ class AccountSecurityView extends GetView<AccountSecurityController> {
             width: 50,
             height: 50,
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.15),
+              color: AppColors.primary.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(25),
             ),
             child: Icon(
@@ -173,7 +187,7 @@ class AccountSecurityView extends GetView<AccountSecurityController> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: AppColors.success.withOpacity(0.15),
+              color: AppColors.success.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
@@ -194,9 +208,12 @@ class AccountSecurityView extends GetView<AccountSecurityController> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.warning.withOpacity(0.1),
+        color: AppColors.warning.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.warning.withOpacity(0.3), width: 1),
+        border: Border.all(
+          color: AppColors.warning.withValues(alpha: 0.3),
+          width: 1,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
