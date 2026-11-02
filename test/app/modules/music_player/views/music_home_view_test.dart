@@ -16,6 +16,8 @@ import 'package:zhenhe/app/modules/music_player/models/track_model.dart';
 import 'package:zhenhe/app/modules/music_player/services/music_download_service.dart';
 import 'package:zhenhe/app/modules/music_player/services/music_storage_service.dart';
 import 'package:zhenhe/app/modules/music_player/views/music_home_view.dart';
+import 'package:zhenhe/app/modules/music_player/views/mini_player_widget.dart';
+import 'package:zhenhe/app/design/components/zh_chip.dart';
 import 'package:zhenhe/app/modules/music_player/widgets/music_track_tile.dart';
 import 'package:zhenhe/app/modules/root/controllers/root_controller.dart';
 import 'package:flutter/cupertino.dart';
@@ -114,6 +116,32 @@ void main() {
       expect(tester.takeException(), isNull);
     }
     await tester.pumpWidget(const SizedBox());
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('嵌入文音页时无退出按钮、无自带迷你播放条，发现与资料库改为顶部标签', (tester) async {
+    final player =
+        Get.find<MusicPlayerController>() as _TestMusicPlayerController;
+    player.showTrack();
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      const GetMaterialApp(
+        home: Material(child: MusicHomeView(embedded: true)),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byTooltip('返回影视模式'), findsNothing);
+    expect(find.byType(MiniPlayerWidget), findsNothing);
+    expect(find.widgetWithText(ZhChip, '发现'), findsOneWidget);
+    expect(find.widgetWithText(ZhChip, '资料库'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ZhChip, '资料库'));
+    await tester.pump();
+    expect(find.text('我的资料库'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
