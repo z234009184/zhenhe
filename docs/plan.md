@@ -331,6 +331,12 @@
 - [x] **T27b 其余工具类页**（`gpt-6-astra` / `medium`）：`timer`、`exception`、`unit_converter`、`webpage`、`super_webview`、`tool`、`vip_admin`、`data_center`、`app_lock`、`analytics`、`device_support` 的 views。 验收测试：`test/app/modules/tool/tool_pages_style_source_test.dart`。
   - 结果（2026-11-02，未打回）：改 11 个视图文件；全仓 0 error，全量 1172 项全部通过。
 - [ ] **T28 玻璃依赖移除**（`gpt-6-astra` / `xhigh`）：项目自有封装（`LiquidGlassBackButton`、`LiquidGlassButton`、`LiquidGlassSwitch`、`LiquidGlassWidget`、`LiquidGlassTabBar`、`AppGlass*`、`AppGlassNavigationScaffold` 的 `trailingAction` 类型等）保持对外接口、内部改用 `Zh` 组件；删除 `liquid_glass_widgets`、`adaptive_platform_ui` 依赖并 `pub get`；同步 iOS / macOS Pods 与 SPM、Linux / Windows 插件注册文件；三端构建验证。
+  - 新建 `lib/app/design/components/zh_nav_action.dart`：`class ZhNavAction { const ZhNavAction({required this.icon, required this.label, required this.onPressed}); final IconData icon; final String label; final VoidCallback onPressed; }`；`AppGlassNavigationScaffold.trailingAction` 改为 `ZhNavAction?`，渲染为 `ZhIconButton(icon, tooltip: label, onPressed)`；阅读、短剧缓存 / 历史页的 `AdaptiveAppBarAction` 改为 `ZhNavAction`（`iosSymbol` 换等义 Material 图标）。
+  - 删除已无引用的旧组件：`lib/app/common/liquid_glass_bottom_nav_bar.dart`、`lib/app/common/widgets/liquid_glass_tab_bar.dart`、`lib/app/design/glass/app_glass_side_navigation_rail.dart`（对应测试已由 Claude 删除）。
+  - 保留类名与构造参数、内部改用 Zh 组件：`LiquidGlassButton`（`isNavigationAction` 或仅图标时为 `ZhIconButton(tooltip: semanticLabel)`，有 `label` 时为 `ZhButton`）、`LiquidGlassBackButton` / `AppGlassBackButton`（`ZhIconButton(tooltip: semanticLabel)`，点击区 ≥ 44）、`LiquidGlassSwitch`（Flutter `Switch`，激活色 `brand`，`enabled == false` 时 `onChanged: null`）、`LiquidGlassWidget` / `LiquidGlassCard`（`surface` 底 + `divider` 描边的普通容器）、`AppGlassSegmentedControl`（`ZhSegmented<int>`）、`AppGlassTheme`（只保留仍被引用的颜色 getter，改读 `ZhColors`；删除包类型相关成员）、`AppGlassPlatform.useNative` 恒为 false 后删除其分支；`AuthGlassPage` 若无引用删除。
+  - `lib/main.dart` 删除两个包的初始化 / 预热调用；阅读模块其余对包的直接使用改为 Zh 组件或 Flutter 原生组件。
+  - `pubspec.yaml` 删除两个依赖，执行 `fvm flutter pub get`；检查 `pubspec.lock`、`ios/`、`macos/`（SPM `Package.resolved` / Pods）、`linux/flutter/generated_plugin*`、`windows/flutter/generated_plugin*` 的变化，只保留工具真实生成的修改。
+  - 验收测试：`test/app/design/glass/glass_wrappers_test.dart`（依赖与导入检查、封装行为）；`app_glass_navigation_test` 改用 `ZhNavAction`；Claude 已删除 `liquid_glass_bottom_nav_bar_test`、`navigation_glass_actions_test`、`app_glass_ui_test`。
 - [ ] **T29 规范收尾**（Claude）：删除 `docs/design/liquid_glass.md`，更新 `AGENTS.md` §15 指向 `zhenhe_design.md`。
 
 ### 播放器与直播主页（待用户回来决定）

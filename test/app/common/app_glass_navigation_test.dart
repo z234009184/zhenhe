@@ -1,7 +1,7 @@
-import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
 import 'package:zhenhe/app/common/ios26_dialog.dart';
 import 'package:zhenhe/app/design/components/zh_button.dart';
 import 'package:zhenhe/app/design/components/zh_icon_button.dart';
+import 'package:zhenhe/app/design/components/zh_nav_action.dart';
 import 'package:zhenhe/app/design/components/zh_navigation_bar.dart';
 import 'package:zhenhe/app/design/components/zh_text_field.dart';
 import 'package:zhenhe/app/design/glass/app_glass_navigation_scaffold.dart';
@@ -47,9 +47,9 @@ void main() {
         home: AppGlassNavigationScaffold(
           title: '缓存管理',
           backgroundColor: Colors.black,
-          trailingAction: AdaptiveAppBarAction(
+          trailingAction: ZhNavAction(
             icon: Icons.delete_outline,
-            title: '清空',
+            label: '清空',
             onPressed: () => tapped++,
           ),
           body: const Center(child: Text('内容')),
@@ -63,6 +63,7 @@ void main() {
       find.widgetWithIcon(ZhIconButton, Icons.delete_outline),
       findsOneWidget,
     );
+    expect(find.byTooltip('清空'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.delete_outline));
     expect(tapped, 1);
   });
