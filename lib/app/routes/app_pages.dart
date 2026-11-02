@@ -24,7 +24,7 @@ import '../modules/coin_ledger/views/coin_ledger_view.dart';
 import '../modules/vip/bindings/vip_binding.dart';
 import '../modules/vip/views/vip_view.dart';
 import '../modules/vip_admin/bindings/vip_admin_binding.dart';
-import '../modules/vip_admin/views/vip_admin_history_view.dart';
+import '../modules/vip_admin/views/coin_admin_ledger_view.dart';
 import '../modules/vip_admin/views/vip_admin_settings_view.dart';
 import '../modules/vip_admin/views/vip_admin_view.dart';
 import '../modules/data_center/bindings/data_center_binding.dart';
@@ -366,7 +366,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.VIP_ADMIN_HISTORY,
-      page: () => const VipAdminHistoryView(),
+      page: () => const CoinAdminLedgerView(),
       binding: VipAdminBinding(),
       transition: Transition.cupertino,
     ),
