@@ -2,11 +2,14 @@ import 'package:zhenhe/app/modules/auth/controllers/auth_controller.dart';
 import 'package:zhenhe/app/modules/auth/views/forgot_password_page.dart';
 import 'package:zhenhe/app/modules/auth/views/login_page.dart';
 import 'package:zhenhe/app/modules/auth/views/register_page.dart';
-import 'package:zhenhe/app/design/glass/app_glass_ui.dart';
+import 'package:zhenhe/app/common/power_aware_lottie.dart';
+import 'package:zhenhe/app/design/components/zh_navigation_bar.dart';
+import 'package:zhenhe/app/design/components/zh_segmented.dart';
+import 'package:zhenhe/app/design/theme/theme_manager.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 class _AuthControllerWithoutStorage extends AuthController {
   @override
@@ -51,7 +54,9 @@ void main() {
     await tester.pumpWidget(const GetMaterialApp(home: LoginPage()));
     await tester.pump();
 
-    final segments = tester.getRect(find.byType(AppGlassSegmentedControl));
+    final segments = tester.getRect(
+      find.byWidgetPredicate((w) => w is ZhSegmented),
+    );
     await tester.tapAt(
       Offset(segments.left + segments.width * 0.75, segments.center.dy),
     );
@@ -75,35 +80,81 @@ void main() {
     expect(find.text('创建账号'), findsOneWidget);
     expect(find.text('邮箱地址'), findsOneWidget);
     expect(find.text('确认密码'), findsOneWidget);
-    expect(find.byType(AppGlassBackButton), findsOneWidget);
+    expect(find.byType(ZhNavigationBar), findsOneWidget);
+    expect(find.byTooltip('返回'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('认证页导航栏为返回按钮的按压膨胀留出空间', (tester) async {
+  testWidgets('注册与找回密码页使用 64 高 ZhNavigationBar', (tester) async {
     for (final page in [const RegisterPage(), const ForgotPasswordPage()]) {
       await tester.pumpWidget(GetMaterialApp(home: page));
       await tester.pump();
-
-      final bar = tester.getRect(find.byType(AppBar));
-      final button = tester.getRect(find.byType(AppGlassBackButton));
-      expect(button.height, 44);
-      expect(button.top - bar.top, greaterThanOrEqualTo(9));
-      expect(bar.bottom - button.bottom, greaterThanOrEqualTo(9));
-
-      final glassButton = tester.widget<GlassButton>(
-        find.descendant(
-          of: find.byType(AppGlassBackButton),
-          matching: find.byType(GlassButton),
-        ),
-      );
-      expect(glassButton.useOwnLayer, isTrue);
-      final gesture = await tester.startGesture(button.center);
-      await tester.pump(const Duration(milliseconds: 200));
+      expect(tester.getSize(find.byType(ZhNavigationBar)).height, 64);
+      expect(find.byTooltip('返回'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await gesture.cancel();
-      await tester.pump(const Duration(milliseconds: 200));
     }
   });
+
+  testWidgets('登录页品牌区为 logo 与欢迎语，无 Lottie 与旧装饰', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const GetMaterialApp(home: LoginPage()));
+    await tester.pump();
+    expect(find.byType(PowerAwareLottie), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Image &&
+            w.image is AssetImage &&
+            (w.image as AssetImage).assetName.contains('app_logo'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('欢迎回来'), findsOneWidget);
+    expect(find.text('登录您的账号继续使用'), findsOneWidget);
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('${brightness.name} 登录页背景为 bg，320 宽 2 倍字体无溢出', (tester) async {
+      final original = ThemeManager.currentBrightness.value;
+      addTearDown(() => ThemeManager.currentBrightness.value = original);
+      ThemeManager.currentBrightness.value = brightness;
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final colors = brightness == Brightness.dark
+          ? ZhColors.dark
+          : ZhColors.light;
+      for (final page in [
+        const LoginPage(),
+        const RegisterPage(),
+        const ForgotPasswordPage(),
+      ]) {
+        await tester.pumpWidget(
+          GetMaterialApp(
+            theme: ThemeData(brightness: brightness, extensions: [colors]),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const TextScaler.linear(2)),
+              child: child!,
+            ),
+            home: page,
+          ),
+        );
+        await tester.pump();
+        expect(
+          tester.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor,
+          colors.bg,
+          reason: '$page',
+        );
+        expect(tester.takeException(), isNull, reason: '$page');
+      }
+    });
+  }
 
   testWidgets('找回密码第二步可通过返回按钮回到邮箱步骤', (tester) async {
     final controller = Get.find<AuthController>();
@@ -112,7 +163,7 @@ void main() {
     await tester.pumpWidget(const GetMaterialApp(home: ForgotPasswordPage()));
     await tester.pump();
 
-    await tester.tap(find.byType(AppGlassBackButton));
+    await tester.tap(find.byTooltip('返回'));
     await tester.pumpAndSettle();
     expect(controller.forgotPasswordStep.value, 1);
     expect(find.text('发送验证码'), findsOneWidget);

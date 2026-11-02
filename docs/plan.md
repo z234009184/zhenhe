@@ -279,9 +279,22 @@
 
 **批次 2 发现、暂不处理**：`root_controller.dart` 中管理员邮箱仍为旧项目的 `234009184@qq.com`（长按 logo 的管理入口），需用户提供新管理员后另行修改。
 
-### 批次 3–7
+### 批次 3：认证页
 
-批次 2 验收后逐批写计划，内容与顺序见规范 §5。
+**说明**：用户外出期间按其要求自动推进（2026-11-02），批次 2 的设备验收与本批一并留待用户回来统一进行。
+
+**设计决策（Claude 按规范默认取值，用户回来可调整）**：登录页去掉「Welcome」Lottie 动画（窄屏只显示半截「Welc」）与旧项目的耳朵装饰图，品牌区改为应用 logo（56）+「欢迎回来」（`display`）+「登录您的账号继续使用」（`callout`）；背景为纯色 `bg`，宽屏左侧品牌区为 `surface` 底；表单最大宽度 480。
+
+- [ ] **T22 认证组件与页面**（`gpt-6-astra` / `medium`）
+  - `auth_text_field.dart`、`auth_button.dart`：保留现有构造参数与行为（错误提示、提交动作、禁用时不提交），内部改为 `ZhTextField` / `ZhButton`；`password_strength_indicator.dart`、`step_indicator.dart` 颜色改读 `ZhColors`（强度弱 / 中 / 强分别用 `error` / `warning` / `success`，步骤激活用 `brand`）。
+  - `login_page.dart`、`register_page.dart`、`forgot_password_page.dart`：`Scaffold` 背景 `ZhColors.bg`；删除渐变、Lottie、耳朵图片、玻璃组件与字面色值；注册与找回密码页用 `ZhNavigationBar`（找回密码第二步点返回回到第一步，其余返回上一页）；扫码 / 账号模式切换改用 `ZhSegmented`；文字样式用 `ZhTypography`。`AuthController` 业务逻辑不改。
+  - 验收测试：Claude 改写 `test/app/modules/auth/views/auth_glass_pages_test.dart`（返回按钮断言改为 `ZhNavigationBar` 与 tooltip「返回」）；新增 `test/app/modules/auth/auth_style_source_test.dart`（`lib/app/modules/auth/views`、`widgets` 下源码不含 `Color(0x`、`LinearGradient`、`LiquidGlass`、`GlassButton`、`AppGlassBackButton`、`withOpacity(`、`PowerAwareLottie`、`ear_left`、`ear_right`）；页面测试新增：登录页显示 logo 与「欢迎回来」、背景为 `ZhColors.bg`、深浅两模式与 320 宽 + 2 倍字体无溢出；组件测试新增 `AuthTextField` 内含 `ZhTextField`、`AuthButton` 内含 `ZhButton`。
+
+**批次 3 收尾（Claude）**：全量测试、全仓 analyze、三端 Debug 构建；iOS 模拟器登录页深浅色截图。
+
+### 批次 4–7
+
+批次 3 后逐批写计划，内容与顺序见规范 §5。
 
 ## 5b. 阶段 5
 
