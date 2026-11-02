@@ -1,8 +1,7 @@
-import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:zhenhe/app/design/colors/color_font.dart';
-import 'package:zhenhe/app/design/glass/app_glass_ui.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:zhenhe/app/design/components/zh_button.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
+import 'package:zhenhe/app/design/tokens/zh_metrics.dart';
 
 /// 统一的认证按钮组件
 class AuthButton extends StatelessWidget {
@@ -24,68 +23,33 @@ class AuthButton extends StatelessWidget {
     this.backgroundColor,
     this.textColor,
     this.width,
-    this.height = 52,
+    this.height = ZhSize.button,
   });
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = backgroundColor ?? AppGlassTheme.controlSurface;
-    final fgColor = textColor ?? AppGlassTheme.controlForeground;
-    final enabled = !isLoading && onPressed != null;
-
-    return SizedBox(
-      width: width ?? double.infinity,
-      height: height,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final content = _buildChild(fgColor);
-          if (AppGlassPlatform.useNative) {
-            return AdaptiveButton.child(
-              onPressed: enabled ? onPressed : null,
-              enabled: enabled,
-              style: AdaptiveButtonStyle.glass,
-              color: bgColor,
-              borderRadius: BorderRadius.circular(16),
-              minSize: Size(constraints.maxWidth, height),
-              child: content,
-            );
-          }
-          return GlassButton.custom(
-            onTap: enabled ? onPressed! : () {},
-            enabled: enabled,
-            label: text,
-            width: constraints.maxWidth,
-            height: height,
-            shape: const LiquidRoundedRectangle(borderRadius: 16),
-            style: isOutlined
-                ? GlassButtonStyle.transparent
-                : GlassButtonStyle.filled,
-            glowColor: backgroundColor ?? AppGlassTheme.controlMuted,
-            quality: GlassQuality.standard,
-            child: content,
-          );
-        },
+    final c = ZhColors.of(context);
+    final colors = isOutlined
+        ? c.copyWith(surface: backgroundColor, textPrimary: textColor)
+        : c.copyWith(brand: backgroundColor, onBrand: textColor);
+    return Theme(
+      data: Theme.of(context).copyWith(
+        extensions: [
+          ...Theme.of(context).extensions.values.where((e) => e is! ZhColors),
+          colors,
+        ],
       ),
-    );
-  }
-
-  Widget _buildChild(Color color) {
-    if (isLoading) {
-      return SizedBox(
-        height: 24,
-        width: 24,
-        child: CircularProgressIndicator(
-          strokeWidth: 2.5,
-          valueColor: AlwaysStoppedAnimation<Color>(color),
+      child: SizedBox(
+        width: width ?? double.infinity,
+        height: height,
+        child: ZhButton(
+          label: text,
+          onPressed: onPressed,
+          loading: isLoading,
+          variant: isOutlined
+              ? ZhButtonVariant.secondary
+              : ZhButtonVariant.primary,
         ),
-      );
-    }
-
-    return Text(
-      text,
-      style: AppTextStyle.labelLarge.copyWith(
-        color: color,
-        fontWeight: FontWeight.w600,
       ),
     );
   }

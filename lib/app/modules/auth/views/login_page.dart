@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:zhenhe/app/common/power_aware_lottie.dart';
-import 'package:zhenhe/app/design/colors/color_font.dart';
-import 'package:zhenhe/app/design/glass/app_glass_ui.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
+import 'package:zhenhe/app/design/tokens/zh_metrics.dart';
+import 'package:zhenhe/app/design/tokens/zh_typography.dart';
+import 'package:zhenhe/app/design/components/zh_segmented.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/auth_button.dart';
@@ -14,149 +15,111 @@ class LoginPage extends GetView<AuthController> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isDesktop = size.width >= 1024;
-    final isTablet = size.width >= 600 && size.width < 1024;
-
-    return AuthGlassPage(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
-          child: _buildResponsiveLayout(context, isDesktop, isTablet),
+    final c = ZhColors.of(context);
+    final width = MediaQuery.sizeOf(context).width;
+    final isDesktop = width >= 1024;
+    final content = Center(
+      child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.all(
+          width >= 600 ? ZhSpace.pageWide : ZhSpace.pagePhone,
         ),
-      ),
-    );
-  }
-
-  Widget _buildResponsiveLayout(
-    BuildContext context,
-    bool isDesktop,
-    bool isTablet,
-  ) {
-    if (isDesktop) {
-      return Row(
-        children: [
-          Expanded(child: _buildBrandSection()),
-          Container(
-            width: 500,
-            padding: const EdgeInsets.all(48),
-            child: _buildLoginContent(context),
-          ),
-        ],
-      );
-    } else if (isTablet) {
-      return Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 500),
-          padding: const EdgeInsets.all(24),
-          child: _buildLoginContent(context),
-        ),
-      );
-    } else {
-      return SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: _buildLoginForm(context),
-      );
-    }
-  }
-
-  /// 构建登录内容区域（包含切换按钮和表单/二维码）
-  Widget _buildLoginContent(BuildContext context) {
-    return Obx(() {
-      final isQrMode = controller.loginMode.value == 'qrcode';
-
-      return Column(
-        children: [
-          // 切换按钮
-          _buildModeToggleButton(isQrMode),
-          const SizedBox(height: 24),
-
-          // 根据模式显示不同内容
-          Expanded(
-            child: isQrMode
-                ? _buildQrLoginSection()
-                : SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    child: _buildLoginForm(context),
-                  ),
-          ),
-        ],
-      );
-    });
-  }
-
-  /// 构建模式切换按钮
-  Widget _buildModeToggleButton(bool isQrMode) {
-    return AppGlassSegmentedControl(
-      labels: const ['账号登录', '扫码登录'],
-      selectedIndex: isQrMode ? 1 : 0,
-      onSelected: (index) {
-        if ((index == 1) != isQrMode) controller.toggleLoginMode();
-      },
-    );
-  }
-
-  Widget _buildBrandSection() {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: AppColors.primaryGradient,
-        ),
-      ),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _buildWelcomeLottie(size: 160),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset('assets/images/ear_left.png', width: 30),
-                Text(
-                  '🐣',
-                  style: AppTextStyle.displayLarge.copyWith(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Image.asset('assets/images/ear_right.png', width: 30),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: ZhSize.formMaxWidth),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!isDesktop) ...[
+                _buildBrandSection(context),
+                const SizedBox(height: ZhSpace.xl),
               ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'It’s okay to start over.',
-              style: AppTextStyle.headlineSmall.copyWith(
-                color: AppColors.white.withOpacity(0.8),
-              ),
-            ),
-          ],
+              if (width >= 600)
+                Obx(() {
+                  final mode = controller.loginMode.value;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: ZhSegmented<String>(
+                          segments: const [
+                            ('password', '账号登录'),
+                            ('qrcode', '扫码登录'),
+                          ],
+                          selected: mode,
+                          onChanged: (value) {
+                            if (value != mode) controller.toggleLoginMode();
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: ZhSpace.xl),
+                      mode == 'qrcode'
+                          ? _buildQrLoginSection(context)
+                          : _buildLoginForm(context),
+                    ],
+                  );
+                })
+              else
+                _buildLoginForm(context),
+            ],
+          ),
         ),
       ),
+    );
+    return Scaffold(
+      backgroundColor: c.bg,
+      body: SafeArea(
+        child: isDesktop
+            ? Row(
+                children: [
+                  Expanded(
+                    child: ColoredBox(
+                      color: c.surface,
+                      child: Center(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(ZhSpace.pageWide),
+                          child: _buildBrandSection(context),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(child: content),
+                ],
+              )
+            : content,
+      ),
+    );
+  }
+
+  Widget _buildBrandSection(BuildContext context) {
+    final c = ZhColors.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset('assets/images/app_logo.png', width: 56, height: 56),
+        const SizedBox(height: ZhSpace.xl),
+        Text(
+          '欢迎回来',
+          style: ZhTypography.display(c),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: ZhSpace.sm),
+        Text(
+          '登录您的账号继续使用',
+          style: ZhTypography.callout(c),
+          textAlign: TextAlign.center,
+        ),
+      ],
     );
   }
 
   Widget _buildLoginForm(BuildContext context) {
+    final c = ZhColors.of(context);
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 8),
-          _buildLoginTitle(),
-          const SizedBox(height: 8),
-          Text(
-            '登录您的账号继续使用',
-            style: AppTextStyle.bodyLarge.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 20),
-
           // 邮箱输入框
           Obx(
             () => AuthTextField(
@@ -167,15 +130,15 @@ class LoginPage extends GetView<AuthController> {
               focusNode: controller.loginEmailFocus,
               prefixIcon: Icon(
                 Icons.email_rounded,
-                color: AppColors.textSecondary,
-                size: 20,
+                color: c.textSecondary,
+                size: ZhSpace.xl,
               ),
               errorText: controller.loginEmailError.value,
               onChanged: (_) => controller.loginEmailError.value = null,
               onSubmitted: () => controller.loginPasswordFocus.requestFocus(),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: ZhSpace.xl),
 
           // 密码输入框
           Obx(
@@ -187,8 +150,8 @@ class LoginPage extends GetView<AuthController> {
               focusNode: controller.loginPasswordFocus,
               prefixIcon: Icon(
                 Icons.lock_rounded,
-                color: AppColors.textSecondary,
-                size: 20,
+                color: c.textSecondary,
+                size: ZhSpace.xl,
               ),
               suffixIcon: IconButton(
                 tooltip: controller.isPasswordVisible.value ? '隐藏密码' : '显示密码',
@@ -196,8 +159,8 @@ class LoginPage extends GetView<AuthController> {
                   controller.isPasswordVisible.value
                       ? Icons.visibility_rounded
                       : Icons.visibility_off_rounded,
-                  color: AppColors.textSecondary,
-                  size: 20,
+                  color: c.textSecondary,
+                  size: ZhSpace.xl,
                 ),
                 onPressed: controller.togglePasswordVisibility,
               ),
@@ -206,27 +169,28 @@ class LoginPage extends GetView<AuthController> {
               onSubmitted: controller.login,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: ZhSpace.lg),
 
           // 记住我和忘记密码
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Obx(
                     () => Checkbox(
                       value: controller.rememberMe.value,
                       onChanged: (value) =>
                           controller.rememberMe.value = value ?? false,
-                      activeColor: AppColors.primary,
+                      activeColor: c.brand,
+                      checkColor: c.onBrand,
                     ),
                   ),
                   Text(
                     '记住我',
-                    style: AppTextStyle.bodyMedium.copyWith(
-                      color: AppColors.textPrimary,
-                    ),
+                    style: ZhTypography.body(c).copyWith(color: c.textPrimary),
                   ),
                 ],
               ),
@@ -234,15 +198,14 @@ class LoginPage extends GetView<AuthController> {
                 onPressed: () => Get.toNamed('/auth/forgot-password'),
                 child: Text(
                   '忘记密码?',
-                  style: AppTextStyle.bodyMedium.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: ZhTypography.body(
+                    c,
+                  ).copyWith(color: c.brand, fontWeight: FontWeight.w600),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: ZhSpace.xxl),
 
           // 登录按钮
           Obx(
@@ -252,31 +215,24 @@ class LoginPage extends GetView<AuthController> {
               isLoading: controller.isLoginLoading.value,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: ZhSpace.xl),
 
           // 注册链接
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
                 '还没有账号? ',
-                style: AppTextStyle.bodyMedium.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+                style: ZhTypography.body(c).copyWith(color: c.textSecondary),
               ),
               TextButton(
                 onPressed: () => Get.toNamed('/auth/register'),
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(0, 0),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
                 child: Text(
                   '立即注册',
-                  style: AppTextStyle.bodyMedium.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: ZhTypography.body(
+                    c,
+                  ).copyWith(color: c.brand, fontWeight: FontWeight.w600),
                 ),
               ),
             ],
@@ -286,62 +242,9 @@ class LoginPage extends GetView<AuthController> {
     );
   }
 
-  Widget _buildLoginTitle() {
-    final titleStyle = AppTextStyle.displaySmall.copyWith(
-      color: AppColors.textPrimary,
-      fontWeight: FontWeight.bold,
-    );
-
-    return Center(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          _buildLoginLogo(size: 28),
-          const SizedBox(width: 8),
-          Text('欢迎回来', style: titleStyle),
-          const SizedBox(width: 8),
-          _buildWelcomeLottie(size: 96),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLoginLogo({required double size}) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: Colors.black,
-        borderRadius: BorderRadius.circular(6),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.16),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(size * 0.18),
-        child: Image.asset('assets/images/app_logo.png'),
-      ),
-    );
-  }
-
-  Widget _buildWelcomeLottie({required double size}) {
-    return RepaintBoundary(
-      child: PowerAwareLottie.asset(
-        'assets/other/welcome.json',
-        width: size,
-        height: 50,
-        fit: BoxFit.contain,
-      ),
-    );
-  }
-
   /// 构建扫码登录区域（宽屏设备显示）
-  Widget _buildQrLoginSection() {
+  Widget _buildQrLoginSection(BuildContext context) {
+    final c = ZhColors.of(context);
     return Obx(() {
       final status = controller.qrLoginStatus.value;
 
@@ -349,7 +252,9 @@ class LoginPage extends GetView<AuthController> {
       if (status == 'idle') {
         // 使用 post-frame callback 避免在 build 中调用
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (controller.qrLoginStatus.value == 'idle') {
+          if (!controller.isClosed &&
+              controller.loginMode.value == 'qrcode' &&
+              controller.qrLoginStatus.value == 'idle') {
             controller.scheduleQrLogin();
           }
         });
@@ -363,19 +268,17 @@ class LoginPage extends GetView<AuthController> {
               // 说明文字
               Text(
                 '使用手机 App 扫描二维码快速登录',
-                style: AppTextStyle.bodyLarge.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+                style: ZhTypography.body(c).copyWith(color: c.textSecondary),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: ZhSpace.xxl),
 
               // 二维码区域
-              _buildQrCodeWidget(status),
+              _buildQrCodeWidget(context, status),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: ZhSpace.xxl),
 
               // 状态提示和操作按钮
-              _buildQrStatusAndActions(status),
+              _buildQrStatusAndActions(context, status),
             ],
           ),
         ),
@@ -384,22 +287,17 @@ class LoginPage extends GetView<AuthController> {
   }
 
   /// 构建二维码组件
-  Widget _buildQrCodeWidget(String status) {
+  Widget _buildQrCodeWidget(BuildContext context, String status) {
+    // 扫码区域固定使用浅色令牌，确保二维码白底和状态文字对比度。
+    const c = ZhColors.light;
     final token = controller.qrLoginToken.value;
 
     return Container(
       width: 240,
       height: 240,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: c.surface,
+        borderRadius: BorderRadius.circular(ZhRadius.sheet),
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -407,52 +305,51 @@ class LoginPage extends GetView<AuthController> {
           // 二维码
           if (token.isNotEmpty && status != 'expired')
             ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(ZhRadius.sheet),
               child: QrImageView(
                 data: token,
                 version: QrVersions.auto,
                 size: 220,
-                backgroundColor: Colors.white,
+                backgroundColor: c.surface,
                 eyeStyle: QrEyeStyle(
                   eyeShape: QrEyeShape.circle,
-                  color: AppColors.primary,
+                  color: c.brand,
                 ),
                 dataModuleStyle: QrDataModuleStyle(
                   dataModuleShape: QrDataModuleShape.circle,
-                  color: Colors.black87,
+                  color: c.textPrimary,
                 ),
               ),
             ),
 
           // 加载状态
           if (token.isEmpty || status == 'waiting' && token.isEmpty)
-            CircularProgressIndicator(color: AppColors.primary),
+            CircularProgressIndicator(color: c.brand),
 
           // 扫码中遮罩
           if (status == 'scanning')
             Container(
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.9),
-                borderRadius: BorderRadius.circular(16),
+                color: c.surface.withValues(alpha: 0.9),
+                borderRadius: BorderRadius.circular(ZhRadius.sheet),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   SizedBox(
-                    width: 40,
-                    height: 40,
+                    width: ZhSpace.xxl,
+                    height: ZhSpace.xxl,
                     child: CircularProgressIndicator(
-                      color: AppColors.primary,
+                      color: c.brand,
                       strokeWidth: 3,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: ZhSpace.md),
                   Text(
                     '正在登录...',
-                    style: AppTextStyle.bodyMedium.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: ZhTypography.body(
+                      c,
+                    ).copyWith(color: c.brand, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -462,24 +359,23 @@ class LoginPage extends GetView<AuthController> {
           if (status == 'success')
             Container(
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.95),
-                borderRadius: BorderRadius.circular(16),
+                color: c.surface.withValues(alpha: 0.95),
+                borderRadius: BorderRadius.circular(ZhRadius.sheet),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.check_circle_rounded,
-                    color: AppColors.success,
-                    size: 48,
+                    color: c.success,
+                    size: ZhSize.button,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: ZhSpace.sm),
                   Text(
                     '登录成功',
-                    style: AppTextStyle.bodyMedium.copyWith(
-                      color: AppColors.success,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: ZhTypography.body(
+                      c,
+                    ).copyWith(color: c.success, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -489,22 +385,22 @@ class LoginPage extends GetView<AuthController> {
           if (status == 'expired')
             Container(
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.95),
-                borderRadius: BorderRadius.circular(16),
+                color: c.surface.withValues(alpha: 0.95),
+                borderRadius: BorderRadius.circular(ZhRadius.sheet),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.refresh_rounded,
-                    color: AppColors.textSecondary,
-                    size: 48,
+                    color: c.textSecondary,
+                    size: ZhSize.button,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: ZhSpace.sm),
                   Text(
                     '二维码已过期',
-                    style: AppTextStyle.bodyMedium.copyWith(
-                      color: AppColors.textSecondary,
+                    style: ZhTypography.body(c).copyWith(
+                      color: c.textSecondary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -516,24 +412,23 @@ class LoginPage extends GetView<AuthController> {
           if (status == 'error')
             Container(
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.95),
-                borderRadius: BorderRadius.circular(16),
+                color: c.surface.withValues(alpha: 0.95),
+                borderRadius: BorderRadius.circular(ZhRadius.sheet),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.error_outline_rounded,
-                    color: AppColors.error,
-                    size: 48,
+                    color: c.error,
+                    size: ZhSize.button,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: ZhSpace.sm),
                   Text(
                     '登录失败',
-                    style: AppTextStyle.bodyMedium.copyWith(
-                      color: AppColors.error,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: ZhTypography.body(
+                      c,
+                    ).copyWith(color: c.error, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -544,7 +439,8 @@ class LoginPage extends GetView<AuthController> {
   }
 
   /// 构建状态提示和操作按钮
-  Widget _buildQrStatusAndActions(String status) {
+  Widget _buildQrStatusAndActions(BuildContext context, String status) {
+    final c = ZhColors.of(context);
     // 等待扫码状态
     if (status == 'waiting') {
       return Obx(() {
@@ -555,16 +451,12 @@ class LoginPage extends GetView<AuthController> {
           children: [
             Text(
               '请使用手机 App 扫码',
-              style: AppTextStyle.bodyMedium.copyWith(
-                color: AppColors.textPrimary,
-              ),
+              style: ZhTypography.body(c).copyWith(color: c.textPrimary),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: ZhSpace.xs),
             Text(
               '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')} 后过期',
-              style: AppTextStyle.bodySmall.copyWith(
-                color: AppColors.textSecondary,
-              ),
+              style: ZhTypography.caption(c).copyWith(color: c.textSecondary),
             ),
           ],
         );
@@ -575,7 +467,7 @@ class LoginPage extends GetView<AuthController> {
     if (status == 'scanning') {
       return Text(
         '正在验证登录信息...',
-        style: AppTextStyle.bodyMedium.copyWith(color: AppColors.primary),
+        style: ZhTypography.body(c).copyWith(color: c.brand),
       );
     }
 
@@ -583,9 +475,11 @@ class LoginPage extends GetView<AuthController> {
     if (status == 'success') {
       return Text(
         '即将进入应用...',
-        style: AppTextStyle.bodyMedium.copyWith(color: AppColors.success),
+        style: ZhTypography.body(c).copyWith(color: c.success),
       );
     }
+
+    if (status == 'idle') return const SizedBox.shrink();
 
     // 过期或错误状态 - 显示刷新按钮
     return Obx(() {
@@ -601,15 +495,13 @@ class LoginPage extends GetView<AuthController> {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: AppTextStyle.bodyMedium.copyWith(
-              color: AppColors.textSecondary,
-            ),
+            style: ZhTypography.body(c).copyWith(color: c.textSecondary),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: ZhSpace.md),
           AuthButton(
             text: '刷新二维码',
             width: 180,
-            height: 44,
+            height: ZhSize.minTap,
             onPressed: controller.refreshQrLogin,
           ),
         ],

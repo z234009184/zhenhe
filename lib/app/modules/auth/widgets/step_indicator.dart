@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:zhenhe/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
+import 'package:zhenhe/app/design/tokens/zh_metrics.dart';
+import 'package:zhenhe/app/design/tokens/zh_typography.dart';
 
 /// 步骤指示器组件(用于忘记密码流程)
 class StepIndicator extends StatelessWidget {
@@ -16,6 +18,16 @@ class StepIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = ZhColors.of(context);
+    final numberStyle = ZhTypography.callout(c);
+    const borderWidth = 2.0;
+    // 圆圈和连线共用随字体缩放的尺寸，避免大字体下连线偏离圆心。
+    final markerSize =
+        (MediaQuery.textScalerOf(context).scale(numberStyle.fontSize!) *
+                    numberStyle.height! +
+                ZhSpace.sm +
+                borderWidth * 2)
+            .clamp(ZhSpace.xxl, double.infinity);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: List.generate(totalSteps * 2 - 1, (index) {
@@ -31,47 +43,42 @@ class StepIndicator extends StatelessWidget {
               children: [
                 // 圆圈数字/勾选
                 Container(
-                  height: 32,
-                  width: 32,
+                  height: markerSize,
+                  width: markerSize,
+                  padding: const EdgeInsets.all(ZhSpace.xs),
                   decoration: BoxDecoration(
-                    color: isActive || isCurrent
-                        ? AppColors.primary
-                        : AppColors.cardBackground,
+                    color: isActive || isCurrent ? c.brand : c.surface,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: isActive || isCurrent
-                          ? AppColors.primary
-                          : AppColors.divider,
-                      width: 2,
+                      color: isActive || isCurrent ? c.brand : c.divider,
+                      width: borderWidth,
                     ),
                   ),
                   child: Center(
                     child: isActive && !isCurrent
-                        ? Icon(Icons.check, color: AppColors.white, size: 18)
+                        ? Icon(Icons.check, color: c.onBrand, size: ZhSpace.xl)
                         : Text(
                             '${stepIndex + 1}',
-                            style: AppTextStyle.labelMedium.copyWith(
+                            style: numberStyle.copyWith(
                               color: isActive || isCurrent
-                                  ? AppColors.white
-                                  : AppColors.textSecondary,
+                                  ? c.onBrand
+                                  : c.textSecondary,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: ZhSpace.sm),
                 // 步骤文本
                 Text(
                   stepLabels[stepIndex],
-                  style: AppTextStyle.bodySmall.copyWith(
+                  style: ZhTypography.caption(c).copyWith(
                     color: isActive || isCurrent
-                        ? AppColors.textPrimary
-                        : AppColors.textSecondary,
+                        ? c.textPrimary
+                        : c.textSecondary,
                     fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal,
                   ),
                   textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -84,14 +91,12 @@ class StepIndicator extends StatelessWidget {
 
         return Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(top: 15), // 与 32 高度的圆圈中心对齐 (16-1)
+            padding: EdgeInsets.only(top: (markerSize - borderWidth) / 2),
             child: Container(
-              height: 2,
+              height: borderWidth,
               decoration: BoxDecoration(
-                color: isLineActive
-                    ? AppColors.primary
-                    : AppColors.divider.withOpacity(0.3),
-                borderRadius: BorderRadius.circular(1),
+                color: isLineActive ? c.brand : c.divider,
+                borderRadius: BorderRadius.circular(borderWidth / 2),
               ),
             ),
           ),

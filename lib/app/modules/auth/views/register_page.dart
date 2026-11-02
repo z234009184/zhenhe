@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:zhenhe/app/design/colors/color_font.dart';
-import 'package:zhenhe/app/design/glass/app_glass_ui.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
+import 'package:zhenhe/app/design/tokens/zh_metrics.dart';
+import 'package:zhenhe/app/design/tokens/zh_typography.dart';
+import 'package:zhenhe/app/design/components/zh_navigation_bar.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/auth_button.dart';
@@ -13,104 +15,49 @@ class RegisterPage extends GetView<AuthController> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isDesktop = size.width >= 1024;
-    final isTablet = size.width >= 600 && size.width < 1024;
-
-    return AuthGlassPage(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
-          child: Column(
-            children: [
-              AppBar(
-                backgroundColor: Colors.transparent,
-                elevation: 0,
-                toolbarHeight: 72,
-                leadingWidth: 72,
-                leading: const Center(child: AppGlassBackButton()),
-              ),
-              Expanded(
-                child: _buildResponsiveLayout(context, isDesktop, isTablet),
-              ),
-            ],
+    final c = ZhColors.of(context);
+    final padding = MediaQuery.sizeOf(context).width >= 600
+        ? ZhSpace.pageWide
+        : ZhSpace.pagePhone;
+    return Scaffold(
+      backgroundColor: c.bg,
+      appBar: ZhNavigationBar(),
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(padding),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: ZhSize.formMaxWidth),
+              child: _buildRegisterForm(context),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildResponsiveLayout(
-    BuildContext context,
-    bool isDesktop,
-    bool isTablet,
-  ) {
-    final form = _buildRegisterForm(context);
-
-    if (isDesktop || isTablet) {
-      return Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 500),
-          child: form,
-        ),
-      );
-    } else {
-      return SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: form,
-      );
-    }
-  }
-
   Widget _buildRegisterForm(BuildContext context) {
+    final c = ZhColors.of(context);
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       child: Column(
         children: [
-          // LOGO
-          Center(
-            child: Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.circular(10),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.2),
-                    blurRadius: 15,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Image.asset(
-                  'assets/images/app_logo.png',
-                  width: 45,
-                  height: 45,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
+          Image.asset('assets/images/app_logo.png', width: 56, height: 56),
+          const SizedBox(height: ZhSpace.xl),
 
           // 标题
           Text(
             '创建账号',
-            style: AppTextStyle.displaySmall.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.bold,
-            ),
+            style: ZhTypography.display(
+              c,
+            ).copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: ZhSpace.sm),
           Text(
             '填写信息开始使用',
-            style: AppTextStyle.bodyLarge.copyWith(
-              color: AppColors.textSecondary,
-            ),
+            style: ZhTypography.body(c).copyWith(color: c.textSecondary),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: ZhSpace.xl),
 
           // 邮箱
           Obx(
@@ -122,8 +69,8 @@ class RegisterPage extends GetView<AuthController> {
               focusNode: controller.registerEmailFocus,
               prefixIcon: Icon(
                 Icons.email_rounded,
-                color: AppColors.textSecondary,
-                size: 20,
+                color: c.textSecondary,
+                size: ZhSpace.xl,
               ),
               errorText: controller.registerEmailError.value,
               onChanged: (_) => controller.registerEmailError.value = null,
@@ -131,7 +78,7 @@ class RegisterPage extends GetView<AuthController> {
                   controller.registerPasswordFocus.requestFocus(),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: ZhSpace.xl),
 
           // 密码
           Obx(
@@ -143,8 +90,8 @@ class RegisterPage extends GetView<AuthController> {
               focusNode: controller.registerPasswordFocus,
               prefixIcon: Icon(
                 Icons.lock_rounded,
-                color: AppColors.textSecondary,
-                size: 20,
+                color: c.textSecondary,
+                size: ZhSpace.xl,
               ),
               suffixIcon: IconButton(
                 tooltip: controller.isPasswordVisible.value ? '隐藏密码' : '显示密码',
@@ -152,8 +99,8 @@ class RegisterPage extends GetView<AuthController> {
                   controller.isPasswordVisible.value
                       ? Icons.visibility_rounded
                       : Icons.visibility_off_rounded,
-                  color: AppColors.textSecondary,
-                  size: 20,
+                  color: c.textSecondary,
+                  size: ZhSpace.xl,
                 ),
                 onPressed: controller.togglePasswordVisibility,
               ),
@@ -166,7 +113,7 @@ class RegisterPage extends GetView<AuthController> {
                   controller.registerConfirmPasswordFocus.requestFocus(),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: ZhSpace.md),
 
           // 密码强度指示器
           Obx(
@@ -174,7 +121,7 @@ class RegisterPage extends GetView<AuthController> {
               password: controller.registerPasswordText.value,
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: ZhSpace.xl),
 
           // 确认密码
           Obx(
@@ -186,8 +133,8 @@ class RegisterPage extends GetView<AuthController> {
               focusNode: controller.registerConfirmPasswordFocus,
               prefixIcon: Icon(
                 Icons.lock_rounded,
-                color: AppColors.textSecondary,
-                size: 20,
+                color: c.textSecondary,
+                size: ZhSpace.xl,
               ),
               suffixIcon: IconButton(
                 tooltip: controller.isConfirmPasswordVisible.value
@@ -197,8 +144,8 @@ class RegisterPage extends GetView<AuthController> {
                   controller.isConfirmPasswordVisible.value
                       ? Icons.visibility_rounded
                       : Icons.visibility_off_rounded,
-                  color: AppColors.textSecondary,
-                  size: 20,
+                  color: c.textSecondary,
+                  size: ZhSpace.xl,
                 ),
                 onPressed: controller.toggleConfirmPasswordVisibility,
               ),
@@ -208,7 +155,7 @@ class RegisterPage extends GetView<AuthController> {
               onSubmitted: controller.register,
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: ZhSpace.xxl),
 
           // 注册按钮
           Obx(
@@ -218,31 +165,24 @@ class RegisterPage extends GetView<AuthController> {
               isLoading: controller.isRegisterLoading.value,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: ZhSpace.xl),
 
           // 登录链接
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
                 '已有账号? ',
-                style: AppTextStyle.bodyMedium.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+                style: ZhTypography.body(c).copyWith(color: c.textSecondary),
               ),
               TextButton(
                 onPressed: () => Get.back(),
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(0, 0),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
                 child: Text(
                   '立即登录',
-                  style: AppTextStyle.bodyMedium.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: ZhTypography.body(
+                    c,
+                  ).copyWith(color: c.brand, fontWeight: FontWeight.w600),
                 ),
               ),
             ],

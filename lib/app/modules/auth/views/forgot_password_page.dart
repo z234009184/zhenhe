@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:zhenhe/app/design/colors/color_font.dart';
-import 'package:zhenhe/app/design/glass/app_glass_ui.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
+import 'package:zhenhe/app/design/tokens/zh_metrics.dart';
+import 'package:zhenhe/app/design/tokens/zh_typography.dart';
+import 'package:zhenhe/app/design/components/zh_navigation_bar.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/auth_button.dart';
@@ -14,114 +16,57 @@ class ForgotPasswordPage extends GetView<AuthController> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isDesktop = size.width >= 1024;
-    final isTablet = size.width >= 600 && size.width < 1024;
-
-    return AuthGlassPage(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
-          child: Column(
-            children: [
-              AppBar(
-                backgroundColor: Colors.transparent,
-                elevation: 0,
-                toolbarHeight: 72,
-                leadingWidth: 72,
-                leading: Center(
-                  child: AppGlassBackButton(
-                    onTap: () {
-                      if (controller.forgotPasswordStep.value == 2) {
-                        controller.backToEmailStep();
-                      } else {
-                        Get.back();
-                      }
-                    },
-                  ),
-                ),
-              ),
-              Expanded(
-                child: _buildResponsiveLayout(context, isDesktop, isTablet),
-              ),
-            ],
+    final c = ZhColors.of(context);
+    final padding = MediaQuery.sizeOf(context).width >= 600
+        ? ZhSpace.pageWide
+        : ZhSpace.pagePhone;
+    return Scaffold(
+      backgroundColor: c.bg,
+      appBar: ZhNavigationBar(
+        onBack: () {
+          if (controller.forgotPasswordStep.value == 2) {
+            controller.backToEmailStep();
+          } else {
+            Get.back<void>();
+          }
+        },
+      ),
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(padding),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: ZhSize.formMaxWidth),
+              child: _buildForgotPasswordForm(context),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildResponsiveLayout(
-    BuildContext context,
-    bool isDesktop,
-    bool isTablet,
-  ) {
-    final form = _buildForgotPasswordForm(context);
-
-    if (isDesktop || isTablet) {
-      return Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 500),
-          child: form,
-        ),
-      );
-    } else {
-      return SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: form,
-      );
-    }
-  }
-
   Widget _buildForgotPasswordForm(BuildContext context) {
+    final c = ZhColors.of(context);
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       child: Column(
         children: [
-          // LOGO
-          Center(
-            child: Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.circular(10),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.2),
-                    blurRadius: 15,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Image.asset(
-                  'assets/images/app_logo.png',
-                  width: 45,
-                  height: 45,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
+          Image.asset('assets/images/app_logo.png', width: 56, height: 56),
+          const SizedBox(height: ZhSpace.xl),
 
           // 标题
           Text(
             '重置密码',
-            style: AppTextStyle.displaySmall.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.bold,
-            ),
+            style: ZhTypography.display(
+              c,
+            ).copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: ZhSpace.sm),
           Text(
             '通过验证码重置您的密码',
-            style: AppTextStyle.bodyLarge.copyWith(
-              color: AppColors.textSecondary,
-            ),
+            style: ZhTypography.body(c).copyWith(color: c.textSecondary),
           ),
-          const SizedBox(height: 15),
+          const SizedBox(height: ZhSpace.lg),
 
           // 步骤指示器
           Obx(
@@ -131,24 +76,17 @@ class ForgotPasswordPage extends GetView<AuthController> {
               stepLabels: const ['输入邮箱', '重置密码'],
             ),
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: ZhSpace.xxl),
 
           // 根据步骤显示不同内容
           Obx(
             () => AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              transitionBuilder: (child, animation) {
-                return SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(1.0, 0.0),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: FadeTransition(opacity: animation, child: child),
-                );
-              },
+              duration: ZhMotion.normal,
+              switchInCurve: ZhMotion.curve,
+              switchOutCurve: ZhMotion.curve,
               child: controller.forgotPasswordStep.value == 1
-                  ? _buildEmailStep()
-                  : _buildOTPAndPasswordStep(),
+                  ? _buildEmailStep(context)
+                  : _buildOTPAndPasswordStep(context),
             ),
           ),
         ],
@@ -156,34 +94,33 @@ class ForgotPasswordPage extends GetView<AuthController> {
     );
   }
 
-  Widget _buildEmailStep() {
+  Widget _buildEmailStep(BuildContext context) {
+    final c = ZhColors.of(context);
     return Column(
       key: const ValueKey('email_step'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // 说明文字
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(ZhSpace.lg),
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
+            color: c.surface,
+            borderRadius: BorderRadius.circular(ZhRadius.card),
           ),
           child: Row(
             children: [
-              Icon(Icons.info_outline, color: AppColors.primary, size: 20),
-              const SizedBox(width: 12),
+              Icon(Icons.info_outline, color: c.brand, size: ZhSpace.xl),
+              const SizedBox(width: ZhSpace.md),
               Expanded(
                 child: Text(
                   '我们将向您的邮箱发送一个6位验证码',
-                  style: AppTextStyle.bodyMedium.copyWith(
-                    color: AppColors.textPrimary,
-                  ),
+                  style: ZhTypography.body(c).copyWith(color: c.textPrimary),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: ZhSpace.xl),
 
         // 邮箱输入框
         Obx(
@@ -194,15 +131,15 @@ class ForgotPasswordPage extends GetView<AuthController> {
             keyboardType: TextInputType.emailAddress,
             prefixIcon: Icon(
               Icons.email_rounded,
-              color: AppColors.textSecondary,
-              size: 20,
+              color: c.textSecondary,
+              size: ZhSpace.xl,
             ),
             errorText: controller.forgotEmailError.value,
             onChanged: (_) => controller.forgotEmailError.value = null,
             onSubmitted: controller.sendOTP,
           ),
         ),
-        const SizedBox(height: 32),
+        const SizedBox(height: ZhSpace.xxl),
 
         // 发送验证码按钮
         Obx(
@@ -216,40 +153,37 @@ class ForgotPasswordPage extends GetView<AuthController> {
     );
   }
 
-  Widget _buildOTPAndPasswordStep() {
+  Widget _buildOTPAndPasswordStep(BuildContext context) {
+    final c = ZhColors.of(context);
     return Column(
       key: const ValueKey('otp_step'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // 邮箱提示
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(ZhSpace.lg),
           decoration: BoxDecoration(
-            color: AppColors.success.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
+            color: c.surface,
+            borderRadius: BorderRadius.circular(ZhRadius.card),
           ),
           child: Row(
             children: [
               Icon(
                 Icons.mark_email_read_outlined,
-                color: AppColors.success,
-                size: 20,
+                color: c.success,
+                size: ZhSpace.xl,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: ZhSpace.md),
               Expanded(
-                child: Obx(
-                  () => Text(
-                    '验证码已发送到 ${controller.forgotEmailController.text}',
-                    style: AppTextStyle.bodyMedium.copyWith(
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
+                child: Text(
+                  '验证码已发送到 ${controller.forgotEmailController.text}',
+                  style: ZhTypography.body(c),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: ZhSpace.xl),
 
         // 验证码输入框
         Obx(
@@ -261,26 +195,26 @@ class ForgotPasswordPage extends GetView<AuthController> {
             maxLines: 1,
             prefixIcon: Icon(
               Icons.vpn_key_rounded,
-              color: AppColors.textSecondary,
-              size: 20,
+              color: c.textSecondary,
+              size: ZhSpace.xl,
             ),
             errorText: controller.otpError.value,
             onChanged: (_) => controller.otpError.value = null,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: ZhSpace.md),
 
         // 重新发送
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: ZhSpace.sm,
           children: [
             Obx(() {
               final countdown = controller.otpCountdown.value;
               return Text(
                 countdown > 0 ? '$countdown 秒后可重新发送' : '没收到验证码?',
-                style: AppTextStyle.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+                style: ZhTypography.caption(c).copyWith(color: c.textSecondary),
               );
             }),
             Obx(
@@ -290,10 +224,10 @@ class ForgotPasswordPage extends GetView<AuthController> {
                     : controller.resendOTP,
                 child: Text(
                   '重新发送',
-                  style: AppTextStyle.bodyMedium.copyWith(
+                  style: ZhTypography.body(c).copyWith(
                     color: controller.otpCountdown.value > 0
-                        ? AppColors.textSecondary
-                        : AppColors.primary,
+                        ? c.textSecondary
+                        : c.brand,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -301,7 +235,7 @@ class ForgotPasswordPage extends GetView<AuthController> {
             ),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: ZhSpace.xl),
 
         // 新密码
         Obx(
@@ -310,18 +244,15 @@ class ForgotPasswordPage extends GetView<AuthController> {
             label: '新密码',
             hint: '请输入新密码(至少6位)',
             obscureText: !controller.isPasswordVisible.value,
-            prefixIcon: Icon(
-              Icons.lock_outline,
-              color: AppColors.textSecondary,
-            ),
+            prefixIcon: Icon(Icons.lock_outline, color: c.textSecondary),
             suffixIcon: IconButton(
               tooltip: controller.isPasswordVisible.value ? '隐藏新密码' : '显示新密码',
               icon: Icon(
                 controller.isPasswordVisible.value
                     ? Icons.visibility_rounded
                     : Icons.visibility_off_rounded,
-                color: AppColors.textSecondary,
-                size: 20,
+                color: c.textSecondary,
+                size: ZhSpace.xl,
               ),
               onPressed: controller.togglePasswordVisibility,
             ),
@@ -332,7 +263,7 @@ class ForgotPasswordPage extends GetView<AuthController> {
             },
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: ZhSpace.md),
 
         // 密码强度
         Obx(
@@ -340,7 +271,7 @@ class ForgotPasswordPage extends GetView<AuthController> {
             password: controller.forgotPasswordText.value,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: ZhSpace.xl),
 
         // 确认新密码
         Obx(
@@ -349,10 +280,7 @@ class ForgotPasswordPage extends GetView<AuthController> {
             label: '确认新密码',
             hint: '请再次输入新密码',
             obscureText: !controller.isConfirmPasswordVisible.value,
-            prefixIcon: Icon(
-              Icons.lock_outline,
-              color: AppColors.textSecondary,
-            ),
+            prefixIcon: Icon(Icons.lock_outline, color: c.textSecondary),
             suffixIcon: IconButton(
               tooltip: controller.isConfirmPasswordVisible.value
                   ? '隐藏确认密码'
@@ -361,15 +289,15 @@ class ForgotPasswordPage extends GetView<AuthController> {
                 controller.isConfirmPasswordVisible.value
                     ? Icons.visibility_rounded
                     : Icons.visibility_off_rounded,
-                color: AppColors.textSecondary,
-                size: 20,
+                color: c.textSecondary,
+                size: ZhSpace.xl,
               ),
               onPressed: controller.toggleConfirmPasswordVisibility,
             ),
             onSubmitted: controller.verifyOTPAndResetPassword,
           ),
         ),
-        const SizedBox(height: 32),
+        const SizedBox(height: ZhSpace.xxl),
 
         // 重置密码按钮
         Obx(

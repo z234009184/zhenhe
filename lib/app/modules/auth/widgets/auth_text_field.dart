@@ -1,8 +1,8 @@
-import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:zhenhe/app/design/colors/color_font.dart';
-import 'package:zhenhe/app/design/glass/app_glass_ui.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:zhenhe/app/design/components/zh_text_field.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
+import 'package:zhenhe/app/design/tokens/zh_metrics.dart';
+import 'package:zhenhe/app/design/tokens/zh_typography.dart';
 
 /// 统一的认证输入框组件
 class AuthTextField extends StatelessWidget {
@@ -39,100 +39,79 @@ class AuthTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = ZhColors.of(context);
+    final icon = prefixIcon;
+    final useStandardField = maxLines == 1 && (icon == null || icon is Icon);
+    final submit = enabled && onSubmitted != null
+        ? (String _) => onSubmitted!()
+        : null;
+
+    // 公共输入组件只支持单行和 IconData；保留旧接口的多行及自定义前缀。
+    final field = useStandardField
+        ? ZhTextField(
+            controller: controller,
+            hint: hint,
+            prefixIcon: icon is Icon ? icon.icon : null,
+            suffix: suffixIcon,
+            errorText: errorText,
+            obscureText: obscureText,
+            keyboardType: keyboardType,
+            focusNode: focusNode,
+            onChanged: enabled ? onChanged : null,
+            onSubmitted: submit,
+          )
+        : TextField(
+            controller: controller,
+            focusNode: focusNode,
+            enabled: enabled,
+            maxLines: maxLines,
+            obscureText: obscureText,
+            keyboardType: keyboardType,
+            onChanged: enabled ? onChanged : null,
+            onSubmitted: submit,
+            style: ZhTypography.body(c),
+            cursorColor: c.brand,
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: ZhTypography.body(c).copyWith(color: c.textTertiary),
+              prefixIcon: prefixIcon,
+              suffixIcon: suffixIcon,
+              errorText: errorText,
+              errorMaxLines: null,
+              errorStyle: ZhTypography.caption(c).copyWith(color: c.error),
+              filled: true,
+              fillColor: c.surface,
+              contentPadding: const EdgeInsets.all(ZhSpace.lg),
+              enabledBorder: _border(c.divider),
+              disabledBorder: _border(c.divider),
+              focusedBorder: _border(c.brand),
+              errorBorder: _border(c.error),
+              focusedErrorBorder: _border(c.error),
+            ),
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: AppTextStyle.labelMedium.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w600,
+          style: ZhTypography.callout(
+            c,
+          ).copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: ZhSpace.sm),
+        Semantics(
+          enabled: enabled,
+          child: ExcludeFocus(
+            excluding: !enabled,
+            child: IgnorePointer(ignoring: !enabled, child: field),
           ),
         ),
-        const SizedBox(height: 8),
-        _buildField(),
-        if (errorText != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            errorText!,
-            style: AppTextStyle.bodySmall.copyWith(color: AppColors.error),
-          ),
-        ],
       ],
     );
   }
 
-  Widget _buildField() {
-    final textStyle = AppTextStyle.bodyLarge.copyWith(
-      color: AppGlassTheme.controlForeground,
-    );
-    final border = errorText == null
-        ? null
-        : Border.all(color: AppColors.error, width: 1.5);
-    if (AppGlassPlatform.useNative) {
-      return CupertinoTheme(
-        data: CupertinoThemeData(
-          brightness: Brightness.dark,
-          primaryColor: AppColors.primary,
-        ),
-        child: AdaptiveTextField(
-          controller: controller,
-          focusNode: focusNode,
-          placeholder: hint,
-          keyboardType: keyboardType,
-          obscureText: obscureText,
-          enabled: enabled,
-          maxLines: maxLines,
-          prefixIcon: _controlIcon(prefixIcon),
-          suffixIcon: _controlIcon(suffixIcon),
-          style: textStyle,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          cupertinoDecoration: BoxDecoration(
-            color: AppGlassTheme.controlSurface,
-            borderRadius: BorderRadius.circular(16),
-            border: border,
-          ),
-          onChanged: onChanged,
-          onSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
-        ),
-      );
-    }
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: border,
-      ),
-      child: GlassTextField(
-        controller: controller,
-        focusNode: focusNode,
-        placeholder: hint,
-        keyboardType: keyboardType,
-        obscureText: obscureText,
-        enabled: enabled,
-        maxLines: maxLines ?? 1,
-        prefixIcon: _controlIcon(prefixIcon),
-        suffixIcon: _controlIcon(suffixIcon),
-        textStyle: textStyle,
-        placeholderStyle: AppTextStyle.bodyLarge.copyWith(
-          color: AppGlassTheme.controlMuted,
-        ),
-        height: maxLines == 1 ? 56 : null,
-        shape: const LiquidRoundedRectangle(borderRadius: 16),
-        quality: GlassQuality.standard,
-        onChanged: onChanged,
-        onSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
-      ),
-    );
-  }
-
-  Widget? _controlIcon(Widget? icon) {
-    if (icon == null) return null;
-    return ColorFiltered(
-      colorFilter: const ColorFilter.mode(
-        AppGlassTheme.controlMuted,
-        BlendMode.srcIn,
-      ),
-      child: icon,
-    );
-  }
+  OutlineInputBorder _border(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(ZhRadius.card),
+    borderSide: BorderSide(color: color),
+  );
 }

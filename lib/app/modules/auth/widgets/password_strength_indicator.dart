@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:zhenhe/app/design/colors/color_font.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
+import 'package:zhenhe/app/design/tokens/zh_metrics.dart';
+import 'package:zhenhe/app/design/tokens/zh_typography.dart';
 
 /// 密码强度等级
 enum PasswordStrength { weak, medium, strong }
@@ -36,14 +38,14 @@ class PasswordStrengthIndicator extends StatelessWidget {
     return PasswordStrength.strong;
   }
 
-  Color _getColor(PasswordStrength strength) {
+  Color _getColor(PasswordStrength strength, ZhColors c) {
     switch (strength) {
       case PasswordStrength.weak:
-        return AppColors.error;
+        return c.error;
       case PasswordStrength.medium:
-        return AppColors.warning;
+        return c.warning;
       case PasswordStrength.strong:
-        return AppColors.success;
+        return c.success;
     }
   }
 
@@ -71,45 +73,42 @@ class PasswordStrengthIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = ZhColors.of(context);
     if (password.isEmpty) return const SizedBox.shrink();
 
     final strength = _calculateStrength(password);
-    final color = _getColor(strength);
+    final color = _getColor(strength, c);
     final label = _getLabel(strength);
     final progress = _getProgress(strength);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  backgroundColor: AppColors.divider.withOpacity(0.2),
-                  valueColor: AlwaysStoppedAnimation<Color>(color),
-                  minHeight: 6,
-                ),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(ZhSpace.xs),
+              child: LinearProgressIndicator(
+                value: progress,
+                backgroundColor: c.divider,
+                valueColor: AlwaysStoppedAnimation<Color>(color),
+                minHeight: ZhSpace.xs,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(height: ZhSpace.sm),
             Text(
-              '密码强度: $label',
-              style: AppTextStyle.bodySmall.copyWith(
-                color: color,
-                fontWeight: FontWeight.w600,
-              ),
+              '密码强度： $label',
+              style: ZhTypography.caption(
+                c,
+              ).copyWith(color: color, fontWeight: FontWeight.w600),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: ZhSpace.sm),
         Text(
-          '建议: 至少6位,包含大小写字母和数字',
-          style: AppTextStyle.bodySmall.copyWith(
-            color: AppColors.textSecondary,
-          ),
+          '建议：至少6位，包含大小写字母和数字',
+          style: ZhTypography.caption(c).copyWith(color: c.textSecondary),
         ),
       ],
     );

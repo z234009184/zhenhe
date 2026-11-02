@@ -285,7 +285,8 @@
 
 **设计决策（Claude 按规范默认取值，用户回来可调整）**：登录页去掉「Welcome」Lottie 动画（窄屏只显示半截「Welc」）与旧项目的耳朵装饰图，品牌区改为应用 logo（56）+「欢迎回来」（`display`）+「登录您的账号继续使用」（`callout`）；背景为纯色 `bg`，宽屏左侧品牌区为 `surface` 底；表单最大宽度 480。
 
-- [ ] **T22 认证组件与页面**（`gpt-6-astra` / `medium`）
+- [x] **T22 认证组件与页面**（`gpt-6-astra` / `medium`）
+  - 结果（2026-11-02，未打回）：改认证模块 7 个文件（净减约 290 行）；认证 11 项验收测试通过，源码检查通过；扫码区固定使用浅色令牌保证白底深码；全仓 analyze 0 error，全量测试 1179 项全部通过。
   - `auth_text_field.dart`、`auth_button.dart`：保留现有构造参数与行为（错误提示、提交动作、禁用时不提交），内部改为 `ZhTextField` / `ZhButton`；`password_strength_indicator.dart`、`step_indicator.dart` 颜色改读 `ZhColors`（强度弱 / 中 / 强分别用 `error` / `warning` / `success`，步骤激活用 `brand`）。
   - `login_page.dart`、`register_page.dart`、`forgot_password_page.dart`：`Scaffold` 背景 `ZhColors.bg`；删除渐变、Lottie、耳朵图片、玻璃组件与字面色值；注册与找回密码页用 `ZhNavigationBar`（找回密码第二步点返回回到第一步，其余返回上一页）；扫码 / 账号模式切换改用 `ZhSegmented`；文字样式用 `ZhTypography`。`AuthController` 业务逻辑不改。
   - 验收测试：Claude 改写 `test/app/modules/auth/views/auth_glass_pages_test.dart`（返回按钮断言改为 `ZhNavigationBar` 与 tooltip「返回」）；新增 `test/app/modules/auth/auth_style_source_test.dart`（`lib/app/modules/auth/views`、`widgets` 下源码不含 `Color(0x`、`LinearGradient`、`LiquidGlass`、`GlassButton`、`AppGlassBackButton`、`withOpacity(`、`PowerAwareLottie`、`ear_left`、`ear_right`）；页面测试新增：登录页显示 logo 与「欢迎回来」、背景为 `ZhColors.bg`、深浅两模式与 320 宽 + 2 倍字体无溢出；组件测试新增 `AuthTextField` 内含 `ZhTextField`、`AuthButton` 内含 `ZhButton`。
@@ -329,3 +330,4 @@
 | T19 根 Tab、控制器与入口 | `gpt-6-astra` / `xhigh` | 0 | 五个固定 Tab、去掉音乐模式；连带修复直播控制器写死下标 |
 | T20 根视图与迷你播放条 | `gpt-6-astra` / `medium` | 0 | ZhBottomBar / ZhSideRail 与迷你播放条；Claude 修正测试异步写法 |
 | T21 标题栏外壳与弹窗 | `gpt-6-astra` / `medium` | 0 | 外壳改用 ZhNavigationBar，确认/输入弹窗委托 Zh，移除原生工具栏宿主 |
+| T22 认证组件与页面 | `gpt-6-astra` / `medium` | 0 | 登录/注册/找回密码改用 Zh 组件与令牌，去掉 Lottie 与旧装饰 |
