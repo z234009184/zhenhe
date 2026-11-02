@@ -312,7 +312,8 @@
 
 **范围调整（Claude，用户外出期间）**：短剧播放页（`shortplay_player_view`、`shortplay_player_controls`、`shortplay_desktop_player_view`、手势 / 原生画面 / 弹幕层）、直播主页 `live_view.dart`（播放画面与频道列表同文件）以及已下线入口的 `short_video` 模块，本批不改，与播放器控件一起留待用户回来真机验证后处理。本批只改纯列表与设置页面。规则同批次 4。
 
-- [ ] **T25 短剧目录与直播自定义源**（`gpt-6-astra` / `medium`）：`lib/app/modules/shortplay/views/shortplay_catalog_view.dart`、`shortplay_series_tile.dart`、`lib/app/modules/live/views/custom_live_resource.dart`。验收测试：`test/app/modules/shortplay/shortplay_style_source_test.dart`（上述三个文件源码检查）；现有 shortplay、live 测试保持通过。
+- [x] **T25 短剧目录与直播自定义源**（`gpt-6-astra` / `medium`）：`lib/app/modules/shortplay/views/shortplay_catalog_view.dart`、`shortplay_series_tile.dart`、`lib/app/modules/live/views/custom_live_resource.dart`。验收测试：`test/app/modules/shortplay/shortplay_style_source_test.dart`（上述三个文件源码检查）；现有 shortplay、live 测试保持通过。
+  - 结果（2026-11-02，未打回）：改 3 个文件（净减约 30 行）；全量 1182 项全部通过。Codex 首次全量时历史服务测试偶发失败、复跑通过，与 `cast_service_test` 同属全量并发下的不稳定用例，待后续单独排查。
 
 ### 批次 6–7
 
@@ -354,3 +355,4 @@
 | T22 认证组件与页面 | `gpt-6-astra` / `medium` | 0 | 登录/注册/找回密码改用 Zh 组件与令牌，去掉 Lottie 与旧装饰 |
 | T23 首页、筛选、更多与搜索 | `gpt-6-astra` / `medium` | 0 | 12 个视图去掉写死颜色与玻璃按钮；Claude 修正检查正则并还原别名 |
 | T24 详情页（不含播放器） | `gpt-6-astra` / `medium` | 0 | 详情页颜色改令牌，玻璃按钮改 ZhIconButton |
+| T25 短剧目录与直播自定义源 | `gpt-6-astra` / `medium` | 0 | 3 个列表 / 设置页改令牌与 Zh 组件 |

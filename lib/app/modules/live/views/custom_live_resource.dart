@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../design/colors/color_font.dart';
+import '../../../design/components/zh_icon_button.dart';
 import '../../../design/typography/app_text_styles.dart';
 import '../controllers/live_controller.dart';
 
@@ -29,12 +30,9 @@ class CustomLiveResource extends GetView<LiveController> {
     return AppBar(
       backgroundColor: AppColors.cardBackground,
       elevation: 0,
-      leading: IconButton(
+      leading: ZhIconButton(
         tooltip: '返回',
-        icon: Icon(
-          Icons.arrow_back_ios_new_rounded,
-          color: AppColors.textPrimary,
-        ),
+        icon: Icons.arrow_back_ios_new_rounded,
         onPressed: () => Get.back(),
       ),
       title: Row(
@@ -124,12 +122,7 @@ class CustomLiveResource extends GetView<LiveController> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.primary.withValues(alpha: 0.1),
-            AppColors.primary.withValues(alpha: 0.05),
-          ],
-        ),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: AppColors.primary.withValues(alpha: 0.2),
@@ -184,7 +177,7 @@ class CustomLiveResource extends GetView<LiveController> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: AppColors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -208,12 +201,12 @@ class CustomLiveResource extends GetView<LiveController> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.green,
+                    color: AppColors.success,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(
                     Icons.check_rounded,
-                    color: Colors.white,
+                    color: AppColors.white,
                     size: 20,
                   ),
                 ),
@@ -223,7 +216,7 @@ class CustomLiveResource extends GetView<LiveController> {
                     '订阅源已激活',
                     style: AppTextStyles.bodyLarge.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: Colors.green,
+                      color: AppColors.success,
                     ),
                   ),
                 ),
@@ -279,7 +272,7 @@ class CustomLiveResource extends GetView<LiveController> {
                             '订阅源地址已复制到剪贴板',
                             snackPosition: SnackPosition.BOTTOM,
                             backgroundColor: AppColors.primary,
-                            colorText: Colors.white,
+                            colorText: AppColors.white,
                             duration: const Duration(seconds: 2),
                           );
                         },
@@ -307,14 +300,14 @@ class CustomLiveResource extends GetView<LiveController> {
               icon: const Icon(Icons.delete_outline_rounded),
               label: const Text('删除订阅源'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red.withValues(alpha: 0.1),
-                foregroundColor: Colors.red,
+                backgroundColor: AppColors.error.withValues(alpha: 0.1),
+                foregroundColor: AppColors.error,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                   side: BorderSide(
-                    color: Colors.red.withValues(alpha: 0.3),
+                    color: AppColors.error.withValues(alpha: 0.3),
                     width: 1,
                   ),
                 ),
@@ -338,7 +331,7 @@ class CustomLiveResource extends GetView<LiveController> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: AppColors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -375,14 +368,14 @@ class CustomLiveResource extends GetView<LiveController> {
                 height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
                 ),
               )
             : const Icon(Icons.add_rounded),
         label: Text(controller.isLoading.value ? '添加中...' : '添加订阅源'),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(vertical: 18),
           shape: RoundedRectangleBorder(
@@ -399,9 +392,12 @@ class CustomLiveResource extends GetView<LiveController> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.blue.withValues(alpha: 0.05),
+        color: AppColors.primary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.blue.withValues(alpha: 0.2), width: 1),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.2),
+          width: 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -411,12 +407,12 @@ class CustomLiveResource extends GetView<LiveController> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.blue.withValues(alpha: 0.1),
+                  color: AppColors.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.info_outline_rounded,
-                  color: Colors.blue,
+                  color: AppColors.primary,
                   size: 20,
                 ),
               ),
@@ -425,7 +421,7 @@ class CustomLiveResource extends GetView<LiveController> {
                 '温馨提示',
                 style: AppTextStyles.bodyLarge.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue,
+                  color: AppColors.primary,
                 ),
               ),
             ],

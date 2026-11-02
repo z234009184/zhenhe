@@ -11,7 +11,7 @@ import 'shortplay_loading_indicator.dart';
 import 'shortplay_series_collection.dart';
 import '../../../services/shortplay/shortplay_platform_policy.dart';
 import 'package:flutter/foundation.dart';
-import '../../../common/liquid_glass_widget.dart';
+import '../../../design/components/zh_icon_button.dart';
 
 class ShortplayCatalogView extends StatefulWidget {
   const ShortplayCatalogView({super.key});
@@ -82,49 +82,32 @@ class _ShortplayCatalogViewState extends State<ShortplayCatalogView>
                       ),
                     ),
                   ),
-                  LiquidGlassButton(
-                    isNavigationAction: true,
+                  ZhIconButton(
                     icon: Icons.search_rounded,
-                    iconColor: Theme.of(context).brightness == Brightness.light
-                        ? AppColors.black
-                        : AppColors.white,
-                    semanticLabel: '搜索短剧',
-                    onTap: () => Get.toNamed(Routes.SHORTPLAY_SEARCH),
+                    tooltip: '搜索短剧',
+                    onPressed: () => Get.toNamed(Routes.SHORTPLAY_SEARCH),
                   ),
                   const SizedBox(width: 8),
                   if (ShortplayPlatformPolicy.supportsDownloads(
                     platform: defaultTargetPlatform,
                     isWeb: kIsWeb,
                   ))
-                    LiquidGlassButton(
-                      isNavigationAction: true,
+                    ZhIconButton(
                       icon: Icons.download_for_offline_outlined,
-                      iconColor:
-                          Theme.of(context).brightness == Brightness.light
-                          ? AppColors.black
-                          : AppColors.white,
-                      semanticLabel: '短剧缓存',
-                      onTap: () => Get.toNamed(Routes.SHORTPLAY_CACHE),
+                      tooltip: '短剧缓存',
+                      onPressed: () => Get.toNamed(Routes.SHORTPLAY_CACHE),
                     ),
                   const SizedBox(width: 8),
-                  LiquidGlassButton(
-                    isNavigationAction: true,
+                  ZhIconButton(
                     icon: Icons.history_rounded,
-                    iconColor: Theme.of(context).brightness == Brightness.light
-                        ? AppColors.black
-                        : AppColors.white,
-                    semanticLabel: '短剧播放记录',
-                    onTap: () => Get.toNamed(Routes.SHORTPLAY_HISTORY),
+                    tooltip: '短剧播放记录',
+                    onPressed: () => Get.toNamed(Routes.SHORTPLAY_HISTORY),
                   ),
                   const SizedBox(width: 8),
-                  LiquidGlassButton(
-                    isNavigationAction: true,
+                  ZhIconButton(
                     icon: Icons.link_rounded,
-                    iconColor: Theme.of(context).brightness == Brightness.light
-                        ? AppColors.black
-                        : AppColors.white,
-                    semanticLabel: '分享链接识别',
-                    onTap: () => Get.toNamed(Routes.SHORTPLAY_SHARE),
+                    tooltip: '分享链接识别',
+                    onPressed: () => Get.toNamed(Routes.SHORTPLAY_SHARE),
                   ),
                 ],
               ),

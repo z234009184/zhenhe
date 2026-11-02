@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../data/shortplay/shortplay_models.dart';
 import '../../../design/colors/app_colors.dart';
+import '../../../design/tokens/zh_colors.dart';
 
 /// 清晰内容底面；玻璃效果留给导航，海报和剧情保持自然对比。
 class ShortplaySeriesTile extends StatelessWidget {
@@ -65,16 +66,16 @@ class ShortplaySeriesTile extends StatelessWidget {
                                 ),
                                 decoration: BoxDecoration(
                                   color: rank! <= 3
-                                      ? AppColors.primary
-                                      : Colors.black54,
+                                      ? ZhColors.of(context).brand
+                                      : ZhColors.of(context).textTertiary,
                                   borderRadius: const BorderRadius.only(
                                     bottomRight: Radius.circular(10),
                                   ),
                                 ),
                                 child: Text(
                                   '$rank',
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: ZhColors.of(context).onBrand,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -168,16 +169,7 @@ class ShortplaySeriesTile extends StatelessWidget {
   );
 
   Widget _placeholder() => DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          AppColors.surface,
-          AppColors.textPrimary.withValues(alpha: .06),
-        ],
-      ),
-    ),
+    decoration: BoxDecoration(color: AppColors.surface),
     child: Icon(Icons.movie_outlined, color: AppColors.textTertiary, size: 26),
   );
 }
