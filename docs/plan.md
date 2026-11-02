@@ -308,9 +308,15 @@
 **批次 4 收尾（Claude）**：全量测试、全仓 analyze、三端 Debug 构建；登录态截图待用户回来验收。
 - 批次 4 收尾（2026-11-02）：全量 1181 项全部通过、全仓 0 error、三端 Debug 构建通过；登录态页面截图待用户回来验收；播放器控件未改。
 
-### 批次 5–7
+### 批次 5：短剧与直播（非播放部分）
 
-批次 4 后逐批写计划，内容与顺序见规范 §5。
+**范围调整（Claude，用户外出期间）**：短剧播放页（`shortplay_player_view`、`shortplay_player_controls`、`shortplay_desktop_player_view`、手势 / 原生画面 / 弹幕层）、直播主页 `live_view.dart`（播放画面与频道列表同文件）以及已下线入口的 `short_video` 模块，本批不改，与播放器控件一起留待用户回来真机验证后处理。本批只改纯列表与设置页面。规则同批次 4。
+
+- [ ] **T25 短剧目录与直播自定义源**（`gpt-6-astra` / `medium`）：`lib/app/modules/shortplay/views/shortplay_catalog_view.dart`、`shortplay_series_tile.dart`、`lib/app/modules/live/views/custom_live_resource.dart`。验收测试：`test/app/modules/shortplay/shortplay_style_source_test.dart`（上述三个文件源码检查）；现有 shortplay、live 测试保持通过。
+
+### 批次 6–7
+
+批次 5 后逐批写计划，内容与顺序见规范 §5。
 
 ## 5b. 阶段 5
 
