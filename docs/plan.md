@@ -358,6 +358,16 @@
 
 播放器控件、短剧播放页、直播主页、音乐全屏播放器需真机验证，未改。
 
+## 5c. 金币、邀请与会员兑换（OpenSpec `add-coin-invite-membership`，2026-11-02 用户批准）
+
+规范、设计与任务以 `openspec/changes/add-coin-invite-membership/` 为准；本节只记录委派所需的接口约定与执行记录。数据库任务（组 1、7.2）由 Claude 亲自完成，客户端任务委派 Codex。
+
+- 任务 1.1、1.2（Claude）：`database/migrations/002_coin_invite_membership.sql` 与 `database/tests/002_coin_invite_membership_check.sql`；在服务器事务内试跑全部断言通过并已回滚。1.3 正式执行待用户确认。
+- 任务 2.1 接口约定（`gpt-6-astra` / `medium`）：
+  - `lib/app/data/coin/coin_models.dart`：`CoinWallet`（`coinBalance`、`inviteCode`、`vipExpireAt`、`isVip`、`hasInviter`、`inviteeCount`、`inviteRewardTotal`）、`CoinPackage`（`id`、`name`、`priceCents`、`coins`、`enabled`、`sort`、`priceText`、`toJson`）、`VipPlan`（`id`、`name`、`days`、`coinCost`、`enabled`、`sort`、`toJson`）、`CoinLedgerEntry` 与 `enum CoinLedgerKind { recharge, inviteReward, vipExchange, adminAdjust, unknown }`（`label`）、`InviteeRecord`、`MembershipSettings`（`ratePercentText`）、`VipExchangeResult`、`CoinException`（`fromCode`，中文 `message`）；全部 `const` 构造、手写 `fromJson`（容忍字符串数字与空值）。
+  - `lib/app/services/coin_api.dart`：`abstract class CoinApi`（`getMyWallet`、`listPackages`、`listPlans`、`getSettings`、`listMyLedger({DateTime? before, int limit})`、`listMyInvitees({int limit, int offset})`、`exchangeVip(String planId)`、`checkInviteCode(String code)`）；`SupabaseCoinApi` 经 `app.supabase.client` 调用对应 RPC / 表，`static Object mapError(Object error)` 把 `PostgrestException.message` 映射为 `CoinException`，网络 / 超时为「网络异常，请稍后重试」。
+  - `lib/app/services/coin_service.dart`：`class CoinService extends GetxService`，构造 `CoinService({CoinApi? api, Future<void> Function()? onVipChanged})`；`Rxn<CoinWallet> wallet`、`RxBool isLoading`、`Future<void> refresh()`（并发去重）、`Future<VipExchangeResult> exchangeVip(VipPlan plan)`（成功后刷新钱包并调用 `onVipChanged`，默认刷新 `VipService`）、`void clear()`（使进行中的刷新失效）、`static Future<CoinService> register()`；在 `AppSession.initService()` 中 `VipService.register` 之后注册，登录后刷新、退出登录时 `clear()`。
+
 ## 5b. 阶段 5
 
 逻辑优化与新功能：另行讨论。
