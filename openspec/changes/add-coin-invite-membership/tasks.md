@@ -8,7 +8,7 @@
 
 ## 2. 客户端数据层
 
-- [ ] 2.1 新增 `lib/app/data/coin/` 模型（钱包、充值套餐、会员套餐、流水、邀请记录、全局参数）与 `CoinService`（钱包状态唯一来源，登录态变化时刷新 / 清空，兑换后联动 `VipService`），在 `AppSession.initService()` 注册；验证：模型往返测试与 `CoinService` 单元测试（成功、余额不足、未登录、网络失败）通过
+- [x] 2.1 新增 `lib/app/data/coin/` 模型（钱包、充值套餐、会员套餐、流水、邀请记录、全局参数）与 `CoinService`（钱包状态唯一来源，登录态变化时刷新 / 清空，兑换后联动 `VipService`），在 `AppSession.initService()` 注册；验证：模型往返测试与 `CoinService` 单元测试（成功、余额不足、未登录、网络失败）通过
 
 ## 3. 注册填写邀请码
 

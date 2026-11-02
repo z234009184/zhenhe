@@ -34,6 +34,7 @@ import 'app/data/app_config_entity.dart';
 import 'app/data/json_parse_rule_entity.dart';
 import 'app/data/user_profile_entity.dart';
 import 'app/services/vip_service.dart';
+import 'app/services/coin_service.dart';
 import 'app/services/update_service.dart';
 import 'app/services/media_playback_coordinator.dart';
 import 'app/services/screen_awake_service.dart';
@@ -286,6 +287,7 @@ class AppSession extends GetxService with WidgetsBindingObserver {
     // VIP 服务必须在首页首帧前完成注册。对外开关的远程查询仍在服务内
     // 异步执行，非会员默认隐藏，不会阻塞应用启动。
     await VipService.register(foregroundActive: _isAppForeground);
+    await CoinService.register();
 
     mediaPlaybackCoordinator = Get.put(
       MediaPlaybackCoordinator(),
@@ -478,9 +480,24 @@ class AppSession extends GetxService with WidgetsBindingObserver {
   }
 
   void onListenAuthState() {
+    String? coinUserId = supabase.client.auth.currentUser?.id;
     supabase.client.auth.onAuthStateChange.listen((data) async {
-      if (Get.context == null) return;
       final event = data.event; // 获取事件类型
+      if (Get.isRegistered<CoinService>()) {
+        final coins = Get.find<CoinService>();
+        final userId = data.session?.user.id;
+        if (event == AuthChangeEvent.signedOut || userId != coinUserId) {
+          coins.clear();
+        }
+        coinUserId = userId;
+        if (userId != null &&
+            (event == AuthChangeEvent.signedIn ||
+                event == AuthChangeEvent.initialSession ||
+                event == AuthChangeEvent.tokenRefreshed)) {
+          unawaited(coins.refresh());
+        }
+      }
+      if (Get.context == null) return;
 
       if (event == AuthChangeEvent.signedIn) {
         // 注册当前设备会话（每次登录都执行）
@@ -823,6 +840,9 @@ class AppSession extends GetxService with WidgetsBindingObserver {
 
   /// 退出登录
   Future<void> signOut() async {
+    if (Get.isRegistered<CoinService>()) {
+      Get.find<CoinService>().clear();
+    }
     logger.i('退出登录了');
     RootController rootController = Get.find<RootController>();
     Get.until((route) => Get.currentRoute == Routes.ROOT);
