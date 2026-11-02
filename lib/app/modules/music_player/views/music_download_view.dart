@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../design/colors/color_font.dart';
+import '../../../design/components/zh_icon_button.dart';
 import '../controllers/music_player_controller.dart';
 import '../models/downloaded_track_record.dart';
 import '../services/music_download_service.dart';
@@ -21,9 +22,9 @@ class MusicDownloadView extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.background.withValues(alpha: 0.9),
         elevation: 0,
-        leading: IconButton(
+        leading: ZhIconButton(
           tooltip: '返回',
-          icon: Icon(CupertinoIcons.back, color: AppColors.textPrimary),
+          icon: CupertinoIcons.back,
           onPressed: () => Get.back(),
         ),
         title: Text(
@@ -258,7 +259,7 @@ class MusicDownloadView extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: AppColors.mask.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -376,7 +377,7 @@ class MusicDownloadView extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
+              color: AppColors.mask.withValues(alpha: 0.04),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),

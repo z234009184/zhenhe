@@ -319,7 +319,8 @@
 
 **范围说明（Claude）**：音乐全屏播放器、歌词面板、播放控件叠在封面氛围背景上，白色控件属规范允许的「画面上的控件」，不改；阅读器 `reading_style.dart` 是用户可选的纸张主题（内容配色），`reading_page_transition.dart` 是翻页阴影，均不改。本批只改音乐列表页。规则同批次 4。
 
-- [ ] **T26 音乐列表页**（`gpt-6-astra` / `medium`）：`lib/app/modules/music_player/views/music_discover_view.dart`、`music_library_view.dart`、`music_download_view.dart`。验收测试：`test/app/modules/music_player/music_style_source_test.dart`；现有 music_player、media 测试保持通过。
+- [x] **T26 音乐列表页**（`gpt-6-astra` / `medium`）：`lib/app/modules/music_player/views/music_discover_view.dart`、`music_library_view.dart`、`music_download_view.dart`。验收测试：`test/app/modules/music_player/music_style_source_test.dart`；现有 music_player、media 测试保持通过。
+  - 结果（2026-11-02，未打回）：改 3 个文件；全量 1183 项全部通过。
 
 ### 批次 7
 
@@ -362,3 +363,4 @@
 | T23 首页、筛选、更多与搜索 | `gpt-6-astra` / `medium` | 0 | 12 个视图去掉写死颜色与玻璃按钮；Claude 修正检查正则并还原别名 |
 | T24 详情页（不含播放器） | `gpt-6-astra` / `medium` | 0 | 详情页颜色改令牌，玻璃按钮改 ZhIconButton |
 | T25 短剧目录与直播自定义源 | `gpt-6-astra` / `medium` | 0 | 3 个列表 / 设置页改令牌与 Zh 组件 |
+| T26 音乐列表页 | `gpt-6-astra` / `medium` | 0 | 发现、资料库、下载页改令牌 |

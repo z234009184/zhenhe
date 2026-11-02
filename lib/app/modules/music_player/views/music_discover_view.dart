@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../design/colors/color_font.dart';
+import '../../../design/tokens/zh_colors.dart';
 import '../controllers/music_browse_controller.dart';
 import '../controllers/music_player_controller.dart';
 import '../models/music_navigation.dart';
@@ -119,7 +120,6 @@ class MusicDiscoverView extends GetView<MusicBrowseController> {
                 itemBuilder: (context, index) => _buildMobileChart(
                   context,
                   charts[index],
-                  index,
                   bottomPadding: index == charts.length - 1 ? 140 : 8,
                 ),
               ),
@@ -301,17 +301,10 @@ class MusicDiscoverView extends GetView<MusicBrowseController> {
 
   Widget _buildMobileChart(
     BuildContext context,
-    Map<String, dynamic> chart,
-    int chartIndex, {
+    Map<String, dynamic> chart, {
     required double bottomPadding,
   }) {
     final songs = (chart['songs'] as List? ?? []).take(12).toList();
-    const gradients = [
-      [Color(0xFFFF6B6B), Color(0xFF845EC2)],
-      [Color(0xFF00C9A7), Color(0xFF4D8076)],
-      [Color(0xFF4D96FF), Color(0xFF845EC2)],
-      [Color(0xFFFF9671), Color(0xFFFFC75F)],
-    ];
     return Padding(
       padding: EdgeInsets.only(bottom: bottomPadding),
       child: Column(
@@ -336,7 +329,6 @@ class MusicDiscoverView extends GetView<MusicBrowseController> {
                 return _ChartSongCard(
                   song: song,
                   rank: index + 1,
-                  fallbackColors: gradients[chartIndex % gradients.length],
                   onTap: () => _playChartSong(song),
                 );
               },
@@ -432,7 +424,9 @@ class _ChartSongRow extends StatelessWidget {
         child: Text(
           '${index + 1}'.padLeft(2, '0'),
           style: AppTextStyle.dinBodyMedium.copyWith(
-            color: AppColors.textTertiary,
+            color: index < 3
+                ? ZhColors.of(context).brand
+                : ZhColors.of(context).textTertiary,
           ),
         ),
       ),
@@ -455,13 +449,11 @@ class _ChartSongCard extends StatelessWidget {
   const _ChartSongCard({
     required this.song,
     required this.rank,
-    required this.fallbackColors,
     required this.onTap,
   });
 
   final Map<String, dynamic> song;
   final int rank;
-  final List<Color> fallbackColors;
   final VoidCallback onTap;
 
   @override
@@ -489,7 +481,7 @@ class _ChartSongCard extends StatelessWidget {
                     width: 148,
                     height: 148,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: fallbackColors),
+                      color: ZhColors.of(context).surface,
                       borderRadius: BorderRadius.circular(18),
                     ),
                   ),
@@ -502,13 +494,15 @@ class _ChartSongCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.54),
+                      color: ZhColors.of(context).surface,
                       borderRadius: BorderRadius.circular(9),
                     ),
                     child: Text(
                       '#$rank',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: rank <= 3
+                            ? ZhColors.of(context).brand
+                            : ZhColors.of(context).textTertiary,
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                       ),

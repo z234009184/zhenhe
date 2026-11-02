@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../design/colors/color_font.dart';
+import '../../../design/components/zh_icon_button.dart';
+import '../../../design/tokens/zh_colors.dart';
 import '../controllers/music_browse_controller.dart';
 import '../controllers/music_player_controller.dart';
 import '../models/music_navigation.dart';
@@ -87,7 +89,6 @@ class MusicLibraryView extends GetView<MusicBrowseController> {
                   icon: CupertinoIcons.heart_fill,
                   title: '我的收藏',
                   count: '${storage.favorites.length} 首',
-                  colors: const [Color(0xFFFF6B8A), Color(0xFF845EC2)],
                   onTap: () =>
                       controller.openCollection(MusicCollectionKind.favorites),
                 ),
@@ -95,7 +96,6 @@ class MusicLibraryView extends GetView<MusicBrowseController> {
                   icon: CupertinoIcons.time_solid,
                   title: '最近播放',
                   count: '${storage.playHistory.length} 首',
-                  colors: const [Color(0xFF4D96FF), Color(0xFF00C9A7)],
                   onTap: () =>
                       controller.openCollection(MusicCollectionKind.history),
                 ),
@@ -103,14 +103,12 @@ class MusicLibraryView extends GetView<MusicBrowseController> {
                   icon: CupertinoIcons.music_albums_fill,
                   title: '我的歌单',
                   count: '${storage.playlists.length} 个',
-                  colors: const [Color(0xFFFF9671), Color(0xFFFFC75F)],
                   onTap: () {},
                 ),
                 _LibraryMetricCard(
                   icon: CupertinoIcons.cloud_download_fill,
                   title: '离线音乐',
                   count: '${downloadService.downloadedRecords.length} 首',
-                  colors: const [Color(0xFF00C9A7), Color(0xFF008F7A)],
                   onTap: () => Get.to(() => const MusicDownloadView()),
                 ),
               ]),
@@ -208,10 +206,10 @@ class MusicLibraryView extends GetView<MusicBrowseController> {
           SliverAppBar(
             pinned: true,
             backgroundColor: AppColors.background.withValues(alpha: 0.92),
-            leading: IconButton(
-              tooltip: '返回资料库',
+            leading: ZhIconButton(
+              tooltip: '返回',
               onPressed: controller.closeCollection,
-              icon: const Icon(CupertinoIcons.back),
+              icon: CupertinoIcons.back,
             ),
             title: Text(title),
             actions: [
@@ -443,14 +441,12 @@ class _LibraryMetricCard extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.count,
-    required this.colors,
     required this.onTap,
   });
 
   final IconData icon;
   final String title;
   final String count;
-  final List<Color> colors;
   final VoidCallback onTap;
 
   @override
@@ -464,20 +460,14 @@ class _LibraryMetricCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: colors
-                  .map((color) => color.withValues(alpha: 0.22))
-                  .toList(),
-            ),
+            color: ZhColors.of(context).surface,
             borderRadius: MusicVisuals.cardRadius,
             border: MusicVisuals.cardBorder(context),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: colors.first, size: 25),
+              Icon(icon, color: ZhColors.of(context).brand, size: 25),
               const Spacer(),
               Text(
                 title,
@@ -524,17 +514,12 @@ class _PlaylistCard extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.primary,
-                  AppColors.primary.withValues(alpha: 0.45),
-                ],
-              ),
+              color: ZhColors.of(context).surface,
               borderRadius: BorderRadius.circular(18),
             ),
-            child: const Icon(
+            child: Icon(
               CupertinoIcons.music_note_list,
-              color: Colors.white,
+              color: ZhColors.of(context).brand,
             ),
           ),
           const SizedBox(width: 14),
