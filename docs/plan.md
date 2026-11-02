@@ -197,7 +197,8 @@
     - `新用户默认深色`、`旧键 light 迁移为浅色并写入新键`、`旧键 selected_theme 保留不删`、`setAppearance 持久化`、`跟随系统随平台亮度变化`（通过 `tester.platformDispatcher.platformBrightnessTestValue` 切换）、`AppColors 映射到 ZhColors`。
   - Claude 同步修改依赖旧主题的 6 个现有测试（`app_glass_ui_test`、`app_appearance_scope_test`、`reading_widgets_test`、`profile_hero_section_test`、`shortplay_cache_ui_theme_test`、`shortplay_catalog_view_test`）：遍历 `AppThemeMode.values` 改为遍历 `Brightness.values`，`currentTheme` 改为 `currentAppearance`。
 
-- [ ] **T15 操作类组件**（`gpt-6-astra` / `medium`；依赖 T13）
+- [x] **T15 操作类组件**（`gpt-6-astra` / `medium`；依赖 T13）
+  - 结果（2026-11-02，未打回）：新增 5 个组件文件；36 项验收测试通过，`test/app/design` 70 项通过，全量测试仅已知失败。Claude 验收时把文字按钮透明背景的绕写改为 `Colors.transparent`，并把测试中弃用的 `containsSemantics` 换成 `isSemantics`。遗留：接口未含输入框、分段控件的禁用参数（规范未要求，需要时再加）。
   - `ZhButton({required String label, VoidCallback? onPressed, ZhButtonVariant variant = primary, bool loading = false, IconData? icon})`，`enum ZhButtonVariant { primary, secondary, text }`：高 48；`onPressed == null` 为禁用；`loading` 时显示进度且不响应点击。
   - `ZhIconButton({required IconData icon, required String tooltip, VoidCallback? onPressed, double size = 24})`：点击区 44×44，`tooltip` 同时作语义标签。
   - `ZhTextField({TextEditingController? controller, String? hint, IconData? prefixIcon, Widget? suffix, String? errorText, bool obscureText = false, TextInputType? keyboardType, ValueChanged<String>? onChanged, ValueChanged<String>? onSubmitted, FocusNode? focusNode})`：高 48，聚焦时 `brand` 描边，`errorText` 非空时 `error` 描边并显示文字。
@@ -251,3 +252,4 @@
 | T11 打包脚本、签名与残留清理 | `gpt-6.1-terra` / `xhigh` | 0 | 签名改读 key.properties；脚本改名；全仓身份检查 51 项通过；签名由 Claude 用临时 keystore 验证 |
 | T13 设计令牌 | `gpt-6-astra` / `medium` | 0 | 三个令牌文件 + 主题注册，13 项验收测试通过 |
 | T14 主题精简与外观迁移 | `gpt-6-astra` / `medium` | 0 | 外观三选一与旧设置迁移，12 项验收测试通过；3 处过时色值断言由 Claude 更新 |
+| T15 操作类组件 | `gpt-6-astra` / `medium` | 0 | 5 个组件，36 项验收测试通过；Claude 小改透明色写法 |

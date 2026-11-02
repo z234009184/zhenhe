@@ -102,7 +102,7 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(
           tester.getSemantics(find.byType(ZhButton)),
-          containsSemantics(isButton: true, isEnabled: false),
+          isSemantics(isButton: true, isEnabled: false),
         );
         handle.dispose();
       });

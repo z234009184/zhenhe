@@ -1,0 +1,69 @@
+import 'package:flutter/material.dart';
+
+import '../tokens/zh_colors.dart';
+import '../tokens/zh_metrics.dart';
+import '../tokens/zh_typography.dart';
+
+/// 分类与筛选使用的胶囊标签。
+class ZhChip extends StatelessWidget {
+  const ZhChip({
+    super.key,
+    required this.label,
+    this.selected = false,
+    this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ZhColors.of(context);
+    return Semantics(
+      button: true,
+      label: label,
+      selected: selected,
+      enabled: onTap != null,
+      onTap: onTap,
+      child: Material(
+        color: selected ? c.brand : c.surface,
+        shape: const StadiumBorder(),
+        animationDuration: ZhMotion.fast,
+        child: InkWell(
+          onTap: onTap,
+          excludeFromSemantics: true,
+          customBorder: const StadiumBorder(),
+          focusColor: c.divider,
+          hoverColor: c.divider,
+          highlightColor: c.divider,
+          splashColor: c.divider,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: ZhSize.minTap,
+              minWidth: ZhSize.minTap,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: ZhSpace.md,
+                vertical: ZhSpace.sm,
+              ),
+              child: ExcludeSemantics(
+                child: Text(
+                  label,
+                  style: ZhTypography.callout(c).copyWith(
+                    color: onTap == null
+                        ? c.textTertiary
+                        : selected
+                        ? c.onBrand
+                        : c.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
