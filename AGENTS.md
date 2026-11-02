@@ -91,9 +91,9 @@
 ## 9. UI、交互与平台分支
 
 - 用户可见文案、错误提示和主要日志使用简体中文。代码命名遵循 Dart：文件 `snake_case`，类/枚举 `PascalCase`，变量/方法 `camelCase`。
-- 优先复用 `lib/app/design/`、`lib/app/common/` 和现有主题/液态玻璃组件，避免在页面中复制颜色、字号、圆角和平台判断。
+- 优先复用 `lib/app/design/`（令牌与 `Zh` 组件）和 `lib/app/common/`，避免在页面中复制颜色、字号、圆角和平台判断。
 - 所有页面至少考虑：手机窄屏、平板/大屏、桌面窗口、深浅色、键盘/遥控器焦点和返回键。平台特有 UI 用明确的 `GetPlatform`/`Platform`/`kIsWeb` 门禁，不能在不支持的平台提前初始化插件。
-- iOS 26 原生视觉由 `adaptive_platform_ui` 的现有封装提供；新增相似控件优先扩展封装，不要在业务页面重复系统版本判断。
+- 视觉控件全平台统一自绘（见 §15），不要在业务页面按系统版本分支实现不同外观。
 - 修改路由、弹窗、播放器全屏或系统方向后，必须验证返回/关闭能恢复导航栈、System UI、方向、窗口全屏和输入焦点。
 - 新增交互控件应提供合理的 tooltip/语义标签、禁用态、加载态、空态和失败重试，不以仅能点击的无说明图标作为唯一入口。
 
@@ -159,16 +159,13 @@
 - 不使用假数据或空实现冒充完成。若后端 schema、真实接口、账号、硬件或签名环境缺失，应保留能力门禁并准确说明阻塞项。
 - 任何临时调试代码都应默认移除；若用户明确要求保留，必须限制在 Debug、避免敏感信息，并在交付中标注清理位置。
 
-## 15. 液态玻璃视觉规范
+## 15. 视觉与导航规范
 
-- 新增或改造页面时遵循 `docs/design/liquid_glass.md`。保持现有八套主题、明暗模式、导航结构和业务操作位置；颜色从 `AppColors` / `ThemeManager` 取值。
-- 玻璃效果只用于导航、按钮、输入、切换、弹层等交互层。海报、列表正文、二维码和视频画面保持清晰底面；不要把泛用容器或每个列表项批量包成着色器玻璃。
-- 输入框、按钮和分段切换使用中性深色半透明玻璃；主题主色用于强调与状态，不直接作为大面积玻璃底色。深色玻璃内保持浅色文字和图标的对比度。
-- iOS 26 及以上使用 `adaptive_platform_ui` 原生控件；其他受支持平台使用 `liquid_glass_widgets`。通过统一封装和 `AppUtil.isNativeLiquidGlassAvailable()` 分流，不在业务页面复制系统版本判断。
-- Flutter 玻璃默认使用 `standard`；滚动密集区域使用 `minimal`；`premium` 仅可用于经 Profile 验证的固定导航层。保留减少动态效果、高对比度、语义标签、键盘及遥控器焦点。
-- 视觉迁移按 OpenSpec `upgrade-cross-platform-liquid-glass` 分批进行；每批完成构建、性能与用户设备验收后再进入下一批。
-- 根页面的手机底栏、宽屏侧栏及普通页面标题栏分别复用 `LiquidGlassBottomNavBar`、`AppGlassSideNavigationRail`、`AppGlassNavigationScaffold`；手机底栏所有入口（含“我的”）处于同一玻璃轨道，选中项显示玻璃透镜，保留审核模式的 Tab 索引。iOS 26 固定工具栏须位于 GetX Navigator 外、SmartDialog 弹层内，避免工具栏盖住弹层。
+- 新增或改造页面时遵循 `docs/design/zhenhe_design.md`（沉浸影院风格）。只有一套品牌主题，外观为「跟随系统 / 浅色 / 深色」，由 `ThemeManager.currentAppearance` 管理、`currentBrightness` 为生效亮度。
+- 颜色、字号、间距、圆角、动效只从 `lib/app/design/tokens/`（`ZhColors.of(context)`、`ZhTypography`、`ZhSpace`、`ZhRadius`、`ZhSize`、`ZhMotion`）或已映射令牌的 `AppColors` 读取；页面中不得写字面色值、`Colors.*`（透明除外）或 `withOpacity(`。确需新值时先补令牌并更新规范。
+- 交互控件优先复用 `lib/app/design/components/` 的 `Zh` 组件（按钮、输入、分段、标签、海报卡、列表行、状态组件、标题栏、底栏、侧栏、弹层）；全平台统一自绘，不再引入液态玻璃或系统原生控件包。旧的 `LiquidGlass*`、`AppGlass*` 封装仅为兼容保留、内部已改用 `Zh` 组件，新代码不要再使用。
+- 海报、视频画面、二维码保持清晰底面：海报文字只用 `ZhColors.scrim` 压暗渐变，二维码固定白底深码；叠在视频或封面上的播放控件可保留白 / 黑语义色。
+- 根导航固定为影视、短剧、直播、文音、我的五个入口（`RootTabId`），手机用 `ZhBottomBar`，宽度 ≥ 600 用 `ZhSideRail`（≥ 900 展开）；判断当前 Tab 一律用 `RootTabId`，不得写死下标。
 - 媒体 Tab 切换时先等待播放器停止与原生控制器释放，再从 Widget 树移除视频画面；异步清理期间连续点击只保留最新目标 Tab，不能让旧初始化任务在切走后重新创建渲染表面。
-- 共用弹层优先复用 `showIOS26Dialog` 及确认、输入便捷方法；外部输入控制器应在弹层退出动画结束后释放，不要在 `Navigator.pop` 返回时立即销毁。
-
-- 当前后续视觉改造仅限导航栏按钮，调用 `LiquidGlassButton(isNavigationAction: true)` 显式启用；保持页面内搜索、筛选、卡片、列表等现有风格。返回按钮玻璃外形 36、箭头 28（原生 SF Symbol 22），点击区域至少 44；宽屏侧栏白天使用浅色半透明底与深色文字，黑夜保留深色底与浅色文字。
+- 共用确认、输入、面板、轻提示用 `showZhConfirm`、`showZhInput`、`showZhSheet`、`showZhToast`；输入控制器在弹层退出动画结束后释放。
+- 视图样式可用 `test/support_style_source.dart` 的 `expectStyleClean` 做源码检查。

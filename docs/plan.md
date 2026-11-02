@@ -338,7 +338,8 @@
   - `pubspec.yaml` 删除两个依赖，执行 `fvm flutter pub get`；检查 `pubspec.lock`、`ios/`、`macos/`（SPM `Package.resolved` / Pods）、`linux/flutter/generated_plugin*`、`windows/flutter/generated_plugin*` 的变化，只保留工具真实生成的修改。
   - 验收测试：`test/app/design/glass/glass_wrappers_test.dart`（依赖与导入检查、封装行为）；`app_glass_navigation_test` 改用 `ZhNavAction`；Claude 已删除 `liquid_glass_bottom_nav_bar_test`、`navigation_glass_actions_test`、`app_glass_ui_test`。
   - 结果（2026-11-02，未打回）：19 个文件，净减约 750 行；`pubspec.lock` 同时移除仅被其依赖的 `foldable`；平台工程无已跟踪文件变化。全仓 0 error，全量 1171 项全部通过；Android APK、iOS 无签名、macOS Debug 构建通过；iOS 27.0 模拟器启动正常。
-- [ ] **T29 规范收尾**（Claude）：删除 `docs/design/liquid_glass.md`，更新 `AGENTS.md` §15 指向 `zhenhe_design.md`。
+- [x] **T29 规范收尾**（Claude）：删除 `docs/design/liquid_glass.md`，更新 `AGENTS.md` §15 指向 `zhenhe_design.md`。
+  - 结果（2026-11-02）：删除 `docs/design/liquid_glass.md`；`AGENTS.md` §15 改为「视觉与导航规范」，§9 去掉 `adaptive_platform_ui` 与液态玻璃表述；规范状态更新为已实施。
 
 ### 播放器与直播主页（待用户回来决定）
 
