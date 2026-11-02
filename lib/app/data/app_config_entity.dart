@@ -48,14 +48,10 @@ class AppConfigEntity {
   String? vipQrcodeWx;
   @JSONField(name: "vip_qrcode_ali")
   String? vipQrcodeAli;
-  @JSONField(name: "vip_price_monthly")
-  String? vipPriceMonthly;
   @JSONField(name: "vip_qrcode_sqb")
   String? vipQrcodeSqb;
   @JSONField(name: "vip_qrcode_sqb_link")
   String? vipQrcodeSqbLink;
-  @JSONField(name: "vip_pay_type")
-  int vipPayType = 0;
 
   bool needUpdate(String currentVersion, int currentBuild) {
     String newVersion = upgradeVersion ?? '1.0.0';

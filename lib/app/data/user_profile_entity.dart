@@ -17,14 +17,10 @@ class UserProfileEntity {
 	late int gender = 0;
 	String? email;
 	String? password;
-	@Deprecated('已迁移至 VIP 体系，使用 vipStatus 替代')
-	String? cdkey;
 	@JSONField(name: "vip_status")
 	bool vipStatus = false;
 	@JSONField(name: "vip_expire_at")
 	String? vipExpireAt;
-	@JSONField(name: "vip_level")
-	int vipLevel = 0;
 
 	UserProfileEntity();
 

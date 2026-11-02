@@ -39,10 +39,6 @@ UserProfileEntity $UserProfileEntityFromJson(Map<String, dynamic> json) {
   if (password != null) {
     userProfileEntity.password = password;
   }
-  final String? cdkey = jsonConvert.convert<String>(json['cdkey']);
-  if (cdkey != null) {
-    userProfileEntity.cdkey = cdkey;
-  }
   final bool? vipStatus = jsonConvert.convert<bool>(json['vip_status']);
   if (vipStatus != null) {
     userProfileEntity.vipStatus = vipStatus;
@@ -50,10 +46,6 @@ UserProfileEntity $UserProfileEntityFromJson(Map<String, dynamic> json) {
   final String? vipExpireAt = jsonConvert.convert<String>(json['vip_expire_at']);
   if (vipExpireAt != null) {
     userProfileEntity.vipExpireAt = vipExpireAt;
-  }
-  final int? vipLevel = jsonConvert.convert<int>(json['vip_level']);
-  if (vipLevel != null) {
-    userProfileEntity.vipLevel = vipLevel;
   }
   return userProfileEntity;
 }
@@ -69,10 +61,8 @@ Map<String, dynamic> $UserProfileEntityToJson(UserProfileEntity entity) {
   data['gender'] = entity.gender;
   data['email'] = entity.email;
   data['password'] = entity.password;
-  data['cdkey'] = entity.cdkey;
   data['vip_status'] = entity.vipStatus;
   data['vip_expire_at'] = entity.vipExpireAt;
-  data['vip_level'] = entity.vipLevel;
   return data;
 }
 
@@ -87,10 +77,8 @@ extension UserProfileEntityExtension on UserProfileEntity {
     int? gender,
     String? email,
     String? password,
-    String? cdkey,
     bool? vipStatus,
     String? vipExpireAt,
-    int? vipLevel,
   }) {
     return UserProfileEntity()
       ..id = id ?? this.id
@@ -102,9 +90,7 @@ extension UserProfileEntityExtension on UserProfileEntity {
       ..gender = gender ?? this.gender
       ..email = email ?? this.email
       ..password = password ?? this.password
-      ..cdkey = cdkey ?? this.cdkey
       ..vipStatus = vipStatus ?? this.vipStatus
-      ..vipExpireAt = vipExpireAt ?? this.vipExpireAt
-      ..vipLevel = vipLevel ?? this.vipLevel;
+      ..vipExpireAt = vipExpireAt ?? this.vipExpireAt;
   }
 }

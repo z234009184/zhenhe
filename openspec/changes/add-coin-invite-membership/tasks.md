@@ -31,7 +31,7 @@
 
 ## 7. 删除旧体系
 
-- [ ] 7.1 客户端删除旧会员管理调用、`vip_admin_logs` 模型与页面、`UserProfileEntity.cdkey / vipLevel`、`AppConfigEntity.vipPriceMonthly / vipPayType` 及其生成映射的最小修改；验证：全仓 `grep` 无旧函数名与字段，实体往返测试通过
+- [x] 7.1 客户端删除旧会员管理调用、`vip_admin_logs` 模型与页面、`UserProfileEntity.cdkey / vipLevel`、`AppConfigEntity.vipPriceMonthly / vipPayType` 及其生成映射的最小修改；验证：全仓 `grep` 无旧函数名与字段，实体往返测试通过
 - [ ] 7.2 编写 `database/migrations/003_remove_legacy_vip.sql`（删除旧管理函数、`vip_admin_logs`、`profiles.cdkey / vip_level`、`config.vip_price_monthly / vip_pay_type`，更新字段保护函数），先 `pg_dump --schema-only` 备份，事务试跑后经用户确认正式执行；验证：旧函数不存在，1.2 验收脚本在新结构上仍全部通过
 - [ ] 7.3 在本变更中标注取代 `add-vip-membership-qrcode` 的人工开通部分，并更新 `AGENTS.md` 中会员相关描述（VIP 以金币兑换为唯一来源）；验证：文档 diff 审阅
 

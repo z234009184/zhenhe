@@ -91,12 +91,6 @@ AppConfigEntity $AppConfigEntityFromJson(Map<String, dynamic> json) {
   if (vipQrcodeAli != null) {
     appConfigEntity.vipQrcodeAli = vipQrcodeAli;
   }
-  final String? vipPriceMonthly = jsonConvert.convert<String>(
-    json['vip_price_monthly'],
-  );
-  if (vipPriceMonthly != null) {
-    appConfigEntity.vipPriceMonthly = vipPriceMonthly;
-  }
   final String? vipQrcodeSqb = jsonConvert.convert<String>(
     json['vip_qrcode_sqb'],
   );
@@ -108,10 +102,6 @@ AppConfigEntity $AppConfigEntityFromJson(Map<String, dynamic> json) {
   );
   if (vipQrcodeSqbLink != null) {
     appConfigEntity.vipQrcodeSqbLink = vipQrcodeSqbLink;
-  }
-  final int? vipPayType = jsonConvert.convert<int>(json['vip_pay_type']);
-  if (vipPayType != null) {
-    appConfigEntity.vipPayType = vipPayType;
   }
   return appConfigEntity;
 }
@@ -137,10 +127,8 @@ Map<String, dynamic> $AppConfigEntityToJson(AppConfigEntity entity) {
   data['review_version'] = entity.reviewVersion;
   data['vip_qrcode_wx'] = entity.vipQrcodeWx;
   data['vip_qrcode_ali'] = entity.vipQrcodeAli;
-  data['vip_price_monthly'] = entity.vipPriceMonthly;
   data['vip_qrcode_sqb'] = entity.vipQrcodeSqb;
   data['vip_qrcode_sqb_link'] = entity.vipQrcodeSqbLink;
-  data['vip_pay_type'] = entity.vipPayType;
   return data;
 }
 
@@ -165,10 +153,8 @@ extension AppConfigEntityExtension on AppConfigEntity {
     String? reviewVersion,
     String? vipQrcodeWx,
     String? vipQrcodeAli,
-    String? vipPriceMonthly,
     String? vipQrcodeSqb,
     String? vipQrcodeSqbLink,
-    int? vipPayType,
   }) {
     return AppConfigEntity()
       ..id = id ?? this.id
@@ -190,9 +176,7 @@ extension AppConfigEntityExtension on AppConfigEntity {
       ..reviewVersion = reviewVersion ?? this.reviewVersion
       ..vipQrcodeWx = vipQrcodeWx ?? this.vipQrcodeWx
       ..vipQrcodeAli = vipQrcodeAli ?? this.vipQrcodeAli
-      ..vipPriceMonthly = vipPriceMonthly ?? this.vipPriceMonthly
       ..vipQrcodeSqb = vipQrcodeSqb ?? this.vipQrcodeSqb
-      ..vipQrcodeSqbLink = vipQrcodeSqbLink ?? this.vipQrcodeSqbLink
-      ..vipPayType = vipPayType ?? this.vipPayType;
+      ..vipQrcodeSqbLink = vipQrcodeSqbLink ?? this.vipQrcodeSqbLink;
   }
 }
