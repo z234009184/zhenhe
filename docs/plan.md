@@ -203,6 +203,7 @@
   - `ZhTextField({TextEditingController? controller, String? hint, IconData? prefixIcon, Widget? suffix, String? errorText, bool obscureText = false, TextInputType? keyboardType, ValueChanged<String>? onChanged, ValueChanged<String>? onSubmitted, FocusNode? focusNode})`：高 48，聚焦时 `brand` 描边，`errorText` 非空时 `error` 描边并显示文字。
   - `ZhSegmented<T>({required List<(T, String)> segments, required T selected, required ValueChanged<T> onChanged})`。
   - `ZhChip({required String label, bool selected = false, VoidCallback? onTap})`。
+  - 文件：`zh_button.dart`、`zh_icon_button.dart`、`zh_text_field.dart`、`zh_segmented.dart`、`zh_chip.dart`（均在 `lib/app/design/components/`）。实现约定（测试依赖）：`ZhButton`、`ZhChip` 的背景由组件内第一个 `Material(color:)` 承载（文字按钮为透明）；文字颜色显式写在 `Text.style`；`ZhSegmented` 选中项文字 `onBrand`、未选中 `textSecondary`；`ZhTextField` 基于 `TextField`，`focusedBorder`/`errorBorder`/`focusedErrorBorder` 为 `OutlineInputBorder`；颜色一律经 `ZhColors.of(context)` 读取。
   - 验收测试：`test/app/design/components/zh_action_components_test.dart`，每个组件在深、浅两种 `ZhColors` 下渲染；断言：主按钮背景为 `brand`、禁用不触发回调、`loading` 不触发回调、`ZhIconButton` 尺寸 ≥ 44 且语义标签等于 `tooltip`、`ZhTextField` 聚焦描边为 `brand` 且错误态显示 `errorText`、`ZhSegmented` 点击未选中项回调对应值、`ZhChip` 选中态文字色为 `onBrand`、键盘 Tab 可聚焦按钮并按 Enter 触发。
 
 - [ ] **T16 内容类组件**（`gpt-6-astra` / `medium`；依赖 T13）
