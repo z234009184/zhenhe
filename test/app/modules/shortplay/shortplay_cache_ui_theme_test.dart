@@ -37,79 +37,74 @@ class QueueUiController extends ShortplayCacheController {
 void main() {
   for (final brightness in Brightness.values) {
     testWidgets('$brightness 缓存筛选和清晰度不继承深色标签配色', (tester) async {
-      final original = ThemeManager.currentBrightness.value,
-          originalTheme = ThemeManager.currentTheme.value;
+      final original = ThemeManager.currentBrightness.value;
       addTearDown(() {
         ThemeManager.currentBrightness.value = original;
-        ThemeManager.currentTheme.value = originalTheme;
         Get.reset();
       });
       ThemeManager.currentBrightness.value = brightness;
       final cache = CacheMemory();
       Get.put(ShortplayCacheController(cache));
-      for (final mode in AppThemeMode.values) {
-        ThemeManager.currentTheme.value = mode;
-        await tester.pumpWidget(
-          GetMaterialApp(
-            theme: theme(brightness),
-            home: const ShortplayCacheView(),
-          ),
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: theme(brightness),
+          home: const ShortplayCacheView(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final caption in ['全部', '进行中', '已完成', '已暂停', '异常']) {
+        final chip = find.ancestor(
+          of: find.text(caption),
+          matching: find.byType(ChoiceChip),
         );
-        await tester.pumpAndSettle();
-        for (final caption in ['全部', '进行中', '已完成', '已暂停', '异常']) {
-          final chip = find.ancestor(
-            of: find.text(caption),
-            matching: find.byType(ChoiceChip),
-          );
-          expect(
-            labelColor(tester, chip),
-            caption == '全部' ? AppColors.primary : AppColors.textSecondary,
-          );
-          expect(
-            tester.widget<ChoiceChip>(chip).backgroundColor,
-            AppColors.textPrimary.withValues(alpha: .045),
-          );
-        }
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: theme(brightness),
-            home: Scaffold(
-              body: ShortplayDownloadPanel(
-                series: const ShortplaySeries(id: 's', title: '剧'),
-                episodes: const [
-                  ShortplayEpisode(
-                    seriesId: 's',
-                    videoId: 'v',
-                    index: 0,
-                    title: '集',
-                  ),
-                ],
-                currentIndex: 0,
-                definitions: const ['720p', '540p'],
-                definition: '720p',
-                cache: cache,
-                onClose: () {},
-              ),
+        expect(
+          labelColor(tester, chip),
+          caption == '全部' ? AppColors.primary : AppColors.textSecondary,
+        );
+        expect(
+          tester.widget<ChoiceChip>(chip).backgroundColor,
+          AppColors.textPrimary.withValues(alpha: .045),
+        );
+      }
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme(brightness),
+          home: Scaffold(
+            body: ShortplayDownloadPanel(
+              series: const ShortplaySeries(id: 's', title: '剧'),
+              episodes: const [
+                ShortplayEpisode(
+                  seriesId: 's',
+                  videoId: 'v',
+                  index: 0,
+                  title: '集',
+                ),
+              ],
+              currentIndex: 0,
+              definitions: const ['720p', '540p'],
+              definition: '720p',
+              cache: cache,
+              onClose: () {},
             ),
           ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final caption in ['720P', '540P']) {
+        final chip = find.ancestor(
+          of: find.text(caption),
+          matching: find.byType(ChoiceChip),
         );
-        await tester.pumpAndSettle();
-        for (final caption in ['720P', '540P']) {
-          final chip = find.ancestor(
-            of: find.text(caption),
-            matching: find.byType(ChoiceChip),
-          );
-          expect(
-            labelColor(tester, chip),
-            caption == '720P' ? AppColors.primary : AppColors.textSecondary,
-          );
-          expect(
-            tester.widget<ChoiceChip>(chip).backgroundColor,
-            AppColors.textPrimary.withValues(alpha: .045),
-          );
-        }
-        await tester.pumpWidget(const SizedBox());
+        expect(
+          labelColor(tester, chip),
+          caption == '720P' ? AppColors.primary : AppColors.textSecondary,
+        );
+        expect(
+          tester.widget<ChoiceChip>(chip).backgroundColor,
+          AppColors.textPrimary.withValues(alpha: .045),
+        );
       }
+      await tester.pumpWidget(const SizedBox());
     });
   }
   testWidgets('队列只有一个全局按钮，暂停继续切换且处理时禁用', (tester) async {

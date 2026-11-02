@@ -7,16 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late Brightness originalBrightness;
-  late AppThemeMode originalTheme;
 
   setUp(() {
     originalBrightness = ThemeManager.currentBrightness.value;
-    originalTheme = ThemeManager.currentTheme.value;
   });
 
   tearDown(() {
     ThemeManager.currentBrightness.value = originalBrightness;
-    ThemeManager.currentTheme.value = originalTheme;
   });
 
   testWidgets('应用外观覆盖系统外观并支持运行时切换', (tester) async {
@@ -85,7 +82,6 @@ void main() {
   });
 
   testWidgets('Material AppBar 从全局主题继承应用状态栏样式', (tester) async {
-    ThemeManager.currentTheme.value = AppThemeMode.dark;
     ThemeManager.currentBrightness.value = Brightness.light;
 
     await tester.pumpWidget(
@@ -108,7 +104,6 @@ void main() {
   });
 
   test('深色背景可强制白色状态栏前景且保留 App 导航栏配置', () {
-    ThemeManager.currentTheme.value = AppThemeMode.dark;
     ThemeManager.currentBrightness.value = Brightness.light;
 
     final style = ThemeManager.systemUiOverlayStyleWithStatusBarForeground(
@@ -123,7 +118,6 @@ void main() {
   });
 
   test('黑夜模式生成完整的深色系统栏样式', () {
-    ThemeManager.currentTheme.value = AppThemeMode.dark;
     ThemeManager.currentBrightness.value = Brightness.dark;
 
     final style = ThemeManager.systemUiOverlayStyle;
@@ -141,7 +135,6 @@ void main() {
   });
 
   test('白天模式生成完整的浅色系统栏样式', () {
-    ThemeManager.currentTheme.value = AppThemeMode.dark;
     ThemeManager.currentBrightness.value = Brightness.light;
 
     final style = ThemeManager.systemUiOverlayStyle;

@@ -111,39 +111,32 @@ void main() {
       child: home,
     ),
   );
-  testWidgets('首页覆盖八套主题、明暗模式、窄宽屏和大字号', (tester) async {
+  testWidgets('首页覆盖明暗模式、窄宽屏和大字号', (tester) async {
     await prepare(tester);
-    for (final theme in AppThemeMode.values) {
-      ThemeManager.currentTheme.value = theme;
-      for (final brightness in Brightness.values) {
-        ThemeManager.currentBrightness.value = brightness;
-        for (final width in [320.0, 1200.0]) {
-          tester.view.reset();
-          tester.view.devicePixelRatio = 1;
-          tester.view.physicalSize = Size(width, 1000);
-          await tester.pumpWidget(
-            app(
-              const ReadingHomeView(),
-              brightness,
-              scale: width == 320 ? 1.6 : 1,
-            ),
-          );
-          await tester.pumpAndSettle();
-          expect(
-            tester.takeException(),
-            isNull,
-            reason: '$theme $brightness $width',
-          );
-          expect(find.text('我的书架 · 1'), findsOneWidget);
-          final heights = ['找一本书', '书源', '离线下载']
-              .map(
-                (label) => tester
-                    .getSize(find.widgetWithText(FilledButton, label))
-                    .height,
-              )
-              .toSet();
-          expect(heights.length, 1, reason: '入口操作高度保持一致');
-        }
+    for (final brightness in Brightness.values) {
+      ThemeManager.currentBrightness.value = brightness;
+      for (final width in [320.0, 1200.0]) {
+        tester.view.reset();
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = Size(width, 1000);
+        await tester.pumpWidget(
+          app(
+            const ReadingHomeView(),
+            brightness,
+            scale: width == 320 ? 1.6 : 1,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '$brightness $width');
+        expect(find.text('我的书架 · 1'), findsOneWidget);
+        final heights = ['找一本书', '书源', '离线下载']
+            .map(
+              (label) => tester
+                  .getSize(find.widgetWithText(FilledButton, label))
+                  .height,
+            )
+            .toSet();
+        expect(heights.length, 1, reason: '入口操作高度保持一致');
       }
     }
     tester.view.reset();

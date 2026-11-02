@@ -7,16 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Brightness originalBrightness;
-  late AppThemeMode originalTheme;
 
   setUp(() {
     originalBrightness = ThemeManager.currentBrightness.value;
-    originalTheme = ThemeManager.currentTheme.value;
   });
 
   tearDown(() {
     ThemeManager.currentBrightness.value = originalBrightness;
-    ThemeManager.currentTheme.value = originalTheme;
   });
 
   testWidgets('VIP 状态正常显示且不显示贡献者标识', (tester) async {
@@ -170,7 +167,6 @@ Future<void> _pumpHero(
   VoidCallback? onAvatarTap,
   VoidCallback? onVipTap,
 }) async {
-  ThemeManager.currentTheme.value = AppThemeMode.dark;
   ThemeManager.currentBrightness.value = brightness;
 
   await tester.pumpWidget(

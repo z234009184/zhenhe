@@ -128,36 +128,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   for (final brightness in Brightness.values) {
-    testWidgets('$brightness 八套主题320窄屏大字体目录无溢出', (tester) async {
+    testWidgets('$brightness 320窄屏大字体目录无溢出', (tester) async {
       final original = ThemeManager.currentBrightness.value;
-      final originalTheme = ThemeManager.currentTheme.value;
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1;
       addTearDown(() {
         ThemeManager.currentBrightness.value = original;
-        ThemeManager.currentTheme.value = originalTheme;
         tester.view.resetPhysicalSize();
         tester.view.resetDevicePixelRatio();
       });
       ThemeManager.currentBrightness.value = brightness;
       Get.put(ShortplayCatalogController(api: ViewApi()));
-      for (final mode in AppThemeMode.values) {
-        ThemeManager.currentTheme.value = mode;
-        await tester.pumpWidget(
-          GetMaterialApp(
-            theme: ThemeData(brightness: brightness),
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: const TextScaler.linear(2)),
-              child: child!,
-            ),
-            home: const ShortplayCatalogView(),
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: ThemeData(brightness: brightness),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
           ),
-        );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-      }
+          home: const ShortplayCatalogView(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     });
   }
   for (final brightness in Brightness.values) {

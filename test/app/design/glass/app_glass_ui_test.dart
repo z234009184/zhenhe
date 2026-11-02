@@ -32,25 +32,20 @@ void main() {
     }
   });
 
-  test('八套主题保留主色强调，并使用中性深色玻璃表面', () {
-    final originalTheme = ThemeManager.currentTheme.value;
+  test('深浅两种模式保留主色强调，并使用中性深色玻璃表面', () {
     final originalBrightness = ThemeManager.currentBrightness.value;
     addTearDown(() {
-      ThemeManager.currentTheme.value = originalTheme;
       ThemeManager.currentBrightness.value = originalBrightness;
     });
 
-    for (final theme in AppThemeMode.values) {
-      for (final brightness in Brightness.values) {
-        ThemeManager.currentTheme.value = theme;
-        ThemeManager.currentBrightness.value = brightness;
-        final data = AppGlassTheme.data;
-        final variant = brightness == Brightness.dark ? data.dark : data.light;
-        expect(data.brightness, brightness);
-        expect(variant.quality, GlassQuality.standard);
-        expect(variant.settings?.glassColor, AppGlassTheme.controlSurface);
-        expect(variant.glowColors?.primary, AppColors.primary);
-      }
+    for (final brightness in Brightness.values) {
+      ThemeManager.currentBrightness.value = brightness;
+      final data = AppGlassTheme.data;
+      final variant = brightness == Brightness.dark ? data.dark : data.light;
+      expect(data.brightness, brightness);
+      expect(variant.quality, GlassQuality.standard);
+      expect(variant.settings?.glassColor, AppGlassTheme.controlSurface);
+      expect(variant.glowColors?.primary, AppColors.primary);
     }
   });
 }
