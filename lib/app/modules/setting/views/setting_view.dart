@@ -53,60 +53,26 @@ class SettingView extends GetView<SettingController> {
                         margin: EdgeInsets.zero,
                         topMargin: 0,
                         children: [
-                          // 亮度模式切换
-                          CupertinoListTile(
-                            backgroundColor: AppColors.cardBackground,
-                            leading: Icon(
-                              Icons.brightness_6,
-                              color: AppColors.warning,
+                          for (final appearance in AppAppearance.values)
+                            CupertinoListTile(
+                              backgroundColor: AppColors.cardBackground,
+                              leading: Icon(switch (appearance) {
+                                AppAppearance.system => Icons.brightness_auto,
+                                AppAppearance.light => Icons.light_mode,
+                                AppAppearance.dark => Icons.dark_mode,
+                              }, color: AppColors.primary),
+                              title: Text(
+                                ThemeManager.getAppearanceName(appearance),
+                                style: app_text_style.AppTextStyle.bodyLarge,
+                              ),
+                              trailing:
+                                  ThemeManager.currentAppearance.value ==
+                                      appearance
+                                  ? Icon(Icons.check, color: AppColors.primary)
+                                  : null,
+                              onTap: () =>
+                                  ThemeManager.setAppearance(appearance),
                             ),
-                            title: Text(
-                              '亮度模式',
-                              style: app_text_style.AppTextStyle.bodyLarge,
-                            ),
-                            trailing: Obx(() {
-                              return CupertinoSlidingSegmentedControl<
-                                Brightness
-                              >(
-                                children: {
-                                  Brightness.light: Text(
-                                    '白天',
-                                    style:
-                                        app_text_style.AppTextStyle.labelMedium,
-                                  ),
-                                  Brightness.dark: Text(
-                                    '黑夜',
-                                    style:
-                                        app_text_style.AppTextStyle.labelMedium,
-                                  ),
-                                },
-                                groupValue:
-                                    ThemeManager.currentBrightness.value,
-                                thumbColor: AppColors.primary,
-                                onValueChanged: (brightness) {
-                                  if (brightness != null) {
-                                    ThemeManager.switchBrightness(brightness);
-                                  }
-                                },
-                              );
-                            }),
-                          ),
-
-                          // 主题颜色切换
-                          CupertinoListTile(
-                            backgroundColor: AppColors.cardBackground,
-                            leading: Icon(
-                              Icons.palette,
-                              color: AppColors.success,
-                            ),
-                            title: Text(
-                              '主题颜色',
-                              style: app_text_style.AppTextStyle.bodyLarge,
-                            ),
-                            trailing: Obx(() {
-                              return _buildThemeColorSelector();
-                            }),
-                          ),
                         ],
                       ),
                     ),
@@ -535,90 +501,5 @@ class SettingView extends GetView<SettingController> {
       return '默认播放器';
     }
     return AppConstants.playerTypeNames[type];
-  }
-
-  // 构建主题颜色选择器
-  Widget _buildThemeColorSelector() {
-    final themes = [
-      {'mode': AppThemeMode.dark, 'name': '经典', 'color': Color(0xFF6B7280)},
-      {'mode': AppThemeMode.purple, 'name': '紫色', 'color': Color(0xFF8B5CF6)},
-      {'mode': AppThemeMode.blue, 'name': '蓝色', 'color': Color(0xFF3B82F6)},
-      {'mode': AppThemeMode.green, 'name': '绿色', 'color': Color(0xFF10B981)},
-      {'mode': AppThemeMode.orange, 'name': '橙色', 'color': Color(0xFFF59E0B)},
-      {'mode': AppThemeMode.pink, 'name': '粉色', 'color': Color(0xFFEC4899)},
-      {'mode': AppThemeMode.cyan, 'name': '青色', 'color': Color(0xFF06B6D4)},
-      {'mode': AppThemeMode.indigo, 'name': '靛蓝', 'color': Color(0xFF6366F1)},
-    ];
-
-    return SizedBox(
-      width: Get.width * 0.5, // 限制宽度
-      height: 32,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: themes.map((theme) {
-            final isSelected =
-                ThemeManager.currentTheme.value ==
-                theme['mode'] as AppThemeMode;
-            return GestureDetector(
-              onTap: () {
-                ThemeManager.switchTheme(theme['mode'] as AppThemeMode);
-              },
-              child: Container(
-                margin: const EdgeInsets.only(right: 8),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? (theme['color'] as Color).withValues(alpha: 0.2)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isSelected
-                        ? theme['color'] as Color
-                        : AppColors.divider,
-                    width: isSelected ? 2 : 1,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // 颜色预览圆点
-                    Container(
-                      width: 12,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        color: theme['color'] as Color,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.background,
-                          width: 1,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    // 主题名称
-                    Text(
-                      theme['name'] as String,
-                      style: app_text_style.AppTextStyle.labelSmall.copyWith(
-                        color: isSelected
-                            ? theme['color'] as Color
-                            : AppColors.textPrimary,
-                        fontWeight: isSelected
-                            ? FontWeight.w600
-                            : FontWeight.normal,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-      ),
-    );
   }
 }

@@ -4,40 +4,60 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import '../colors/app_color_scheme.dart';
 
-/// 主题模式枚举
-enum AppThemeMode { dark, purple, blue, green, orange, pink, cyan, indigo }
+/// 应用外观偏好。
+enum AppAppearance { system, light, dark }
 
-/// 主题管理器
+/// 应用级主题管理器，亮度观察者随应用保持注册。
 class ThemeManager {
-  static final Rx<AppThemeMode> currentTheme = AppThemeMode.dark.obs;
+  static final Rx<AppAppearance> currentAppearance = AppAppearance.dark.obs;
   static final Rx<Brightness> currentBrightness = Brightness.dark.obs;
 
-  // 主题存储键
-  static const String _themeKey = 'selected_theme';
+  static const String _appearanceKey = 'appearance_mode';
   static const String _brightnessKey = 'selected_brightness';
+  static final _observer = _AppearanceObserver();
+  static bool _observerRegistered = false;
 
-  /// 初始化主题管理器
+  /// 每次初始化均重新读取偏好，旧键保留供兼容读取。
   static void init() {
-    _loadSavedTheme();
-    _loadSavedBrightness();
+    if (!_observerRegistered) {
+      WidgetsBinding.instance.addObserver(_observer);
+      _observerRegistered = true;
+    }
 
-    // 初始化系统栏样式
-    _applySystemUiOverlayStyle();
+    final storage = GetStorage();
+    final hasAppearance = storage.hasData(_appearanceKey);
+    final saved = storage.read<dynamic>(
+      hasAppearance ? _appearanceKey : _brightnessKey,
+    );
+    final appearance = hasAppearance
+        ? AppAppearance.values.firstWhere(
+            (value) => value.name == saved,
+            orElse: () => AppAppearance.dark,
+          )
+        : saved == 'light'
+        ? AppAppearance.light
+        : AppAppearance.dark;
+    currentAppearance.value = appearance;
+    if (!hasAppearance) {
+      storage.write(_appearanceKey, appearance.name);
+    }
+    _updateBrightness();
   }
 
-  /// 切换主题模式
-  static void switchTheme(AppThemeMode mode) {
-    currentTheme.value = mode;
-    GetStorage().write(_themeKey, mode.name);
-    _applySystemUiOverlayStyle();
+  /// 保存外观偏好并立即同步生效亮度与系统栏。
+  static void setAppearance(AppAppearance appearance) {
+    currentAppearance.value = appearance;
+    GetStorage().write(_appearanceKey, appearance.name);
+    _updateBrightness();
   }
 
-  /// 切换亮度模式（白天/黑夜）
-  static void switchBrightness(Brightness brightness) {
-    currentBrightness.value = brightness;
-    GetStorage().write(_brightnessKey, brightness.name);
-
-    // 更新系统栏颜色和按钮明暗
+  static void _updateBrightness() {
+    currentBrightness.value = switch (currentAppearance.value) {
+      AppAppearance.system =>
+        WidgetsBinding.instance.platformDispatcher.platformBrightness,
+      AppAppearance.light => Brightness.light,
+      AppAppearance.dark => Brightness.dark,
+    };
     _applySystemUiOverlayStyle();
   }
 
@@ -79,64 +99,17 @@ class ThemeManager {
     SystemChrome.setSystemUIOverlayStyle(systemUiOverlayStyle);
   }
 
-  /// 获取当前颜色方案
-  static AppColorScheme get currentColorScheme {
-    return AppColorScheme.getScheme(
-      currentTheme.value,
-      currentBrightness.value,
-    );
-  }
+  /// 获取当前生效亮度对应的品牌配色。
+  static AppColorScheme get currentColorScheme =>
+      AppColorScheme.getScheme(currentBrightness.value);
 
-  /// 加载保存的主题
-  static void _loadSavedTheme() {
-    final saved = GetStorage().read(_themeKey);
-    if (saved != null) {
-      try {
-        currentTheme.value = AppThemeMode.values.firstWhere(
-          (e) => e.name == saved,
-          orElse: () => AppThemeMode.dark,
-        );
-      } catch (e) {
-        currentTheme.value = AppThemeMode.dark;
-      }
-    }
-  }
-
-  /// 加载保存的亮度
-  static void _loadSavedBrightness() {
-    final saved = GetStorage().read(_brightnessKey);
-    if (saved != null) {
-      try {
-        currentBrightness.value = Brightness.values.firstWhere(
-          (e) => e.name == saved,
-          orElse: () => Brightness.dark,
-        );
-      } catch (e) {
-        currentBrightness.value = Brightness.dark;
-      }
-    }
-  }
-
-  /// 获取主题名称
-  static String getThemeName(AppThemeMode mode) {
-    switch (mode) {
-      case AppThemeMode.dark:
-        return '经典';
-      case AppThemeMode.purple:
-        return '紫色';
-      case AppThemeMode.blue:
-        return '蓝色';
-      case AppThemeMode.green:
-        return '绿色';
-      case AppThemeMode.orange:
-        return '橙色';
-      case AppThemeMode.pink:
-        return '粉色';
-      case AppThemeMode.cyan:
-        return '青色';
-      case AppThemeMode.indigo:
-        return '靛蓝';
-    }
+  /// 获取外观名称。
+  static String getAppearanceName(AppAppearance appearance) {
+    return switch (appearance) {
+      AppAppearance.system => '跟随系统',
+      AppAppearance.light => '浅色',
+      AppAppearance.dark => '深色',
+    };
   }
 
   /// 获取亮度名称
@@ -146,6 +119,16 @@ class ThemeManager {
         return '黑夜模式';
       case Brightness.light:
         return '白天模式';
+    }
+  }
+}
+
+/// 通过框架观察者接收系统亮度变化，不覆盖框架的平台回调。
+class _AppearanceObserver with WidgetsBindingObserver {
+  @override
+  void didChangePlatformBrightness() {
+    if (ThemeManager.currentAppearance.value == AppAppearance.system) {
+      ThemeManager._updateBrightness();
     }
   }
 }

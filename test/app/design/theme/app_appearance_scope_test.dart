@@ -1,6 +1,7 @@
 import 'package:zhenhe/app/design/theme/app_appearance_scope.dart';
 import 'package:zhenhe/app/design/theme/theme.dart';
 import 'package:zhenhe/app/design/theme/theme_manager.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -112,7 +113,7 @@ void main() {
 
     expect(style.statusBarIconBrightness, Brightness.light);
     expect(style.statusBarBrightness, Brightness.dark);
-    expect(style.systemNavigationBarColor, const Color(0xFFF0F0F0));
+    expect(style.systemNavigationBarColor, ZhColors.light.bg);
     expect(style.systemNavigationBarIconBrightness, Brightness.dark);
     expect(style.systemNavigationBarContrastEnforced, isFalse);
   });
@@ -126,7 +127,7 @@ void main() {
     expect(style.statusBarColor, Colors.transparent);
     expect(style.statusBarIconBrightness, Brightness.light);
     expect(style.statusBarBrightness, Brightness.dark);
-    expect(style.systemNavigationBarColor, const Color(0xFF111111));
+    expect(style.systemNavigationBarColor, ZhColors.dark.bg);
     expect(style.systemNavigationBarDividerColor, Colors.transparent);
     expect(style.systemNavigationBarIconBrightness, Brightness.light);
     expect(style.systemNavigationBarContrastEnforced, isFalse);
@@ -143,7 +144,7 @@ void main() {
     expect(style.statusBarColor, Colors.transparent);
     expect(style.statusBarIconBrightness, Brightness.dark);
     expect(style.statusBarBrightness, Brightness.light);
-    expect(style.systemNavigationBarColor, const Color(0xFFF0F0F0));
+    expect(style.systemNavigationBarColor, ZhColors.light.bg);
     expect(style.systemNavigationBarDividerColor, Colors.transparent);
     expect(style.systemNavigationBarIconBrightness, Brightness.dark);
     expect(style.systemNavigationBarContrastEnforced, isFalse);

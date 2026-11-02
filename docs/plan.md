@@ -187,7 +187,8 @@
     - `of 在无扩展时按亮度回落`。
     - `字号与字重`：六级字号、字重、行高逐一断言。
 
-- [ ] **T14 主题精简与外观迁移**（`gpt-6-astra` / `medium`；依赖 T13）
+- [x] **T14 主题精简与外观迁移**（`gpt-6-astra` / `medium`；依赖 T13）
+  - 结果（2026-11-02，未打回）：改 `theme_manager.dart`、`app_color_scheme.dart`、`setting_view.dart`（外观三选一）、`account_security_view.dart`、`player_controller.dart`；12 项验收测试通过；全仓 analyze 0 error；全量测试仅已知失败。`app_appearance_scope_test` 中 3 处系统导航栏旧色值断言由 Claude 改为断言 `ZhColors.bg`（取值逻辑未变，背景色随令牌更新）。纯 Dart 改动，未做平台构建。
   - `lib/app/design/theme/theme_manager.dart`：删除 `AppThemeMode` 与 `currentTheme`、`switchTheme`、`getThemeName`；新增 `enum AppAppearance { system, light, dark }`、`static final Rx<AppAppearance> currentAppearance`、`static void setAppearance(AppAppearance)`（写入新键 `appearance_mode`，值为枚举名）、`static String getAppearanceName(AppAppearance)`（跟随系统 / 浅色 / 深色）。`currentBrightness` 保留为「生效亮度」：`system` 时取 `WidgetsBinding.instance.platformDispatcher.platformBrightness`，并通过注册一次的 `WidgetsBindingObserver.didChangePlatformBrightness` 即时更新（不得覆盖 `onPlatformBrightnessChanged`，框架已占用）。`init()` 每次调用都按存储重新决定外观；无法识别的存储值回落为 `dark`。`switchBrightness` 删除，调用方改用 `setAppearance`。
   - 初始化迁移：`appearance_mode` 存在则用之；否则读旧键 `selected_brightness`（`dark`/`light` → 对应外观），并写入新键；两者都没有时默认 `dark`。旧键 `selected_theme`、`selected_brightness` 只读不删。
   - `AppColorScheme.getScheme(Brightness)` 改为从 `ZhColors` 映射：`primary=brand`、`secondary=brand`、`background=bg`、`cardBackground=surface`、`surface=elevated`、`textPrimary/Secondary/Tertiary`、`success/error/warning`、`divider`、`mask=scrim`。`AppColors` 公共 getter 不变。
@@ -248,3 +249,4 @@
 | T10b 图标与 logo | `gpt-6.1-terra` / `high` | 0 | 可重复的图标生成脚本，全平台图标与 logo 换新；三平台构建由 Claude 执行通过 |
 | T11 打包脚本、签名与残留清理 | `gpt-6.1-terra` / `xhigh` | 0 | 签名改读 key.properties；脚本改名；全仓身份检查 51 项通过；签名由 Claude 用临时 keystore 验证 |
 | T13 设计令牌 | `gpt-6-astra` / `medium` | 0 | 三个令牌文件 + 主题注册，13 项验收测试通过 |
+| T14 主题精简与外观迁移 | `gpt-6-astra` / `medium` | 0 | 外观三选一与旧设置迁移，12 项验收测试通过；3 处过时色值断言由 Claude 更新 |

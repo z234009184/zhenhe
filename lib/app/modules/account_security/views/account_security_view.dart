@@ -18,7 +18,6 @@ class AccountSecurityView extends GetView<AccountSecurityController> {
       builder: (controller) {
         return Obx(() {
           // 监听主题变化
-          ThemeManager.currentTheme.value;
           ThemeManager.currentBrightness.value;
 
           return CupertinoPageScaffold(

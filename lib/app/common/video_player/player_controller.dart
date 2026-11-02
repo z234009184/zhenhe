@@ -984,8 +984,6 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
       overlays: [SystemUiOverlay.top, SystemUiOverlay.bottom],
     );
 
-    // ThemeManager.switchBrightness(ThemeManager.currentBrightness.value);
-
     // 禁用屏幕常亮
     unawaited(_setScreenAwake(false));
 
