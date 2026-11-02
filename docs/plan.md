@@ -226,9 +226,54 @@
 
 **批次 1 收尾（Claude）**：全量测试、目标文件 analyze、三端 Debug 构建；iOS 27.0 与 Android 模拟器深浅两模式截图交用户验收；通过后进入批次 2 计划。
 
-### 批次 2–7
+- 批次 1 验收（2026-11-02）：三端 Debug 构建通过；用户在 macOS 上手动检查深浅色与外观切换，确认没问题。
 
-批次 1 验收后逐批写计划，内容与顺序见规范 §5。
+### 批次 2：导航框架
+
+**目标**：五个一级入口（影视、短剧、直播、文音、我的），文音页与迷你播放条，新底栏与侧栏；页面标题栏外壳与通用弹窗改走 `Zh` 组件。
+
+**已定决策**（2026-11-02 用户确认）：首页分类栏里基于短剧源的「短剧」入口（`Routes.SHORT_VIDEO`，`short_video` 模块）下线，只删入口、保留模块代码；底栏「短剧」为现有 `ShortplayCatalogView`。
+
+**全局约束**：沿用批次 1 全局约束；另外
+- 播放器生命周期是最高风险区：直播 Tab 现有的「先暂停并释放再移除画面、清理期间连点只保留最后目标、失败保留旧画面」行为不得改变（`root_controller_test` 中相关用例保持语义）。
+- 音乐沿用现有 VIP 规则：音乐分段仅在 `VipService.showVipProtectedFeatureEntry || app.isVipUser` 时显示；非 VIP 进入音乐分段显示 `ZhEmptyState`（「音乐为会员功能」+「开通会员」按钮调用 `VipService.requireVip(feature: '音乐')`），不加载音乐页。
+- `app.isReviewing` 只从根导航移除；其余 25 处使用不在本批处理。
+- 旧存储键 `app_mode` 不再读取，也不删除。
+
+**风险关注**（测试已覆盖）：从直播切到其他 Tab 的释放顺序；文音页切走后音乐继续播放、迷你播放条仍显示；迷你播放条点击回到文音并展开全屏播放；返回键在非首个 Tab 先回影视；短剧不支持的平台显示空状态而不是崩溃。
+
+- [ ] **T18 文音页**（`gpt-6-astra` / `medium`）
+  - 新建 `lib/app/modules/media/views/media_home_view.dart`：`class MediaHomeView extends StatefulWidget`，顶部 `ZhSegmented<MediaSegment>`（`enum MediaSegment { music, reading }`，文案「音乐」「阅读」），下方 `IndexedStack` 保留两个分段状态；分段选择保存在 `MediaHomeController`（`lib/app/modules/media/controllers/media_home_controller.dart`，`final Rx<MediaSegment> segment`，`void select(MediaSegment)`，`bool get showMusic`）。
+  - 音乐分段：VIP 用户显示 `MusicHomeView(embedded: true)`；非 VIP 显示上述 `ZhEmptyState`；`showMusic == false` 时不显示分段控件，只显示阅读。阅读分段显示现有 `ReadingHomeView`。
+  - `MusicHomeView` 新增 `final bool embedded`（默认 false 保持现状）：`embedded` 时不显示退出按钮、不渲染自身的 `MiniPlayerWidget`（由根页统一显示），移动端底部「发现 / 曲库」导航改为顶部 `ZhChip` 行；全屏播放覆盖层与搜索层保持。
+  - 新建 `lib/app/modules/media/bindings/media_binding.dart`：注册 `MediaHomeController`、`MusicPlayerBinding().dependencies()`（仅当 `showMusic`）、`ReadingBinding().dependencies()`，均先判 `Get.isRegistered`。
+  - 验收测试：`test/app/modules/media/media_home_view_test.dart`：VIP 显示两个分段且默认音乐；点「阅读」切换且切回音乐不重建（同一 State）；非 VIP 显示会员提示并点击调用 `requireVip`；`showMusic == false` 时无分段控件、直接显示阅读；`embedded` 时无退出按钮和内置迷你播放条。Claude 同步更新 `music_home_view_test.dart` 中依赖 `isMusicMode` 的用例。
+
+- [ ] **T19 根 Tab、控制器与入口调整**（`gpt-6-astra` / `xhigh`；依赖 T18）
+  - `root_tab_destination.dart`：`enum RootTabId { movies, shortplay, live, media, profile }`；`List<RootTabId> buildRootTabIds()` 固定返回上述顺序（删除 `reviewMode`、`showShortplay` 参数与 `tool`）；名称与图标：影视 `Icons.movie_outlined`/`Icons.movie`，短剧 `Icons.smart_display_outlined`/`Icons.smart_display`，直播 `Icons.live_tv_outlined`/`Icons.live_tv`，文音 `Icons.headphones_outlined`/`Icons.headphones`，我的 `Icons.person_outline`/`Icons.person`。
+  - `root_controller.dart`：`widgets` 映射 `movies → HomeView`、`shortplay →` `ShortplayPlatformPolicy.isEnabled()` 为真时 `ShortplayCatalogView`，否则 `ZhEmptyState(title: '当前平台暂不支持短剧')`、`live → LiveView(presentation: tab)`、`media → MediaHomeView`、`profile → ProfileView`；`isMediaTab` 仍只认 `live`；删除 `isMusicMode`、`toggleMode`、`switchToVideoMode`、`switchToMusicMode`、`_trySwitchToMusicMode`、`app_mode` 读写及模式切换时停止音乐的逻辑（音乐跨 Tab 继续播放）；`handleBackPressed`：先 `dismissMusicLayer`（仅当前为文音 Tab 时处理全屏播放 / 搜索层），再「非影视 Tab 先回影视」，最后保持 Android 双击退出；新增 `void openMusicFullPlayer()`：切到文音 Tab、选中音乐分段并调用 `MusicPlayerController.openFullPlayer()`。
+  - `root_binding.dart`：总是注册 `ShortplayCatalogBinding`（平台支持时）与 `MediaBinding`。
+  - 入口调整：`profile_view.dart` 删除 `MusicModeEntryCard` 与 `ReadingEntryCard` 入口，在服务区新增「工具」入口跳转 `Routes.TOOL`（非审核模式也显示）；`music_home_view.dart` 删除退出按钮及 `onExit` 参数（音乐只以文音分段形式出现，不再有独立模式）；`home_view.dart` 删除短剧分类入口（`onOpenShortDrama`）及 `HomeController.onJumpShortDrama`。
+  - 验收测试：Claude 改写 `test/app/modules/root/root_tab_destination_test.dart` 与 `controllers/root_controller_test.dart`（保留全部生命周期用例语义，按新 Tab 顺序与 id 定位），新增：五个 Tab 固定顺序与名称、短剧不支持时显示空状态、非影视 Tab 返回先回影视、`openMusicFullPlayer` 切到文音并展开全屏、切离文音后音乐不被停止。
+
+- [ ] **T20 根视图、底栏、侧栏与迷你播放条**（`gpt-6-astra` / `medium`；依赖 T19）
+  - `root_view.dart`：删除音乐模式分支；手机用 `ZhBottomBar`，宽度 ≥ 600 用 `ZhSideRail`，≥ 900 `extended: true`（原 700 改为 900）；侧栏顶部保留应用 logo（点击 `onTapNotice`、长按 `onLongPressLogo`）；`_buildTabContent` 的媒体保留与切换遮罩逻辑不变，遮罩改用 `ZhLoading(message: '正在切换页面…')`。
+  - 迷你播放条：`MusicPlayerController` 已注册且 `currentTrack != null` 且当前不在文音 Tab 的音乐分段时，在底栏上方（宽屏在内容区底部）显示 `MiniPlayerWidget`，点击调用 `RootController.openMusicFullPlayer()`；`MiniPlayerWidget` 新增可选 `VoidCallback? onOpen`（为空时保持 `controller.openFullPlayer`）。
+  - 验收测试：`test/app/modules/root/views/root_view_test.dart`：窄屏显示 `ZhBottomBar` 五项、600 宽显示收起侧栏、900 宽展开侧栏；有当前曲目时在影视 Tab 显示迷你播放条且点击后切到文音；无曲目时不显示；直播切换遮罩显示「正在切换页面…」。
+
+- [ ] **T21 标题栏外壳、弹窗与原生工具栏移除**（`gpt-6-astra` / `medium`）
+  - `AppGlassNavigationScaffold`：保留构造参数，内部统一改为 `Scaffold(appBar: ZhNavigationBar(title:, actions: trailingAction 转为 ZhIconButton(icon, tooltip: effectiveLabel, onPressed)))`，删除 `AdaptiveScaffold` 原生分支（`trailingAction` 的类型留到批次 7 再换）。
+  - `lib/main.dart`：删除 `AdaptiveToolbarHost` 包裹。
+  - `ios26_dialog.dart`：`showIOS26ConfirmDialog`、`showIOS26InputDialog` 删除 `AdaptiveAlertDialog` 原生分支，改为直接调用 `showZhConfirm` / `showZhInput`（参数一一对应，`content → message`、`confirmText → confirmLabel`、`cancelText → cancelLabel`、`isDestructive → destructive`、`placeholder → hint`）；`showIOS26Dialog` 保持不变（自定义动作的旧弹层留到后续批次）。
+  - 验收测试：Claude 更新 `test/app/common/app_glass_navigation_test.dart` 与 `shortplay_navigation_safe_area_test.dart` 中对旧 `AppBar`（高 72）的断言为 `ZhNavigationBar`（高 64）；新增 `test/app/common/ios26_dialog_delegation_test.dart`：确认与输入便捷方法返回值不变、在 iOS 平台下也走 `Zh` 弹层。
+
+**批次 2 收尾（Claude）**：全量测试、全仓 analyze 0 error、三端 Debug 构建；iOS 27.0 与 Android 模拟器上底栏五项、文音分段、直播切换、迷你播放条深浅两模式截图；macOS 宽屏侧栏截图；用户设备验收后进入批次 3。
+
+**批次 2 发现、暂不处理**：`root_controller.dart` 中管理员邮箱仍为旧项目的 `234009184@qq.com`（长按 logo 的管理入口），需用户提供新管理员后另行修改。
+
+### 批次 3–7
+
+批次 2 验收后逐批写计划，内容与顺序见规范 §5。
 
 ## 5b. 阶段 5
 
