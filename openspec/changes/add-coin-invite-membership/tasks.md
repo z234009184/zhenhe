@@ -4,7 +4,7 @@
 
 - [x] 1.1 编写 `database/migrations/002_coin_invite_membership.sql`：新表、`profiles` 新列与回填、邀请码生成触发器、`auth.users` 邀请绑定触发器、`_ensure_profile` / `_apply_coin_delta` 内部函数、用户与管理函数、字段保护扩展、RLS 与授权、种子数据，以及文件末尾的回滚语句；验证：文件可在空白事务内执行无错误
 - [x] 1.2 编写 `database/tests/002_coin_invite_membership_check.sql` 验收脚本（事务内执行并回滚）：两用户邀请绑定、无效码与自邀不绑定、首充按比例与上限发奖、二次充值不发奖、管理员调整不算首充、比例 0 不发奖但标记首充、兑换会员顺延与过期起算、余额不足整笔失败、普通用户调用管理函数被拒、客户端直接改余额被恢复、流水累计等于余额；验证：在服务器 `BEGIN; \i 002; \i check; ROLLBACK;` 全部断言通过
-- [ ] 1.3 经用户确认后在新库正式执行 002；验证：`\d` 核对表与函数存在，以管理员与普通用户身份各调用一次只读函数，结果符合预期
+- [x] 1.3 经用户确认后在新库正式执行 002；验证：`\d` 核对表与函数存在，以管理员与普通用户身份各调用一次只读函数，结果符合预期
 
 ## 2. 客户端数据层
 
@@ -32,7 +32,7 @@
 ## 7. 删除旧体系
 
 - [x] 7.1 客户端删除旧会员管理调用、`vip_admin_logs` 模型与页面、`UserProfileEntity.cdkey / vipLevel`、`AppConfigEntity.vipPriceMonthly / vipPayType` 及其生成映射的最小修改；验证：全仓 `grep` 无旧函数名与字段，实体往返测试通过
-- [ ] 7.2 编写 `database/migrations/003_remove_legacy_vip.sql`（删除旧管理函数、`vip_admin_logs`、`profiles.cdkey / vip_level`、`config.vip_price_monthly / vip_pay_type`，更新字段保护函数），先 `pg_dump --schema-only` 备份，事务试跑后经用户确认正式执行；验证：旧函数不存在，1.2 验收脚本在新结构上仍全部通过
+- [x] 7.2 编写 `database/migrations/003_remove_legacy_vip.sql`（删除旧管理函数、`vip_admin_logs`、`profiles.cdkey / vip_level`、`config.vip_price_monthly / vip_pay_type`，更新字段保护函数），先 `pg_dump --schema-only` 备份，事务试跑后经用户确认正式执行；验证：旧函数不存在，1.2 验收脚本在新结构上仍全部通过
 - [x] 7.3 在本变更中标注取代 `add-vip-membership-qrcode` 的人工开通部分，并更新 `AGENTS.md` 中会员相关描述（VIP 以金币兑换为唯一来源）；验证：文档 diff 审阅
 
 ## 8. 整体验证
