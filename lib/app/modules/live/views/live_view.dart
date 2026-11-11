@@ -1133,9 +1133,9 @@ class _LiveViewState extends State<LiveView> {
                       color: AppColors.primary,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.graphic_eq_rounded,
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                       size: 17,
                     ),
                   )
@@ -1307,7 +1307,7 @@ class _LiveViewState extends State<LiveView> {
                 label: const Text('订阅源'),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.onPrimary,
                 ),
               ),
             ],

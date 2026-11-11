@@ -7,7 +7,7 @@
 	<key>ZhenheResumeURLScheme</key>
 	<string>$(ZHENHE_RESUME_URL_SCHEME)</string>
 	<key>CFBundleDisplayName</key>
-	<string>短剧继续观看</string>
+	<string>$(ZHENHE_WIDGET_DISPLAY_NAME)</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>

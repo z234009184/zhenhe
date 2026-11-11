@@ -107,7 +107,7 @@
 - 不记录或输出密码、验证码、完整 access/refresh token、Authorization header、Cookie、私有下载地址或用户隐私。日志应包含阶段、对象 ID/数量、错误类型和必要上下文，不打印大响应体或二进制内容。
 - Supabase anon/publishable key 是客户端配置，不等于允许加入 service-role key。任何服务端密钥、签名证书或管理员凭据都不得写入仓库。
 - 不要在无明确授权时修改签名、Bundle ID、包名、entitlements、权限声明、最低系统版本、应用商店审核开关或发布渠道。
-- 帧盒文音当前采用自行分发，不上架应用商店；应用商店审核不作为功能设计或验收门槛。目标平台运行、安全、用户数据及内容授权仍须验证。
+- 客户端可见业务面由后台能力开关决定（`docs/capability-gate.md`）：完整面固定五项入口，审核面为播放器 + 我的。页面按 `CapabilityService` 的能力结果渲染，不得用 `app.isReviewing` 判断业务可见性。首次 TestFlight 以审核面上架，通过后由后台切回 `full`。目标平台运行、安全、用户数据及内容授权仍须验证。
 
 ## 11. 修改与验证流程
 
@@ -166,7 +166,7 @@
 - 颜色、字号、间距、圆角、动效只从 `lib/app/design/tokens/`（`ZhColors.of(context)`、`ZhTypography`、`ZhSpace`、`ZhRadius`、`ZhSize`、`ZhMotion`）或已映射令牌的 `AppColors` 读取；页面中不得写字面色值、`Colors.*`（透明除外）或 `withOpacity(`。确需新值时先补令牌并更新规范。
 - 交互控件优先复用 `lib/app/design/components/` 的 `Zh` 组件（按钮、输入、分段、标签、海报卡、列表行、状态组件、标题栏、底栏、侧栏、弹层）；全平台统一自绘，不再引入液态玻璃或系统原生控件包。旧的 `LiquidGlass*`、`AppGlass*` 封装仅为兼容保留、内部已改用 `Zh` 组件，新代码不要再使用。
 - 海报、视频画面、二维码保持清晰底面：海报文字只用 `ZhColors.scrim` 压暗渐变，二维码固定白底深码；叠在视频或封面上的播放控件可保留白 / 黑语义色。
-- 根导航固定为影视、短剧、直播、文音、我的五个入口（`RootTabId`），手机用 `ZhBottomBar`，宽度 ≥ 600 用 `ZhSideRail`（≥ 900 展开）；判断当前 Tab 一律用 `RootTabId`，不得写死下标。
+- 根导航由能力结果生成：完整面为影视、短剧、直播、文音、我的五个入口，审核面为播放器、我的两个入口（`RootTabId`）。手机用 `ZhBottomBar`，宽度 ≥ 600 用 `ZhSideRail`（≥ 900 展开）；判断当前 Tab 一律用 `RootTabId`，不得写死下标。
 - 媒体 Tab 切换时先等待播放器停止与原生控制器释放，再从 Widget 树移除视频画面；异步清理期间连续点击只保留最新目标 Tab，不能让旧初始化任务在切走后重新创建渲染表面。
 - 共用确认、输入、面板、轻提示用 `showZhConfirm`、`showZhInput`、`showZhSheet`、`showZhToast`；输入控制器在弹层退出动画结束后释放。
 - 视图样式可用 `test/support_style_source.dart` 的 `expectStyleClean` 做源码检查。

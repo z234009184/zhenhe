@@ -246,15 +246,15 @@ class _VipStarBadge extends StatelessWidget {
         color: AppColors.primary,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.star_rounded, size: 11, color: AppColors.white),
-          SizedBox(width: 2),
+          Icon(Icons.star_rounded, size: 11, color: AppColors.onPrimary),
+          const SizedBox(width: 2),
           Text(
             'VIP',
             style: TextStyle(
-              color: AppColors.white,
+              color: AppColors.onPrimary,
               fontSize: 9,
               fontWeight: FontWeight.w800,
             ),

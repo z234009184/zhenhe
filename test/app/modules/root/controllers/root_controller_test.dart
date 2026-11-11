@@ -1,3 +1,9 @@
+import 'package:zhenhe/app/modules/root/bindings/root_shell_binding.dart';
+import 'package:zhenhe/app/modules/shortplay/controllers/shortplay_catalog_controller.dart';
+import 'package:zhenhe/app/modules/live/controllers/live_controller.dart';
+import 'package:zhenhe/app/services/capability/capability_service.dart';
+import 'package:zhenhe/app/services/capability/capability_resolver.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -39,6 +45,38 @@ void main() {
 
   setUp(() {
     app = AppSession();
+  });
+
+  test('macOS 能力刷新开放短剧时先注册目录依赖，重复刷新保留实例', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    addTearDown(Get.reset);
+    final capabilities = Get.put(CapabilityService());
+    RootShellBinding().dependencies();
+    final root = Get.find<RootController>();
+    expect(root.tabIds, [RootTabId.player, RootTabId.profile]);
+    expect(Get.isRegistered<ShortplayCatalogController>(), isFalse);
+    expect(Get.isRegistered<LiveController>(), isFalse);
+    expect(Get.isRegistered<MediaHomeController>(), isFalse);
+
+    final shortplayOnly = resolveCapabilities(
+      presetId: 'full',
+      overrides: {
+        'movies_home': false,
+        'live': false,
+        'media_reading': false,
+        'media_music': false,
+      },
+    );
+    await capabilities.debugSetSnapshot(shortplayOnly);
+    expect(root.tabIds, [RootTabId.shortplay, RootTabId.profile]);
+    expect(Get.isRegistered<ShortplayCatalogController>(), isTrue);
+    final catalog = Get.find<ShortplayCatalogController>();
+    await capabilities.debugSetSnapshot(
+      const CapabilitySnapshot.safeFallback(),
+    );
+    await capabilities.debugSetSnapshot(shortplayOnly);
+    expect(Get.find<ShortplayCatalogController>(), same(catalog));
   });
 
   // 新顺序：影视 0、短剧 1、直播 2、文音 3、我的 4。

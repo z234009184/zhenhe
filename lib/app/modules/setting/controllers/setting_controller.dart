@@ -629,7 +629,7 @@ class SettingController extends GetxController {
                               isEdit ? '保存' : '添加',
                               style: AppTextStyle.AppTextStyle.bodyLarge
                                   .copyWith(
-                                    color: Colors.white,
+                                    color: AppColors.onPrimary,
                                     fontWeight: FontWeight.bold,
                                   ),
                               textAlign: TextAlign.center,

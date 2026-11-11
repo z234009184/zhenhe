@@ -8,6 +8,8 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 import '../routes/app_pages.dart';
+import 'capability/app_capability.dart';
+import 'capability/capability_service.dart';
 
 enum VipAccessState { vip, free, unavailable }
 
@@ -268,6 +270,7 @@ class VipService extends GetxService {
     UserProfileEntity profile, {
     required bool wasVip,
   }) async {
+    if (!capabilityAllowsVip) return;
     final expireAtStr = profile.vipExpireAt;
     if (expireAtStr == null) return;
 
@@ -436,6 +439,7 @@ class VipService extends GetxService {
 
   Future<bool> requireVip({String feature = '此功能'}) async {
     if (app.isVipUser.value) return true;
+    if (!capabilityAllowsVip) return false;
     await refreshVipStatusIfNeeded(force: true, showPrompt: false);
     if (app.isVipUser.value) return true;
 
@@ -449,7 +453,13 @@ class VipService extends GetxService {
 
   bool get isVip => app.isVipUser.value;
 
+  /// 会员属于可关闭的业务面：审核面下所有会员与充值入口一律不可见。
+  bool get capabilityAllowsVip =>
+      !Get.isRegistered<CapabilityService>() ||
+      Get.find<CapabilityService>().allows(AppCapability.vip);
+
   bool get isVipPublicEnabled =>
+      capabilityAllowsVip &&
       publicAccessState.value == VipPublicAccessState.enabled;
 
   bool get showVipPromotion => !isVip && isVipPublicEnabled;

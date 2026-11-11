@@ -1,5 +1,8 @@
 import 'package:get/get.dart';
 
+import '../../../services/capability/review_copy.dart';
+import '../../../../app_session.dart';
+
 class PrivacyPolicySection {
   final String title;
   final List<String> content;
@@ -9,7 +12,11 @@ class PrivacyPolicySection {
 class ExceptionController extends GetxController {
   final List<PrivacyPolicySection> sections = [];
 
-  final String _policyText = '''
+  /// 审核面使用播放器工具口径的隐私政策，完整面保留原有文本。
+  String get _policyText =>
+      app.isReviewSurface ? ReviewCopy.privacyPolicy : _fullText;
+
+  final String _fullText = '''
 帧盒文音隐私政策
 生效日期：本政策自用户首次使用本App时生效，用户继续使用即视为接受最新版本条款。
 

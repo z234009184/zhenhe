@@ -116,6 +116,12 @@ void main() {
     expect(vipStatus.style?.color, ZhColors.light.brand);
   });
 
+  testWidgets('深色模式 VIP 徽章在品牌色底上使用深色文字', (tester) async {
+    await _pumpHero(tester, brightness: Brightness.dark, isVip: true);
+    final badge = tester.widget<Text>(find.text('VIP'));
+    expect(badge.style?.color, ZhColors.dark.onBrand);
+  });
+
   testWidgets('白天模式加载占位使用深色低透明度前景', (tester) async {
     await _pumpHero(tester, brightness: Brightness.light, isLoading: true);
 

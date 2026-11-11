@@ -65,7 +65,7 @@ import '../modules/profile/bindings/profile_binding.dart';
 import '../modules/profile/views/profile_view.dart';
 import '../modules/qrcode/bindings/qrcode_binding.dart';
 import '../modules/qrcode/views/qrcode_view.dart';
-import '../modules/root/bindings/root_binding.dart';
+import '../modules/root/bindings/root_shell_binding.dart';
 import '../modules/root/views/root_view.dart';
 import '../modules/search/bindings/search_binding.dart';
 import '../modules/search/views/search_view.dart';
@@ -94,6 +94,9 @@ import '../modules/celebrity_detail/views/celebrity_detail_view.dart';
 import '../modules/short_video/bindings/short_drama_episode_binding.dart';
 import '../modules/short_video/views/short_drama_episode_view.dart';
 import '../modules/account_security/bindings/account_security_binding.dart';
+import '../modules/local_player/bindings/local_player_binding.dart';
+import '../modules/local_player/views/local_player_view.dart';
+import '../services/capability/capability_route_guard.dart';
 import '../modules/account_security/views/account_security_view.dart';
 
 part 'app_routes.dart';
@@ -103,7 +106,18 @@ class AppPages {
 
   static const INITIAL = Routes.ROOT;
 
-  static final routes = [
+  /// 对外路由表：统一注入能力门禁，关闭的能力无法通过任何入口进入。
+  static final List<GetPage> routes = [
+    for (final page in _declaredRoutes)
+      page.copy(
+        middlewares: [
+          ...?page.middlewares,
+          CapabilityRouteMiddleware(redirectTo: Routes.ROOT),
+        ],
+      ),
+  ];
+
+  static final List<GetPage> _declaredRoutes = [
     GetPage(
       name: _Paths.READING,
       page: () => const ReadingHomeView(),
@@ -240,8 +254,7 @@ class AppPages {
     GetPage(
       name: _Paths.ROOT,
       page: () => RootView(),
-      binding: RootBinding(),
-      bindings: [RootBinding(), HomeBinding(), LiveBinding(), ProfileBinding()],
+      binding: RootShellBinding(),
       transition: Transition.fade,
     ),
     GetPage(
@@ -431,6 +444,12 @@ class AppPages {
       name: _Paths.ACCOUNT_SECURITY,
       page: () => const AccountSecurityView(),
       binding: AccountSecurityBinding(),
+      transition: Transition.cupertino,
+    ),
+    GetPage(
+      name: _Paths.LOCAL_PLAYER,
+      page: () => const LocalPlayerView(),
+      binding: LocalPlayerBinding(),
       transition: Transition.cupertino,
     ),
   ];

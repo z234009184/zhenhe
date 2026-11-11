@@ -97,7 +97,8 @@ class ToolController extends GetxController {
   }
 
   Future<void> requestData() async {
-    if (app.isReviewing.isTrue) return;
+    // 审核面只保留本地工具，不加载第三方站点列表。
+    if (app.isReviewSurface) return;
     try {
       List<Map<String, dynamic>> listMap = await app.supabase.client
           .from('websides')

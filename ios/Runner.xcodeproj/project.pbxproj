@@ -24,6 +24,7 @@
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		AA11BB22CC33DD44EE55FF01 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF02 /* PrivacyInfo.xcprivacy */; };
 		D5019486D779BA241DFA99A2 /* ShortplayResumeAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = CED9B5AC1DCE9F200A303B8D /* ShortplayResumeAttributes.swift */; };
 		EBBC2E51AF42C0B3C42A5E92 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F5EECB3EF8B30372247C2F12 /* Assets.xcassets */; };
 		F75A9BF99360A890D7929A26 /* ShortplayResumeAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = CED9B5AC1DCE9F200A303B8D /* ShortplayResumeAttributes.swift */; };
@@ -99,6 +100,7 @@
 		996AF0983E3A6294CE67E0EA /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A4808CF317CE5ABD3E13220A /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 		A7DBD98F81314806504D6CE2 /* ShortplayResumeWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ShortplayResumeWidget.entitlements; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FF02 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		ADBD19B643462E2546A407BD /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
 		C3F305DC2E5E3B19543A4B36 /* ShortplayResumeProtocol.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShortplayResumeProtocol.swift; sourceTree = "<group>"; };
 		C8269E1F20080761DE024181 /* ShortplayResumeWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShortplayResumeWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -199,6 +201,7 @@
 			children = (
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
+				AA11BB22CC33DD44EE55FF02 /* PrivacyInfo.xcprivacy */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
 				97C147021CF9000F007C117D /* Info.plist */,
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
@@ -350,7 +353,7 @@
 					};
 					C6B018225BD4451F2EE621F5 = {
 						CreatedOnToolsVersion = 27.0;
-						DevelopmentTeam = C7LBEA692G;
+						DevelopmentTeam = 29UMX43458;
 						SystemCapabilities = {
 							com.apple.ApplicationGroups.iOS = {
 								enabled = 1;
@@ -402,6 +405,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA11BB22CC33DD44EE55FF01 /* PrivacyInfo.xcprivacy in Resources */,
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
@@ -653,7 +657,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = C7LBEA692G;
+				DEVELOPMENT_TEAM = 29UMX43458;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "帧盒文音";
@@ -699,7 +703,7 @@
 				CODE_SIGN_ENTITLEMENTS = ShortplayResumeWidget/ShortplayResumeWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = C7LBEA692G;
+				DEVELOPMENT_TEAM = 29UMX43458;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ShortplayResumeWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
@@ -728,7 +732,7 @@
 				CODE_SIGN_ENTITLEMENTS = ShortplayResumeWidget/ShortplayResumeWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = C7LBEA692G;
+				DEVELOPMENT_TEAM = 29UMX43458;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ShortplayResumeWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
@@ -755,6 +759,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 29UMX43458;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zhenhe.app.RunnerTests;
@@ -773,6 +778,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 29UMX43458;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zhenhe.app.RunnerTests;
@@ -789,6 +795,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 29UMX43458;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zhenhe.app.RunnerTests;
@@ -919,7 +926,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = C7LBEA692G;
+				DEVELOPMENT_TEAM = 29UMX43458;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "帧盒文音";
@@ -967,7 +974,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = C7LBEA692G;
+				DEVELOPMENT_TEAM = 29UMX43458;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "帧盒文音";
@@ -1013,7 +1020,7 @@
 				CODE_SIGN_ENTITLEMENTS = ShortplayResumeWidget/ShortplayResumeWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = C7LBEA692G;
+				DEVELOPMENT_TEAM = 29UMX43458;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ShortplayResumeWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.2;

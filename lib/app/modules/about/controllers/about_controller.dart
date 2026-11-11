@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../../services/capability/review_copy.dart';
+import '../../../../app_session.dart';
+
 class AboutController extends GetxController with GetTickerProviderStateMixin {
   late AnimationController animationController;
   late AnimationController floatingAnimationController;
@@ -15,8 +18,54 @@ class AboutController extends GetxController with GetTickerProviderStateMixin {
   final appVersion = ''.obs;
   final buildNumber = ''.obs;
 
-  // 应用特色功能
-  final features = [
+  /// 是否处于审核面：文案与功能描述切换为播放器工具口径。
+  bool get isReviewSurface => app.isReviewSurface;
+
+  /// 审核面特色功能：只描述本机与链接播放能力。
+  List<FeatureItem> get reviewFeatures => [
+    FeatureItem(
+      icon: Icons.folder_open_rounded,
+      title: ReviewCopy.aboutFeatures[0].title,
+      description: ReviewCopy.aboutFeatures[0].description,
+      color: Colors.green,
+    ),
+    FeatureItem(
+      icon: Icons.link_rounded,
+      title: ReviewCopy.aboutFeatures[1].title,
+      description: ReviewCopy.aboutFeatures[1].description,
+      color: Colors.blue,
+    ),
+    FeatureItem(
+      icon: Icons.history_rounded,
+      title: ReviewCopy.aboutFeatures[2].title,
+      description: ReviewCopy.aboutFeatures[2].description,
+      color: Colors.orange,
+    ),
+    FeatureItem(
+      icon: Icons.devices_rounded,
+      title: ReviewCopy.aboutFeatures[3].title,
+      description: ReviewCopy.aboutFeatures[3].description,
+      color: Colors.purple,
+    ),
+    FeatureItem(
+      icon: Icons.shield_rounded,
+      title: ReviewCopy.aboutFeatures[4].title,
+      description: ReviewCopy.aboutFeatures[4].description,
+      color: Colors.teal,
+    ),
+  ];
+
+  List<FeatureItem> get features =>
+      isReviewSurface ? reviewFeatures : _fullFeatures;
+
+  List<String> get developerMessages =>
+      isReviewSurface ? ReviewCopy.developerMessages : _fullDeveloperMessages;
+
+  String get footerMessage =>
+      isReviewSurface ? ReviewCopy.aboutFooter : '要开心呐, 即使有一天我不在了.';
+
+  // 应用特色功能（完整面）
+  final _fullFeatures = [
     FeatureItem(
       icon: Icons.movie_filter_rounded,
       title: '海量资源',
@@ -49,8 +98,8 @@ class AboutController extends GetxController with GetTickerProviderStateMixin {
     ),
   ];
 
-  // 开发者寄语
-  final developerMessages = [
+  // 开发者寄语（完整面）
+  final _fullDeveloperMessages = [
     '每一次更新，都源于您的支持与建议',
     '愿帧盒文音能为您带来快乐的观影时光',
     '如果喜欢，请推荐给您的朋友们',

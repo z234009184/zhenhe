@@ -81,6 +81,8 @@ abstract class Routes {
   static const ANALYTICS = _Paths.ANALYTICS;
   static const SHORT_DRAMA_EPISODE = _Paths.SHORT_DRAMA_EPISODE;
   static const ACCOUNT_SECURITY = _Paths.ACCOUNT_SECURITY;
+  // 播放器工具（本机视频与链接播放）
+  static const LOCAL_PLAYER = _Paths.LOCAL_PLAYER;
 }
 
 abstract class _Paths {
@@ -162,4 +164,5 @@ abstract class _Paths {
   static const ANALYTICS = '/analytics';
   static const SHORT_DRAMA_EPISODE = '/short-drama-episode';
   static const ACCOUNT_SECURITY = '/account-security';
+  static const LOCAL_PLAYER = '/local-player';
 }

@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
 
+import '../../../services/capability/app_capability.dart';
+
 import '../../../../app_session.dart';
 import '../../../routes/app_pages.dart';
 import '../../../utils/app_constants.dart';
@@ -51,10 +53,8 @@ class SettingView extends GetView<SettingController> {
                 padding: const EdgeInsets.all(15),
                 child: Column(
                   children: [
-                    if (app.isReviewing.isFalse) ...[
-                      _buildPlaybackExperienceSection(controller),
-                      const SizedBox(height: 15),
-                    ],
+                    _buildPlaybackExperienceSection(controller),
+                    const SizedBox(height: 15),
 
                     // 主题设置组
                     ClipRRect(
@@ -134,24 +134,25 @@ class SettingView extends GetView<SettingController> {
                             ),
                             onTap: () => Get.toNamed(Routes.PRIVACY_SECURITY),
                           ),
-                          CupertinoListTile(
-                            backgroundColor: AppColors.cardBackground,
-                            leading: Icon(
-                              Icons.security_rounded,
-                              color: AppColors.warning,
+                          if (app.isLogin())
+                            CupertinoListTile(
+                              backgroundColor: AppColors.cardBackground,
+                              leading: Icon(
+                                Icons.security_rounded,
+                                color: AppColors.warning,
+                              ),
+                              title: Text(
+                                '账号安全',
+                                style: app_text_style.AppTextStyle.bodyLarge,
+                              ),
+                              trailing: Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                size: 15,
+                                color: AppColors.textSecondary,
+                              ),
+                              onTap: () => Get.toNamed(Routes.ACCOUNT_SECURITY),
                             ),
-                            title: Text(
-                              '账号安全',
-                              style: app_text_style.AppTextStyle.bodyLarge,
-                            ),
-                            trailing: Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 15,
-                              color: AppColors.textSecondary,
-                            ),
-                            onTap: () => Get.toNamed(Routes.ACCOUNT_SECURITY),
-                          ),
-                          if (app.isReviewing.isFalse)
+                          if (!app.isReviewSurface)
                             CupertinoListTile(
                               backgroundColor: AppColors.cardBackground,
                               leading: Icon(
@@ -170,84 +171,14 @@ class SettingView extends GetView<SettingController> {
                               onTap: controller.onJumpDeviceSupport,
                             ),
 
-                          if (app.isReviewing.isFalse)
-                            CupertinoListTile(
-                              backgroundColor: AppColors.cardBackground,
-                              leading: Icon(
-                                Icons.health_and_safety_rounded,
-                                color: AppColors.success,
-                              ),
-                              title: Text(
-                                '用户协议',
-                                style: app_text_style.AppTextStyle.bodyLarge,
-                              ),
-                              trailing: Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                size: 15,
-                                color: AppColors.textSecondary,
-                              ),
-                              onTap: controller.onJumpUserPrivacy,
-                            ),
-                          if (app.isReviewing.isFalse)
-                            CupertinoListTile(
-                              backgroundColor: AppColors.cardBackground,
-                              leading: Icon(
-                                Icons.warning_rounded,
-                                color: AppColors.warning,
-                              ),
-                              title: Text(
-                                '隐私政策',
-                                style: app_text_style.AppTextStyle.bodyLarge,
-                              ),
-                              trailing: Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                size: 15,
-                                color: AppColors.textSecondary,
-                              ),
-                              onTap: controller.onJumpException,
-                            ),
-                          if (app.isReviewing.isFalse)
-                            CupertinoListTile(
-                              backgroundColor: AppColors.cardBackground,
-                              leading: Image.asset(
-                                'assets/images/app_logo.png',
-                                width: 24,
-                                height: 24,
-                              ),
-                              title: Text(
-                                '关于帧盒文音',
-                                style: app_text_style.AppTextStyle.bodyLarge,
-                              ),
-                              trailing: Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                size: 15,
-                                color: AppColors.textSecondary,
-                              ),
-                              onTap: controller.onJumpAbout,
-                            ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 15),
-
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(15),
-                      child: CupertinoListSection.insetGrouped(
-                        backgroundColor: AppColors.background,
-                        separatorColor: AppColors.divider,
-                        dividerMargin: 0,
-                        margin: EdgeInsets.zero,
-                        topMargin: 0,
-                        children: [
                           CupertinoListTile(
                             backgroundColor: AppColors.cardBackground,
                             leading: Icon(
-                              Icons.exit_to_app_outlined,
-                              color: AppColors.error,
+                              Icons.health_and_safety_rounded,
+                              color: AppColors.success,
                             ),
                             title: Text(
-                              '退出登录',
+                              '用户协议',
                               style: app_text_style.AppTextStyle.bodyLarge,
                             ),
                             trailing: Icon(
@@ -255,11 +186,79 @@ class SettingView extends GetView<SettingController> {
                               size: 15,
                               color: AppColors.textSecondary,
                             ),
-                            onTap: controller.onTapOther,
+                            onTap: controller.onJumpUserPrivacy,
+                          ),
+                          CupertinoListTile(
+                            backgroundColor: AppColors.cardBackground,
+                            leading: Icon(
+                              Icons.warning_rounded,
+                              color: AppColors.warning,
+                            ),
+                            title: Text(
+                              '隐私政策',
+                              style: app_text_style.AppTextStyle.bodyLarge,
+                            ),
+                            trailing: Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: 15,
+                              color: AppColors.textSecondary,
+                            ),
+                            onTap: controller.onJumpException,
+                          ),
+                          CupertinoListTile(
+                            backgroundColor: AppColors.cardBackground,
+                            leading: Image.asset(
+                              'assets/images/app_logo.png',
+                              width: 24,
+                              height: 24,
+                            ),
+                            title: Text(
+                              '关于帧盒文音',
+                              style: app_text_style.AppTextStyle.bodyLarge,
+                            ),
+                            trailing: Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: 15,
+                              color: AppColors.textSecondary,
+                            ),
+                            onTap: controller.onJumpAbout,
                           ),
                         ],
                       ),
                     ),
+
+                    if (app.isLogin()) ...[
+                      const SizedBox(height: 15),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(15),
+                        child: CupertinoListSection.insetGrouped(
+                          backgroundColor: AppColors.background,
+                          separatorColor: AppColors.divider,
+                          dividerMargin: 0,
+                          margin: EdgeInsets.zero,
+                          topMargin: 0,
+                          children: [
+                            CupertinoListTile(
+                              backgroundColor: AppColors.cardBackground,
+                              leading: Icon(
+                                Icons.exit_to_app_outlined,
+                                color: AppColors.error,
+                              ),
+                              title: Text(
+                                '退出登录',
+                                style: app_text_style.AppTextStyle.bodyLarge,
+                              ),
+                              trailing: Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                size: 15,
+                                color: AppColors.textSecondary,
+                              ),
+                              onTap: controller.onTapOther,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -285,38 +284,45 @@ class SettingView extends GetView<SettingController> {
             topMargin: 0,
             children: [
               _buildPlayerSelectorTile(),
-              _buildNavigationTile(
-                icon: Icons.filter_list_rounded,
-                iconColor: AppColors.warning,
-                title: '播放源管理',
-                value: '${_enabledSourceCount()} 个可用',
-                onTap: controller.onTapSourceFilter,
-              ),
-              _buildSwitchTile(
-                icon: Icons.web_rounded,
-                iconColor: AppColors.secondary,
-                title: '系统默认源',
-                value: app.isEnableDefaultSource.value,
-                onChanged: (isOn) {
-                  app.isEnableDefaultSource.value = isOn;
-                  app.storage.write(
-                    AppConstants.isEnableDefaultSourceKey,
-                    isOn,
-                  );
-                  app.combineResources();
-                },
-              ),
-              _buildSwitchTile(
-                icon: Icons.dashboard_customize_rounded,
-                iconColor: AppColors.secondary,
-                title: '自定义源',
-                value: app.isEnableCustomSource.value,
-                onChanged: (isOn) {
-                  app.isEnableCustomSource.value = isOn;
-                  app.storage.write(AppConstants.isEnableCustomSourceKey, isOn);
-                  app.combineResources();
-                },
-              ),
+              if (app.capabilityAllows(AppCapability.moviesHome)) ...[
+                _buildNavigationTile(
+                  icon: Icons.filter_list_rounded,
+                  iconColor: AppColors.warning,
+                  title: '播放源管理',
+                  value: '${_enabledSourceCount()} 个可用',
+                  onTap: controller.onTapSourceFilter,
+                ),
+              ],
+              if (app.capabilityAllows(AppCapability.moviesHome)) ...[
+                _buildSwitchTile(
+                  icon: Icons.web_rounded,
+                  iconColor: AppColors.secondary,
+                  title: '系统默认源',
+                  value: app.isEnableDefaultSource.value,
+                  onChanged: (isOn) {
+                    app.isEnableDefaultSource.value = isOn;
+                    app.storage.write(
+                      AppConstants.isEnableDefaultSourceKey,
+                      isOn,
+                    );
+                    app.combineResources();
+                  },
+                ),
+                _buildSwitchTile(
+                  icon: Icons.dashboard_customize_rounded,
+                  iconColor: AppColors.secondary,
+                  title: '自定义源',
+                  value: app.isEnableCustomSource.value,
+                  onChanged: (isOn) {
+                    app.isEnableCustomSource.value = isOn;
+                    app.storage.write(
+                      AppConstants.isEnableCustomSourceKey,
+                      isOn,
+                    );
+                    app.combineResources();
+                  },
+                ),
+              ],
               _buildSwitchTile(
                 icon: Icons.history_rounded,
                 iconColor: AppColors.warning,
@@ -327,16 +333,17 @@ class SettingView extends GetView<SettingController> {
                   app.storage.write(AppConstants.isEnableHistoryKey, isOn);
                 },
               ),
-              _buildSwitchTile(
-                icon: Icons.next_plan_rounded,
-                iconColor: AppColors.success,
-                title: '自动播放下一集',
-                value: app.isAutoPlayNext.value,
-                onChanged: (isOn) {
-                  app.isAutoPlayNext.value = isOn;
-                  app.storage.write(AppConstants.isAutoPlayNextKey, isOn);
-                },
-              ),
+              if (!app.isReviewSurface)
+                _buildSwitchTile(
+                  icon: Icons.next_plan_rounded,
+                  iconColor: AppColors.success,
+                  title: '自动播放下一集',
+                  value: app.isAutoPlayNext.value,
+                  onChanged: (isOn) {
+                    app.isAutoPlayNext.value = isOn;
+                    app.storage.write(AppConstants.isAutoPlayNextKey, isOn);
+                  },
+                ),
             ],
           ),
         ),
@@ -374,7 +381,7 @@ class SettingView extends GetView<SettingController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '播放体验',
+                  app.isReviewSurface ? '播放设置' : '播放体验',
                   style: app_text_style.AppTextStyle.bodyLarge.copyWith(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
@@ -386,15 +393,26 @@ class SettingView extends GetView<SettingController> {
                   runSpacing: 5,
                   children: [
                     _buildPlaybackStatusPill(_currentPlayerTypeName()),
-                    _buildPlaybackStatusPill('${_enabledSourceCount()} 个源'),
+                    if (!app.isReviewSurface)
+                      _buildPlaybackStatusPill('${_enabledSourceCount()} 个源'),
                     _buildPlaybackStatusPill(
                       app.isOpenHistory.value ? '记录历史' : '不记录历史',
                     ),
-                    _buildPlaybackStatusPill(
-                      app.isAutoPlayNext.value ? '自动下一集' : '手动下一集',
-                    ),
+                    if (!app.isReviewSurface)
+                      _buildPlaybackStatusPill(
+                        app.isAutoPlayNext.value ? '自动下一集' : '手动下一集',
+                      ),
                   ],
                 ),
+                if (app.isReviewSurface) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    '选择播放内核，并决定是否在本机记录播放进度',
+                    style: app_text_style.AppTextStyle.labelSmall.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

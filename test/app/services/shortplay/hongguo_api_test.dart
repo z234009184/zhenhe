@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:zhenhe/app/data/shortplay/shortplay_models.dart';
@@ -76,7 +77,14 @@ String directoryHtml({String title = '示例短剧'}) =>
 
 Map<String, dynamic> payloadOf(RequestOptions options) {
   final data = options.data;
-  final text = data is String ? data : utf8.decode((data as List).cast<int>());
+  final bytes = data is List ? data.cast<int>() : <int>[];
+  final text = data is String
+      ? data
+      : utf8.decode(
+          options.headers['Content-Encoding'] == 'gzip'
+              ? gzip.decode(bytes)
+              : bytes,
+        );
   return jsonDecode(text) as Map<String, dynamic>;
 }
 

@@ -22,9 +22,28 @@ void main() {
     final temp = await Directory.systemTemp.createTemp('shortplay-desktop-');
     final box = GetStorage('desktop_probe', temp.path);
     await box.initStorage;
+    final dio = Dio(
+      BaseOptions(
+        connectTimeout: const Duration(seconds: 12),
+        receiveTimeout: const Duration(seconds: 12),
+      ),
+    );
+    // 只记录阶段和响应长度，禁止输出签名 URL、匿名身份、响应正文或密钥。
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onResponse: (response, handler) {
+          debugPrint(
+            '取流探针：${response.requestOptions.method} '
+            '${response.requestOptions.uri.path} HTTP ${response.statusCode} '
+            '字符数=${response.data is String ? (response.data as String).length : 0}',
+          );
+          handler.next(response);
+        },
+      ),
+    );
     final api = HongguoShortplayApi(
       transport: HongguoTransport(
-        dio: Dio(),
+        dio: dio,
         device: HongguoDevice(storage: box),
       ),
     );
@@ -46,21 +65,35 @@ void main() {
       ),
     );
     await tester.pump();
-    final page = await api.fetchCatalog(
-      category: ShortplayCategory.recommend,
-      audience: ShortplayAudience.all,
-      cancelToken: CancelToken(),
+    const fixedVideo = String.fromEnvironment('HONGGUO_PROBE_VIDEO_ID');
+    late ShortplayEpisode episode;
+    if (fixedVideo.isNotEmpty) {
+      episode = const ShortplayEpisode(
+        seriesId: 'probe',
+        videoId: fixedVideo,
+        index: 0,
+        title: '探针分集',
+      );
+    } else {
+      final page = await api.fetchCatalog(
+        category: ShortplayCategory.recommend,
+        audience: ShortplayAudience.all,
+        cancelToken: CancelToken(),
+      );
+      expect(page.items.isNotEmpty, isTrue, reason: '推荐目录为空');
+      final directory = await api.fetchEpisodeDirectory(
+        page.items.first.id,
+        cancelToken: CancelToken(),
+      );
+      expect(directory.episodes.isNotEmpty, isTrue, reason: '剧集为空');
+      episode = directory.episodes.first;
+    }
+    debugPrint('取流探针：分集=${episode.videoId}');
+    final source = await api.resolve(episode, cancelToken: CancelToken());
+    debugPrint(
+      '取流探针：解析成功 codec=${source.codec} definition=${source.definition} encrypted=${source.keyHex.isNotEmpty}',
     );
-    expect(page.items.isNotEmpty, isTrue, reason: '推荐目录为空');
-    final directory = await api.fetchEpisodeDirectory(
-      page.items.first.id,
-      cancelToken: CancelToken(),
-    );
-    expect(directory.episodes.isNotEmpty, isTrue, reason: '剧集为空');
-    final source = await api.resolve(
-      directory.episodes.first,
-      cancelToken: CancelToken(),
-    );
+    await player.setVolume(0);
     final native = player.platform as NativePlayer;
     await native.setProperty(
       'demuxer-lavf-o',

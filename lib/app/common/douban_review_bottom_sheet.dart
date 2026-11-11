@@ -570,7 +570,7 @@ class _DoubanReviewBottomSheetState extends State<DoubanReviewBottomSheet> {
               label: const Text('重试'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.onPrimary,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 12,

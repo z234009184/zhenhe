@@ -9,6 +9,7 @@ class AppColors {
 
   // 主要颜色
   static Color get primary => _scheme.primary;
+  static Color get onPrimary => _scheme.onPrimary;
   static Color get secondary => _scheme.secondary;
   static Color get surface => _scheme.surface;
   static Color get background => _scheme.background;

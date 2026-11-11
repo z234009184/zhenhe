@@ -19,12 +19,11 @@ class AppTheme {
   }
 
   static ThemeData theme() {
+    final colors = ThemeManager.currentBrightness.value == Brightness.dark
+        ? ZhColors.dark
+        : ZhColors.light;
     return ThemeData(
-      extensions: [
-        ThemeManager.currentBrightness.value == Brightness.dark
-            ? ZhColors.dark
-            : ZhColors.light,
-      ],
+      extensions: [colors],
       cupertinoOverrideTheme: cupertinoTheme(),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: <TargetPlatform, PageTransitionsBuilder>{
@@ -35,9 +34,9 @@ class AppTheme {
       colorScheme: ColorScheme(
         brightness: ThemeManager.currentBrightness.value,
         primary: AppColors.primary,
-        onPrimary: AppColors.textPrimary,
+        onPrimary: colors.onBrand,
         secondary: AppColors.secondary,
-        onSecondary: AppColors.textPrimary,
+        onSecondary: colors.onBrand,
         error: AppColors.error,
         onError: AppColors.textPrimary,
         surface: AppColors.surface,

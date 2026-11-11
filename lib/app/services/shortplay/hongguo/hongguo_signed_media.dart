@@ -8,6 +8,9 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart' as crypto;
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -24,11 +27,13 @@ class HongguoSignedRequest {
     required this.url,
     required this.headers,
     required this.body,
+    this.method = 'POST',
   });
 
   final String url;
   final Map<String, String> headers;
   final Uint8List body;
+  final String method;
 }
 
 /// 红果新版 App 取流：`multi_video_model/v1` + `fallback_api`。
@@ -74,9 +79,10 @@ class HongguoSignedMedia {
 
   Future<HongguoPlaybackIdentity> _identity({
     HongguoPlaybackIdentity? rejected,
+    required CancelToken cancelToken,
   }) =>
       _identityProvider?.call(rejected: rejected) ??
-      _playbackDevice.resolve(rejected: rejected);
+      _playbackDevice.register(cancelToken: cancelToken);
 
   static Dio _defaultClient() => Dio(
     BaseOptions(
@@ -156,6 +162,126 @@ class HongguoSignedMedia {
     return HongguoSignedRequest(url: url, headers: headers, body: body);
   }
 
+  /// 播放接口 UA：与参考项目 `PLAYBACK_UA` 一致。
+  static const playbackUserAgent =
+      'com.phoenix.read/74332 (Linux; U; Android 16; zh_CN; 25053RT47C; '
+      'Build/BP2A.250605.031.A3; Cronet/TTNetVersion:04657795 2026-01-23 '
+      'QuicVersion:c67e9834 2025-09-08)';
+
+  static const videoTabApi =
+      'https://api5-normal-sinfonlineb.fqnovel.com/reading/bookapi/video_tab/multi_video_model/v1/';
+
+  /// 组装带设备身份的 `multi_video_model/v1` 签名请求。
+  ///
+  /// 移植自参考项目 `playbackRequest`：源站只认 hash branch 0 的签名，
+  /// 抖动 `_rticket` 最多 128 次直到命中 branch 0。
+  HongguoSignedRequest playbackRequest(
+    String payload,
+    HongguoPlaybackIdentity identity, {
+    String? videoId,
+  }) {
+    final isTab = videoId != null;
+    final versionCode = isTab ? '73932' : '74332';
+    final versionName = isTab ? '7.3.9.32' : '7.4.3.32';
+    final device = <String, String>{
+      ...HongguoMediaCodec.device,
+      'version_code': versionCode,
+      'version_name': versionName,
+      'manifest_version_code': versionCode,
+      'update_version_code': versionCode,
+      'pv_player': versionCode,
+      'device_id': identity.deviceId,
+      'iid': identity.installId,
+      'cdid': identity.cdid,
+    };
+    final endpoint = isTab ? videoTabApi : HongguoMediaCodec.videoApi;
+    // GET 的空签名输入表示无正文，传输时必须发送 null。
+    final body = Uint8List.fromList(
+      isTab ? [] : gzip.encode(utf8.encode(payload)),
+    );
+    final nowMs = _now().millisecondsSinceEpoch;
+    final khronos = nowMs ~/ 1000;
+    String? query;
+    String? url;
+    var requestTicket = nowMs;
+    for (var offset = 0; offset < 128; offset++) {
+      requestTicket = nowMs + offset;
+      final candidate = HongguoMediaCodec.pythonUrlEncode({
+        ...device,
+        if (isTab) ...{
+          'video_id': videoId,
+          'video_id_type': '0',
+          'device_level': '1',
+          'need_all_video_definition': '1',
+          'need_mp4_align': '0',
+          'use_os_player': '0',
+          'video_platform': '1024',
+          'source': '0',
+          'from_video_id': '',
+        },
+        'ts': '$khronos',
+        '_rticket': '$requestTicket',
+      });
+      final candidateUrl = '$endpoint?$candidate';
+      if (HongguoMediaCodec.branchOf(candidateUrl, body, khronos) == 0) {
+        query = candidate;
+        url = candidateUrl;
+        break;
+      }
+    }
+    if (query == null || url == null) {
+      throw const ShortplayApiException('解析：无法生成播放请求签名');
+    }
+    final headers = <String, String>{
+      'User-Agent': playbackUserAgent.replaceFirst('74332', versionCode),
+      'Accept': 'application/json; charset=utf-8,application/x-protobuf',
+      if (!isTab) ...{
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Content-Encoding': 'gzip',
+        'x-ss-stub': crypto.md5.convert(body).toString().toUpperCase(),
+      } else
+        'x-tt-request-tag': 't=0;n=0',
+      'passport-sdk-version': isTab ? '50561' : '5051452',
+      'x-ss-dp': HongguoMediaCodec.aid,
+      'x-ss-req-ticket': '$requestTicket',
+      'sdk-version': '2',
+      'x-xs-from-web': '0',
+      'x-khronos': '$khronos',
+      'x-gorgon': HongguoMediaCodec.xGorgon(
+        query,
+        body,
+        khronos,
+        (_random.nextDouble() * 65536).floor(),
+      ),
+      'x-ladon': base64.encode(_be32(khronos)),
+      'x-argus': base64.encode(_le32(khronos)),
+      'x-helios': HongguoMediaCodec.helios(
+        khronos,
+        (_random.nextDouble() * 0x100000000).floor(),
+      ),
+      'x-medusa': HongguoMediaCodec.buildMedusa(
+        url: url,
+        body: body,
+        khronos: khronos,
+        deviceId: identity.deviceId,
+        versionName: versionName,
+        nowMs: nowMs,
+        processNonce: _processNonce,
+        processStarted: _processStarted,
+        nextDouble: _random.nextDouble,
+      ),
+      'x-tt-dt': '',
+      'x-tt-store-region': 'cn',
+      'x-tt-store-region-src': 'did',
+    };
+    return HongguoSignedRequest(
+      url: url,
+      headers: headers,
+      body: body,
+      method: isTab ? 'GET' : 'POST',
+    );
+  }
+
   /// 解析单集片源；返回带全部清晰度列表的 [ShortplayMediaSource]。
   Future<ShortplayMediaSource> fetchAppPlayUrl(
     String vid, {
@@ -181,49 +307,96 @@ class HongguoSignedMedia {
         '1004': [vid],
       },
     });
-    var identity = await _identity();
+    // 播放身份可能只能使用一次：每次取流都注册新身份（与参考项目 5.4+ 一致）。
+    final identity = await _identity(cancelToken: cancelToken);
     _checkCancel(cancelToken);
+    final requestToken = CancelToken();
+    var disposed = false;
+    var timedOut = false;
+    cancelToken.whenCancel.then((error) {
+      if (!disposed) requestToken.cancel(error);
+    });
+    final deadline = _now().add(const Duration(seconds: 12));
+    final timer = Timer(const Duration(seconds: 12), () {
+      timedOut = true;
+      requestToken.cancel();
+    });
+    try {
+      return await _fetchModel(
+        vid,
+        payload,
+        identity,
+        definition,
+        requestToken,
+        deadline,
+      );
+    } on _EmptyPlaybackResponse {
+      throw const ShortplayApiException('解析：播放接口返回空数据，请稍后重试');
+    } on DioException {
+      _checkCancel(cancelToken);
+      if (timedOut) throw const ShortplayApiException('解析：片源请求超时');
+      rethrow;
+    } finally {
+      disposed = true;
+      timer.cancel();
+    }
+  }
+
+  Future<ShortplayMediaSource> _fetchModel(
+    String vid,
+    String payload,
+    HongguoPlaybackIdentity identity,
+    String? definition,
+    CancelToken cancelToken,
+    DateTime deadline,
+  ) async {
     Map<String, dynamic> response;
     for (var attempt = 0; ; attempt++) {
-      final query = HongguoMediaCodec.pythonUrlEncode({
-        ...HongguoMediaCodec.device,
-        'device_id': identity.deviceId,
-        'iid': identity.installId,
-        'cdid': identity.cdid,
-        '_rticket': '${_now().millisecondsSinceEpoch}',
-      });
+      // 旧路径空响应后只尝试一次 video_tab，换主机重发旧路径无法恢复。
+      final signed = playbackRequest(
+        payload,
+        identity,
+        videoId: attempt == 0 ? null : vid,
+      );
       try {
         response = await _requestJson(
-          '${HongguoMediaCodec.videoApi}?$query',
-          method: 'POST',
-          headers: const {
-            'User-Agent':
-                'com.phoenix.read/71532 (Linux; U; Android 9; SM-N9860; Build/PQ3A.190705.10241111;tt-ok/3.12.13.20)',
-            'Accept': 'application/json; charset=utf-8,application/x-protobuf',
-            'Content-Type': 'application/json; charset=UTF-8',
-          },
-          data: utf8.encode(payload),
+          signed.url,
+          method: signed.method,
+          headers: {...signed.headers, if (attempt > 0) 'Connection': 'close'},
+          data: signed.method == 'GET' ? null : signed.body,
+          deadline: deadline,
           domains: _apiDomains,
           cancelToken: cancelToken,
         );
         break;
       } on _EmptyPlaybackResponse {
-        if (attempt > 0) {
+        if (attempt > 0 || deadline.difference(_now()).inMilliseconds < 1000) {
           throw const ShortplayApiException('解析：播放接口返回空数据，请稍后重试');
         }
-        final renewed = await _identity(rejected: identity);
+        if (deadline.difference(_now()).inMilliseconds >= 8000) {
+          try {
+            identity = await _identity(
+              rejected: identity,
+              cancelToken: cancelToken,
+            );
+          } on ShortplayApiException {
+            // 非取消的注册失败仍保留原身份尝试 video_tab。
+          }
+        }
+        if (deadline.difference(_now()).inMilliseconds < 500) {
+          throw const ShortplayApiException('解析：片源请求超时');
+        }
         _checkCancel(cancelToken);
-        if (identical(renewed, identity)) {
-          throw const ShortplayApiException('解析：播放接口返回空数据，请稍后重试');
-        }
-        identity = renewed;
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        _checkCancel(cancelToken);
       }
     }
     if (_number(response['Code'] ?? response['code'] ?? 0) != 0) {
       throw const ShortplayApiException('解析：接口暂未提供本集播放信息');
     }
     final data = _map(response['data']);
-    final entry = _map(data[vid]);
+    final entries = _map(data['video_model_data'] ?? data);
+    final entry = _map(entries[vid]);
     var model = entry['video_model'];
     if (model is String) {
       model = _tryJson(model);
@@ -235,33 +408,88 @@ class HongguoSignedMedia {
             : '解析：App 接口未返回所选分集',
       );
     }
-    Map<String, dynamic> info;
     final inline = model['video_list'];
-    if (inline is List && inline.isNotEmpty) {
-      info = Map<String, dynamic>.from(model);
-    } else {
+    final hasInline =
+        (inline is List && inline.isNotEmpty) ||
+        (inline is Map && inline.isNotEmpty);
+    Future<Map<String, dynamic>> readFallback() async {
       final fallback = _parseFallback(model['fallback_api']);
       if (fallback.isEmpty) {
         throw const ShortplayApiException('解析：App 接口未返回本集片源地址');
       }
-      _checkCancel(cancelToken);
       final outer = await _requestJson(
         fallback,
         headers: {'User-Agent': HongguoMediaCodec.videoUserAgent},
         domains: _apiDomains,
         cancelToken: cancelToken,
+        deadline: deadline,
       );
       final videoInfo = _map(outer['video_info']);
       if (_number(outer['Code'] ?? outer['code'] ?? 0) != 0 ||
           _number(videoInfo['Code'] ?? videoInfo['code'] ?? 0) != 0) {
         throw const ShortplayApiException('解析：接口暂未提供本集播放信息');
       }
-      info = _map(videoInfo['data']);
+      return _map(videoInfo['data']);
     }
+
+    if (!hasInline) {
+      return _parseModel(await readFallback(), definition, cancelToken);
+    }
+    try {
+      return await _parseModel(
+        _map(model),
+        definition,
+        cancelToken,
+        requireEncryption: true,
+      );
+    } on _IncompleteEncryptionMetadata catch (error) {
+      final duration = double.tryParse(_text(model['video_duration'])) ?? 0;
+      if (model['video_id'] is! String ||
+          _text(model['video_id']).isEmpty ||
+          !duration.isFinite ||
+          duration <= 0 ||
+          error.minimumPixels <= 0 ||
+          _parseFallback(model['fallback_api']).isEmpty) {
+        throw const ShortplayApiException('解析：本集片源缺少有效解密信息');
+      }
+      final info = await readFallback();
+      final fallbackDuration =
+          double.tryParse(_text(info['video_duration'])) ?? 0;
+      if (info['video_id'] != model['video_id'] ||
+          !fallbackDuration.isFinite ||
+          fallbackDuration <= 0 ||
+          (fallbackDuration - duration).abs() > 0.5) {
+        throw const ShortplayApiException('解析：备用片源编号或完整时长无法确认');
+      }
+      try {
+        return await _parseModel(
+          info,
+          definition,
+          cancelToken,
+          requireEncryption: true,
+          minimumPixels: error.minimumPixels,
+        );
+      } on _IncompleteEncryptionMetadata {
+        throw const ShortplayApiException('解析：备用片源缺少有效解密信息');
+      }
+    }
+  }
+
+  Future<ShortplayMediaSource> _parseModel(
+    Map<String, dynamic> info,
+    String? definition,
+    CancelToken cancelToken, {
+    bool requireEncryption = false,
+    int minimumPixels = 0,
+  }) async {
     if (info.isEmpty) {
       throw const ShortplayApiException('解析：App 接口未返回本集片源模型');
     }
-    final rows = _rows(info);
+    final rows = _rows(info).where((row) {
+      if (minimumPixels <= 0) return true;
+      final dimensions = _dimensions(row.item, _map(row.item['video_meta']));
+      return min(dimensions.$1, dimensions.$2) >= minimumPixels;
+    }).toList();
     if (rows.isEmpty) {
       throw const ShortplayApiException('解析：本集暂未提供兼容的 H.264/HEVC 片源');
     }
@@ -275,14 +503,27 @@ class HongguoSignedMedia {
             right.replaceAll('p', ''),
           ).compareTo(int.parse(left.replaceAll('p', ''))),
         );
+    // 内联/补全模型不能因最佳档缺密钥而静默降档；交给受校验的 fallback。
     final matches = definition == null || definition.isEmpty
-        ? rows
+        ? requireEncryption
+              ? rows.where((row) => row.pixels == rows.first.pixels).toList()
+              : rows
         : rows.where((row) => row.quality == definition).toList();
     if (matches.isEmpty) {
       throw const ShortplayApiException('本集暂无所选清晰度，请选择可用档位');
     }
+    var incompleteEncryption = false;
     for (final row in matches) {
       _checkCancel(cancelToken);
+      final spade = _spade(row.item);
+      final encrypt =
+          _map(row.item['encrypt_info'])['encrypt'] ?? row.item['encrypt'];
+      if (requireEncryption &&
+          spade.isEmpty &&
+          ![false, 0, '0', 'false'].contains(encrypt)) {
+        if (encrypt == null) incompleteEncryption = true;
+        continue;
+      }
       final url = await _resolveRow(row, keySeed);
       if (url == null) continue;
       return ShortplayMediaSource(
@@ -293,13 +534,22 @@ class HongguoSignedMedia {
         definitions: List.unmodifiable(definitions),
       );
     }
+    if (incompleteEncryption) {
+      final size = _dimensions(
+        matches.first.item,
+        _map(matches.first.item['video_meta']),
+      );
+      throw _IncompleteEncryptionMetadata(min(size.$1, size.$2));
+    }
     throw const ShortplayApiException('解析：本集片源地址或密钥无法解析');
   }
 
+  String _spade(Map<String, dynamic> item) => _text(item['spade_a']).isNotEmpty
+      ? _text(item['spade_a'])
+      : _text(_map(item['encrypt_info'])['spade_a']);
+
   Future<(Uri, String)?> _resolveRow(_MediaRow row, Uint8List? keySeed) async {
-    final spade = _text(row.item['spade_a']).isNotEmpty
-        ? _text(row.item['spade_a'])
-        : _text(_map(row.item['encrypt_info'])['spade_a']);
+    final spade = _spade(row.item);
     String key = '';
     try {
       if (spade.isNotEmpty) key = HongguoMediaCodec.deriveContentKey(spade);
@@ -408,6 +658,7 @@ class HongguoSignedMedia {
     List<int>? data,
     required List<String> domains,
     required CancelToken cancelToken,
+    required DateTime deadline,
   }) async {
     var current = url;
     for (var redirects = 0; redirects < 4; redirects++) {
@@ -415,6 +666,10 @@ class HongguoSignedMedia {
       final uri = _checkedUri(current, domains);
       if (uri == null) {
         throw const ShortplayApiException('解析：接口返回了不受支持的服务地址');
+      }
+      final remaining = deadline.difference(_now());
+      if (remaining <= Duration.zero) {
+        throw const ShortplayApiException('解析：片源请求超时');
       }
       final Response<String> response;
       try {
@@ -424,6 +679,8 @@ class HongguoSignedMedia {
           cancelToken: cancelToken,
           options: Options(
             method: method,
+            sendTimeout: remaining,
+            receiveTimeout: remaining,
             headers: headers,
             responseType: ResponseType.plain,
             followRedirects: false,
@@ -454,7 +711,7 @@ class HongguoSignedMedia {
         throw ShortplayApiException('解析：App 片源请求失败（HTTP $status）');
       }
       final text = response.data ?? '';
-      if (text.trim().isEmpty && method == 'POST') {
+      if (text.trim().isEmpty) {
         throw const _EmptyPlaybackResponse();
       }
       if (text.length > 2 * 1024 * 1024) {
@@ -572,4 +829,9 @@ class _MediaRow {
   final int codecRank;
   final String quality;
   final int pixels;
+}
+
+class _IncompleteEncryptionMetadata implements Exception {
+  const _IncompleteEncryptionMetadata(this.minimumPixels);
+  final int minimumPixels;
 }

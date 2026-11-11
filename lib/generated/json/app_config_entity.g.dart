@@ -73,12 +73,6 @@ AppConfigEntity $AppConfigEntityFromJson(Map<String, dynamic> json) {
   if (notice != null) {
     appConfigEntity.notice = notice;
   }
-  final String? reviewVersion = jsonConvert.convert<String>(
-    json['review_version'],
-  );
-  if (reviewVersion != null) {
-    appConfigEntity.reviewVersion = reviewVersion;
-  }
   final String? vipQrcodeWx = jsonConvert.convert<String>(
     json['vip_qrcode_wx'],
   );
@@ -124,7 +118,6 @@ Map<String, dynamic> $AppConfigEntityToJson(AppConfigEntity entity) {
   data['windows_url'] = entity.windowsUrl;
   data['ios_testflight_url'] = entity.iosTestflightUrl;
   data['notice'] = entity.notice;
-  data['review_version'] = entity.reviewVersion;
   data['vip_qrcode_wx'] = entity.vipQrcodeWx;
   data['vip_qrcode_ali'] = entity.vipQrcodeAli;
   data['vip_qrcode_sqb'] = entity.vipQrcodeSqb;
@@ -150,7 +143,6 @@ extension AppConfigEntityExtension on AppConfigEntity {
     String? windowsUrl,
     String? iosTestflightUrl,
     String? notice,
-    String? reviewVersion,
     String? vipQrcodeWx,
     String? vipQrcodeAli,
     String? vipQrcodeSqb,
@@ -173,7 +165,6 @@ extension AppConfigEntityExtension on AppConfigEntity {
       ..windowsUrl = windowsUrl ?? this.windowsUrl
       ..iosTestflightUrl = iosTestflightUrl ?? this.iosTestflightUrl
       ..notice = notice ?? this.notice
-      ..reviewVersion = reviewVersion ?? this.reviewVersion
       ..vipQrcodeWx = vipQrcodeWx ?? this.vipQrcodeWx
       ..vipQrcodeAli = vipQrcodeAli ?? this.vipQrcodeAli
       ..vipQrcodeSqb = vipQrcodeSqb ?? this.vipQrcodeSqb

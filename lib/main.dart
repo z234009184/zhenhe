@@ -10,7 +10,17 @@ import 'app/design/theme/theme.dart';
 import 'app/design/theme/theme_manager.dart';
 import 'app/utils/performance_monitor.dart';
 import 'app_session.dart';
+import 'app/services/capability/capability_service.dart';
 import 'app/services/shortplay/shortplay_resume_navigation.dart';
+
+/// 审核面允许游客直接进入播放器，完整面保持原有登录门禁。
+String resolveInitialRoute() {
+  if (app.supabase.client.auth.currentUser != null) return Routes.ROOT;
+  final isReviewSurface =
+      Get.isRegistered<CapabilityService>() &&
+      Get.find<CapabilityService>().isReviewSurface;
+  return isReviewSurface ? Routes.ROOT : Routes.LOGIN;
+}
 
 void main() async {
   await initServices();
@@ -43,9 +53,7 @@ void main() async {
             ? ThemeMode.dark
             : ThemeMode.light,
         getPages: AppPages.routes,
-        initialRoute: app.supabase.client.auth.currentUser == null
-            ? Routes.LOGIN
-            : Routes.ROOT,
+        initialRoute: resolveInitialRoute(),
         unknownRoute: AppPages.routes.first,
         useInheritedMediaQuery: kReleaseMode ? false : true,
         routingCallback: (routing) {

@@ -4,6 +4,7 @@ import '../tokens/zh_colors.dart';
 /// 应用颜色方案
 class AppColorScheme {
   final Color primary;
+  final Color onPrimary;
   final Color secondary;
   final Color surface;
   final Color background;
@@ -19,6 +20,7 @@ class AppColorScheme {
 
   const AppColorScheme({
     required this.primary,
+    required this.onPrimary,
     required this.secondary,
     required this.surface,
     required this.background,
@@ -40,6 +42,7 @@ class AppColorScheme {
         : ZhColors.light;
     return AppColorScheme(
       primary: colors.brand,
+      onPrimary: colors.onBrand,
       secondary: colors.brand,
       surface: colors.elevated,
       background: colors.bg,

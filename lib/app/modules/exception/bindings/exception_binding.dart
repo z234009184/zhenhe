@@ -5,8 +5,6 @@ import '../controllers/exception_controller.dart';
 class ExceptionBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<ExceptionController>(
-      () => ExceptionController(),
-    );
+    Get.lazyPut<ExceptionController>(() => ExceptionController());
   }
 }

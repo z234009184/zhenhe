@@ -33,6 +33,10 @@ import 'package:video_player_media_kit/video_player_media_kit.dart';
 import 'app/data/app_config_entity.dart';
 import 'app/data/json_parse_rule_entity.dart';
 import 'app/data/user_profile_entity.dart';
+import 'app/services/capability/app_capability.dart';
+import 'app/services/capability/capability_resolver.dart';
+import 'app/services/capability/capability_service.dart';
+import 'app/modules/profile/controllers/profile_controller.dart';
 import 'app/services/vip_service.dart';
 import 'app/services/coin_service.dart';
 import 'app/services/update_service.dart';
@@ -207,11 +211,35 @@ class AppSession extends GetxService with WidgetsBindingObserver {
   @Deprecated('使用 isVipUser 替代')
   set isCDKUser(bool val) => isVipUser.value = val;
 
-  /// 是否正在审核中
+  /// 是否处于审核面。
+  ///
+  /// 只由 [CapabilityService] 写入，用于兼容既有调用点；
+  /// 业务可见性一律读 [capability] 的能力结果，不要用本字段判断。
   var isReviewing = false.obs;
+
+  /// 能力开关服务：后台可改、客户端只读的唯一可见性真相。
+  late CapabilityService capability;
+
+  /// 审核面镜像 Worker。
+  Worker? _capabilityWorker;
+
+  /// 当前是否为审核面。
+  ///
+  /// 服务未注册时（例如单元测试或初始化早期）按完整面处理。
+  bool get isReviewSurface =>
+      Get.isRegistered<CapabilityService>() &&
+      Get.find<CapabilityService>().isReviewSurface;
+
+  /// 能力是否可见；服务未注册时按可见处理。
+  bool capabilityAllows(AppCapability capability) =>
+      !Get.isRegistered<CapabilityService>() ||
+      Get.find<CapabilityService>().allows(capability);
 
   /// 是否正在验证密码流程中（用于跳过登录状态监听的页面跳转）
   bool isVerifyingPassword = false;
+
+  /// 退出登录进行中：避免监听器与调用方重复清理和重复跳转。
+  bool _isSigningOut = false;
 
   /// 升级管理器
   UpgradeManager upgradeManager = UpgradeManager();
@@ -276,6 +304,14 @@ class AppSession extends GetxService with WidgetsBindingObserver {
       httpClient: DioHttpClient.forSupabase(),
     );
     _hasInitializedSupabase = true;
+
+    // 能力开关必须在首帧前就绪：有缓存时同步生效，无缓存时有界等待一次。
+    capability = await CapabilityService.register();
+    isReviewing.value = capability.snapshot.value.isReviewSurface;
+    _capabilityWorker = ever<CapabilitySnapshot>(
+      capability.snapshot,
+      (snapshot) => isReviewing.value = snapshot.isReviewSurface,
+    );
 
     // 记录与隐私入口在 UI 创建前就需要这些值，不能等待后台联网任务。
     restoreHistoryPreferences();
@@ -529,9 +565,12 @@ class AppSession extends GetxService with WidgetsBindingObserver {
             logger.w('清除扫码登录凭据失败: ${error.runtimeType}');
           }),
         );
-        unawaited(_removeDeviceSession());
+        _stopDeviceSessionChecks();
         historyService.onSignedOut();
-        Get.offNamed(Routes.LOGIN);
+        // signOut() 自身已完成设备记录清理与跳转，这里只兜底服务端强制失效。
+        if (!_isSigningOut) {
+          _resetAfterSignOut();
+        }
       }
     });
   }
@@ -838,15 +877,23 @@ class AppSession extends GetxService with WidgetsBindingObserver {
     }
   }
 
+  /// 登出后的落点：审核面回根页（游客可用），完整面回登录页。
+  String get signOutLandingRoute {
+    final isReviewSurface =
+        Get.isRegistered<CapabilityService>() &&
+        Get.find<CapabilityService>().isReviewSurface;
+    return isReviewSurface ? Routes.ROOT : Routes.LOGIN;
+  }
+
   /// 退出登录
   Future<void> signOut() async {
+    if (_isSigningOut) return;
+    _isSigningOut = true;
     if (Get.isRegistered<CoinService>()) {
       Get.find<CoinService>().clear();
     }
     logger.i('退出登录了');
-    RootController rootController = Get.find<RootController>();
-    Get.until((route) => Get.currentRoute == Routes.ROOT);
-    rootController.currentIndex.value = 0;
+    _stopDeviceSessionChecks();
 
     try {
       await clearQrLoginCredentials();
@@ -855,13 +902,35 @@ class AppSession extends GetxService with WidgetsBindingObserver {
     }
 
     try {
-      unawaited(_removeDeviceSession());
+      // 必须在仍持有会话时删除设备记录：登出后客户端变为 anon，
+      // 对 user_sessions 没有 DELETE 权限，会稳定报 42501。
+      await _removeDeviceSession();
       await supabase.client.auth.signOut();
     } on AuthException catch (error) {
       ToastUtil.show(error.message);
     } catch (error) {
-      ToastUtil.show('Unexpected error occurred');
+      logger.e('退出登录失败: ${error.runtimeType}');
+      ToastUtil.show('退出登录失败，请重试');
+    } finally {
+      _isSigningOut = false;
+      // 只有会话确实失效才跳转；网络失败时留在原页面，允许用户重试。
+      if (supabase.client.auth.currentSession == null) {
+        _resetAfterSignOut();
+      }
     }
+  }
+
+  /// 立即把导航与账号展示恢复到登出后的状态。
+  void _resetAfterSignOut() {
+    if (Get.isRegistered<ProfileController>()) {
+      Get.find<ProfileController>().resetSignedOutState();
+    }
+    if (Get.isRegistered<RootController>()) {
+      final rootController = Get.find<RootController>();
+      rootController.currentIndex.value = 0;
+      rootController.selectedIndex.value = 0;
+    }
+    Get.offAllNamed(signOutLandingRoute);
   }
 
   /// ===== 多设备会话管理 =====
@@ -1002,6 +1071,9 @@ class AppSession extends GetxService with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       _isAppForeground = true;
       unawaited(refreshConnectivity());
+      if (Get.isRegistered<CapabilityService>()) {
+        capability.setForegroundActive(true);
+      }
       if (Get.isRegistered<VipService>()) {
         final vipService = Get.find<VipService>();
         vipService.setForegroundActive(true);
@@ -1017,6 +1089,9 @@ class AppSession extends GetxService with WidgetsBindingObserver {
 
     _isAppForeground = false;
     _stopDeviceSessionChecks(resetFreshness: false);
+    if (Get.isRegistered<CapabilityService>()) {
+      capability.setForegroundActive(false);
+    }
     if (Get.isRegistered<VipService>()) {
       Get.find<VipService>().setForegroundActive(false);
     }
@@ -1024,6 +1099,8 @@ class AppSession extends GetxService with WidgetsBindingObserver {
 
   @override
   void onClose() {
+    _capabilityWorker?.dispose();
+    _capabilityWorker = null;
     WidgetsBinding.instance.removeObserver(this);
     _stopDeviceSessionChecks();
     unawaited(DoubanPageClient.instance.dispose());
@@ -1269,7 +1346,6 @@ class AppSession extends GetxService with WidgetsBindingObserver {
         } else if (type == 2) {
           checkUpdate(showLatestToast: true);
         } else if (type == 0) {
-          checkIsReview();
           showNotice();
           checkUpdate();
         }
@@ -1347,18 +1423,6 @@ class AppSession extends GetxService with WidgetsBindingObserver {
         packageInfo,
         showLatestToast: showLatestToast,
       );
-    }
-  }
-
-  void checkIsReview() {
-    if (kDebugMode) {
-      print('当前版本${packageInfo.version}+${packageInfo.buildNumber}');
-      print('服务器审核版本${config?.reviewVersion}');
-    }
-    if (config != null) {
-      isReviewing.value =
-          config?.reviewVersion ==
-          '${packageInfo.version}+${packageInfo.buildNumber}';
     }
   }
 

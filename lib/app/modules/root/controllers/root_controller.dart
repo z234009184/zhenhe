@@ -17,16 +17,31 @@ import '../../../routes/app_pages.dart';
 import '../../media/controllers/media_home_controller.dart';
 import '../../media/views/media_home_view.dart';
 import '../models/root_tab_destination.dart';
+import '../bindings/root_binding.dart';
+import '../../../services/capability/capability_resolver.dart';
+import '../../../services/capability/capability_service.dart';
 import '../../../services/shortplay/shortplay_platform_policy.dart';
+import '../../local_player/views/local_player_home_view.dart';
 import '../../shortplay/views/shortplay_catalog_view.dart';
 import '../../music_player/controllers/music_player_controller.dart';
 import '../../music_player/controllers/music_browse_controller.dart';
 
 class RootController extends GetxController {
-  RootController({List<RootTabId>? tabs})
-    : tabIds = List.unmodifiable(tabs ?? buildRootTabIds());
+  RootController({List<RootTabId>? tabs, bool followCapability = false})
+    : _explicitTabs = tabs != null && !followCapability,
+      _tabIds = List.unmodifiable(tabs ?? buildRootTabIds());
 
-  final List<RootTabId> tabIds;
+  final bool _explicitTabs;
+  List<RootTabId> _tabIds;
+  Worker? _capabilityWorker;
+  List<Widget>? _widgetsOverride;
+  List<Widget>? _builtWidgets;
+  int _builtRevision = -1;
+
+  /// 入口集合版本号：变化后底栏、侧栏与页面集合需要重建。
+  final RxInt tabRevision = 0.obs;
+
+  List<RootTabId> get tabIds => _tabIds;
   List<RootTabDestination> get destinations =>
       tabIds.map(RootTabDestination.forId).toList(growable: false);
   RootTabId? tabIdAt(int index) =>
@@ -118,24 +133,38 @@ class RootController extends GetxController {
     }
   }
 
-  late List<Widget> widgets = [
-    for (final id in tabIds)
-      switch (id) {
-        RootTabId.movies => const HomeView(),
-        RootTabId.live => const LiveView(
-          presentation: LiveViewPresentation.tab,
-        ),
-        RootTabId.shortplay =>
-          ShortplayPlatformPolicy.isEnabled()
-              ? const ShortplayCatalogView()
-              : const ZhEmptyState(title: '当前平台暂不支持短剧'),
-        RootTabId.media => const MediaHomeView(),
-        RootTabId.profile => const ProfileView(),
-      },
-  ];
+  /// 页面集合按当前入口顺序生成；测试可直接注入替身列表。
+  List<Widget> get widgets {
+    final override = _widgetsOverride;
+    if (override != null) return override;
+    if (_builtWidgets == null || _builtRevision != tabRevision.value) {
+      _builtWidgets = [for (final id in _tabIds) _buildTabWidget(id)];
+      _builtRevision = tabRevision.value;
+    }
+    return _builtWidgets!;
+  }
+
+  set widgets(List<Widget> value) {
+    _widgetsOverride = value;
+    _builtWidgets = value;
+  }
+
+  Widget _buildTabWidget(RootTabId id) => switch (id) {
+    RootTabId.movies => const HomeView(),
+    RootTabId.live => const LiveView(presentation: LiveViewPresentation.tab),
+    RootTabId.shortplay =>
+      ShortplayPlatformPolicy.isEnabled()
+          ? const ShortplayCatalogView()
+          : const ZhEmptyState(title: '当前平台暂不支持短剧'),
+    RootTabId.media => const MediaHomeView(),
+    RootTabId.player => const LocalPlayerHomeView(),
+    RootTabId.profile => const ProfileView(),
+  };
+
   @override
   void onInit() async {
     super.onInit();
+    _listenCapability();
 
     if (app.isPrivacyLockEnabled.value && app.isRequireLockOnLaunch.value) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -148,8 +177,54 @@ class RootController extends GetxController {
   void onClose() {
     _isClosed = true;
     _tapGeneration++;
+    _capabilityWorker?.dispose();
+    _capabilityWorker = null;
     logger.w('toolController close');
     super.onClose();
+  }
+
+  /// 订阅能力结果：入口集合变化时收敛当前索引并重建页面集合。
+  void _listenCapability() {
+    if (_explicitTabs || !Get.isRegistered<CapabilityService>()) return;
+    final service = Get.find<CapabilityService>();
+    _syncTabs(service.snapshot.value);
+    _capabilityWorker = ever<CapabilitySnapshot>(service.snapshot, _syncTabs);
+  }
+
+  void _syncTabs(CapabilitySnapshot snapshot) {
+    if (_isClosed) return;
+    final next = buildRootTabIds(caps: snapshot);
+    if (_sameTabs(next)) return;
+
+    RootBinding.registerTabDependencies(snapshot);
+
+    final previousId = tabIdAt(currentIndex.value);
+    if (previousId == RootTabId.live) {
+      // 直播入口被移除前先释放播放器，避免旧渲染表面在树中继续存活。
+      unawaited(prepareToLeaveMediaTab(currentIndex.value));
+    }
+
+    _tabIds = next;
+    final previousIndex = previousId == null ? -1 : next.indexOf(previousId);
+    final targetIndex = previousIndex >= 0 ? previousIndex : 0;
+    retainedMediaIndex.value = null;
+    pendingMediaIndex.value = null;
+    _pendingTabIndex = null;
+    currentIndex.value = targetIndex;
+    selectedIndex.value = targetIndex;
+    visitedNonMediaTabs
+      ..clear()
+      ..add(targetIndex);
+    tabRevision.value++;
+    update();
+  }
+
+  bool _sameTabs(List<RootTabId> next) {
+    if (next.length != _tabIds.length) return false;
+    for (var index = 0; index < next.length; index++) {
+      if (next[index] != _tabIds[index]) return false;
+    }
+    return true;
   }
 
   Future<void> onTap(int index) async {

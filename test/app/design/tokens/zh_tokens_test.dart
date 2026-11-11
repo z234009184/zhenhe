@@ -25,14 +25,14 @@ void main() {
   group('ZhColors 色值与规范一致', () {
     test('深色', () {
       const c = ZhColors.dark;
-      expect(c.bg, const Color(0xFF0E0E14));
-      expect(c.surface, const Color(0xFF16151E));
-      expect(c.elevated, const Color(0xFF1F1D2A));
-      expect(c.brand, const Color(0xFF8B7BFF));
-      expect(c.onBrand, const Color(0xFF14102E));
-      expect(c.textPrimary, const Color(0xFFF2F1FA));
-      expect(c.textSecondary, const Color(0xFFB3AFC6));
-      expect(c.textTertiary, const Color(0xFF7D7A8C));
+      expect(c.bg, const Color(0xFF191917));
+      expect(c.surface, const Color(0xFF222220));
+      expect(c.elevated, const Color(0xFF2B2B27));
+      expect(c.brand, const Color(0xFFBED66D));
+      expect(c.onBrand, const Color(0xFF191917));
+      expect(c.textPrimary, const Color(0xFFEFEEE8));
+      expect(c.textSecondary, const Color(0xFFBDBDB1));
+      expect(c.textTertiary, const Color(0xFF96968B));
       expect(c.divider, const Color(0x14FFFFFF));
       expect(c.success, const Color(0xFF3DD68C));
       expect(c.warning, const Color(0xFFF5B544));
@@ -42,14 +42,14 @@ void main() {
 
     test('浅色', () {
       const c = ZhColors.light;
-      expect(c.bg, const Color(0xFFF6F5FA));
+      expect(c.bg, const Color(0xFFF5F3EE));
       expect(c.surface, const Color(0xFFFFFFFF));
-      expect(c.elevated, const Color(0xFFECEAF3));
-      expect(c.brand, const Color(0xFF5B45E0));
+      expect(c.elevated, const Color(0xFFEAE7DF));
+      expect(c.brand, const Color(0xFF526A20));
       expect(c.onBrand, const Color(0xFFFFFFFF));
-      expect(c.textPrimary, const Color(0xFF17161D));
-      expect(c.textSecondary, const Color(0xFF5E5B6B));
-      expect(c.textTertiary, const Color(0xFF7A7789));
+      expect(c.textPrimary, const Color(0xFF282823));
+      expect(c.textSecondary, const Color(0xFF615F56));
+      expect(c.textTertiary, const Color(0xFF77766C));
       expect(c.divider, const Color(0x14000000));
       expect(c.success, const Color(0xFF0A7F4C));
       expect(c.warning, const Color(0xFF9A600A));
@@ -134,6 +134,21 @@ void main() {
         expect(
           AppTheme.theme().extension<ZhColors>(),
           brightness == Brightness.dark ? ZhColors.dark : ZhColors.light,
+        );
+      });
+
+      test('Material 品牌色上的前景符合主题对比度：${brightness.name}', () {
+        final original = ThemeManager.currentBrightness.value;
+        addTearDown(() => ThemeManager.currentBrightness.value = original);
+        ThemeManager.currentBrightness.value = brightness;
+        final scheme = AppTheme.theme().colorScheme;
+        expect(
+          _contrast(scheme.onPrimary, scheme.primary),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          _contrast(scheme.onSecondary, scheme.secondary),
+          greaterThanOrEqualTo(4.5),
         );
       });
     }

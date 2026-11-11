@@ -62,7 +62,42 @@ class HongguoPlaybackDevice {
     });
   }
 
-  Future<HongguoPlaybackIdentity> _register() async {
+  DateTime? _registerRetryAfter;
+
+  /// 每次取流注册一个新的匿名身份：源站的播放身份可能只能使用一次。
+  ///
+  /// 注册失败后 10 秒内直接失败，避免并发或连点时反复打注册接口。
+  Future<HongguoPlaybackIdentity> register({CancelToken? cancelToken}) async {
+    if (cancelToken?.isCancelled == true) throw cancelToken!.cancelError!;
+    final until = _registerRetryAfter;
+    if (until != null && DateTime.now().isBefore(until)) {
+      throw const ShortplayApiException('匿名播放设备注册失败，请检查网络，10 秒后重试');
+    }
+    try {
+      final identity = await _register(cancelToken: cancelToken);
+      _registerRetryAfter = null;
+      return identity;
+    } on DioException catch (error) {
+      if (CancelToken.isCancel(error)) rethrow;
+      _registerRetryAfter = DateTime.now().add(const Duration(seconds: 10));
+      rethrow;
+    } catch (_) {
+      _registerRetryAfter = DateTime.now().add(const Duration(seconds: 10));
+      rethrow;
+    }
+  }
+
+  Future<HongguoPlaybackIdentity> _register({CancelToken? cancelToken}) async {
+    if (cancelToken?.isCancelled == true) throw cancelToken!.cancelError!;
+    final requestToken = CancelToken();
+    var disposed = false;
+    cancelToken?.whenCancel.then((error) {
+      if (!disposed) requestToken.cancel(error);
+    });
+    final timer = Timer(
+      const Duration(seconds: 8),
+      () => requestToken.cancel(),
+    );
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
       const uuid = Uuid();
@@ -177,6 +212,7 @@ class HongguoPlaybackDevice {
       final response = await _dio.post<String>(
         _url,
         data: payload,
+        cancelToken: requestToken,
         options: Options(
           responseType: ResponseType.plain,
           followRedirects: false,
@@ -224,7 +260,11 @@ class HongguoPlaybackDevice {
       }
       return HongguoPlaybackIdentity(device, install, cdid);
     } catch (_) {
+      if (cancelToken?.isCancelled == true) throw cancelToken!.cancelError!;
       throw const ShortplayApiException('匿名播放设备注册失败，请检查网络，10 秒后重试');
+    } finally {
+      disposed = true;
+      timer.cancel();
     }
   }
 }

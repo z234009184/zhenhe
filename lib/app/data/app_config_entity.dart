@@ -41,9 +41,6 @@ class AppConfigEntity {
   
   String notice;
 
-  @JSONField(name: "review_version")
-  String? reviewVersion;
-
   @JSONField(name: "vip_qrcode_wx")
   String? vipQrcodeWx;
   @JSONField(name: "vip_qrcode_ali")

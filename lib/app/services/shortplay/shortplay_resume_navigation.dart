@@ -6,6 +6,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 import '../../../app_session.dart';
+import '../capability/app_capability.dart';
 import '../../common/ios26_dialog.dart';
 import '../../common/video_player/player_controller.dart';
 import '../playback/playback_resume_card_service.dart';
@@ -26,6 +27,8 @@ abstract final class ShortplayResumeNavigation {
         Get.isRegistered<ShortplayResumeCardService>()) {
       return;
     }
+    // 短剧能力关闭时不注册续播卡片，避免向共享容器写入短剧数据。
+    if (!app.capabilityAllows(AppCapability.shortplay)) return;
     final bridge = MethodChannelShortplayResumeCard();
     final library = Get.find<ShortplayLibraryService>();
     final core = Get.put(

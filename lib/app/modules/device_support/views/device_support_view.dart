@@ -362,7 +362,7 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
                                   child: Text(
                                     '热门',
                                     style: AppTextStyle.labelSmall.copyWith(
-                                      color: AppColors.white,
+                                      color: AppColors.onPrimary,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),

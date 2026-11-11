@@ -2,5 +2,10 @@
 // 应用统一使用 com.zhenhe.app。
 #include "BundleIds/com.zhenhe.app.xcconfig"
 
-ZHENHE_RESUME_APP_GROUP = group.$(ZHENHE_APP_BUNDLE_IDENTIFIER).shortplay
-ZHENHE_RESUME_WIDGET_BUNDLE_IDENTIFIER = $(ZHENHE_APP_BUNDLE_IDENTIFIER).ShortplayResumeWidget
+// 原共享组属于旧开发团队；固定新团队命名空间，避免切换签名时误用旧容器。
+ZHENHE_RESUME_APP_GROUP = group.$(ZHENHE_APP_BUNDLE_IDENTIFIER).shortplay.t29umx43458
+// App Store 要求扩展在主应用标识后只追加一个点号分隔段；团队后缀使用连字符。
+ZHENHE_RESUME_WIDGET_BUNDLE_IDENTIFIER = $(ZHENHE_APP_BUNDLE_IDENTIFIER).ShortplayResumeWidget-t29umx43458
+
+// 扩展显示名：审核面使用中性名称，避免残留业务名。
+ZHENHE_WIDGET_DISPLAY_NAME = 继续观看

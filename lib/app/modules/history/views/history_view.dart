@@ -260,7 +260,7 @@ class HistoryView extends GetView<HistoryController> {
             },
             style: IconButton.styleFrom(
               backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
+              foregroundColor: AppColors.onPrimary,
               minimumSize: const Size(42, 42),
             ),
             icon: const Icon(Icons.play_arrow_rounded, size: 26),
@@ -447,7 +447,7 @@ class HistoryView extends GetView<HistoryController> {
                               },
                               style: IconButton.styleFrom(
                                 backgroundColor: AppColors.primary,
-                                foregroundColor: AppColors.white,
+                                foregroundColor: AppColors.onPrimary,
                                 minimumSize: const Size(34, 34),
                                 padding: EdgeInsets.zero,
                               ),

@@ -33,14 +33,14 @@ class ZhColors extends ThemeExtension<ZhColors> {
   final Color scrim;
 
   static const ZhColors dark = ZhColors(
-    bg: Color(0xFF0E0E14),
-    surface: Color(0xFF16151E),
-    elevated: Color(0xFF1F1D2A),
-    brand: Color(0xFF8B7BFF),
-    onBrand: Color(0xFF14102E),
-    textPrimary: Color(0xFFF2F1FA),
-    textSecondary: Color(0xFFB3AFC6),
-    textTertiary: Color(0xFF7D7A8C),
+    bg: Color(0xFF191917),
+    surface: Color(0xFF222220),
+    elevated: Color(0xFF2B2B27),
+    brand: Color(0xFFBED66D),
+    onBrand: Color(0xFF191917),
+    textPrimary: Color(0xFFEFEEE8),
+    textSecondary: Color(0xFFBDBDB1),
+    textTertiary: Color(0xFF96968B),
     divider: Color(0x14FFFFFF),
     success: Color(0xFF3DD68C),
     warning: Color(0xFFF5B544),
@@ -49,14 +49,14 @@ class ZhColors extends ThemeExtension<ZhColors> {
   );
 
   static const ZhColors light = ZhColors(
-    bg: Color(0xFFF6F5FA),
+    bg: Color(0xFFF5F3EE),
     surface: Color(0xFFFFFFFF),
-    elevated: Color(0xFFECEAF3),
-    brand: Color(0xFF5B45E0),
+    elevated: Color(0xFFEAE7DF),
+    brand: Color(0xFF526A20),
     onBrand: Color(0xFFFFFFFF),
-    textPrimary: Color(0xFF17161D),
-    textSecondary: Color(0xFF5E5B6B),
-    textTertiary: Color(0xFF7A7789),
+    textPrimary: Color(0xFF282823),
+    textSecondary: Color(0xFF615F56),
+    textTertiary: Color(0xFF77766C),
     divider: Color(0x14000000),
     success: Color(0xFF0A7F4C),
     warning: Color(0xFF9A600A),

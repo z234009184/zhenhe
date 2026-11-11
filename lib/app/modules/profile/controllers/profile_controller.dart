@@ -55,6 +55,12 @@ class ProfileController extends GetxController {
   void onInit() {
     super.onInit();
     user = app.supabase.client.auth.currentUser;
+    if (user == null) {
+      // 审核面允许游客停留：没有账号时不发请求，保持默认展示。
+      isLoading = false;
+      isSummaryLoading = false;
+      return;
+    }
     getProfile();
     refreshProfileSummary();
   }
@@ -65,11 +71,38 @@ class ProfileController extends GetxController {
     return true;
   }
 
+  /// 登出后清空账号相关展示，避免「我的」继续显示上一个账号。
+  void resetSignedOutState() {
+    user = null;
+    userProfile = null;
+    userId = '0';
+    avatar = AppConstants.defaultAvatarUrl;
+    userName = AppConstants.defaultUserName;
+    desc = '';
+    authEmail = '';
+    vipStatusText = null;
+    unfinishedHistoryCount = 0;
+    favoriteCount = 0;
+    downloadTaskCount = 0;
+    activeDownloadCount = 0;
+    isLoading = false;
+    isSummaryLoading = false;
+    userNameController.text = '';
+    descController.text = '';
+    update();
+  }
+
   Future<void> getProfile() async {
+    final current = app.supabase.client.auth.currentUser;
+    if (current == null) {
+      isLoading = false;
+      update();
+      return;
+    }
     try {
       isLoading = true;
       update();
-      final userId = app.supabase.client.auth.currentUser!.id;
+      final userId = current.id;
       this.userId = userId;
       authEmail = app.getCurrentUserEmail(fallback: '未获取到邮箱');
       final userProfileMap = await app.supabase.client
@@ -828,9 +861,9 @@ $url
                           borderRadius: BorderRadius.circular(25),
                         ),
                       ),
-                      child: const Text(
+                      child: Text(
                         '分享链接',
-                        style: TextStyle(color: Colors.white),
+                        style: TextStyle(color: AppColors.onPrimary),
                       ),
                     ),
                   ),

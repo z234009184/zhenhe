@@ -272,7 +272,7 @@ class CustomLiveResource extends GetView<LiveController> {
                             '订阅源地址已复制到剪贴板',
                             snackPosition: SnackPosition.BOTTOM,
                             backgroundColor: AppColors.primary,
-                            colorText: AppColors.white,
+                            colorText: AppColors.onPrimary,
                             duration: const Duration(seconds: 2),
                           );
                         },
@@ -375,7 +375,7 @@ class CustomLiveResource extends GetView<LiveController> {
         label: Text(controller.isLoading.value ? '添加中...' : '添加订阅源'),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.white,
+          foregroundColor: AppColors.onPrimary,
           elevation: 0,
           padding: const EdgeInsets.symmetric(vertical: 18),
           shape: RoundedRectangleBorder(

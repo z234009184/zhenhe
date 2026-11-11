@@ -387,20 +387,14 @@ class AboutView extends GetView<AboutController> {
       ),
       child: Column(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.favorite_rounded, color: AppColors.error, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                '要开心呐, 即使有一天我不在了.',
-                style: AppTextStyle.bodyMedium.copyWith(
-                  color: AppColors.textPrimary,
-                ),
+          Obx(
+            () => Text(
+              controller.footerMessage,
+              textAlign: TextAlign.center,
+              style: AppTextStyle.bodyMedium.copyWith(
+                color: AppColors.textPrimary,
               ),
-              const SizedBox(width: 8),
-              Icon(Icons.favorite_rounded, color: AppColors.error, size: 20),
-            ],
+            ),
           ),
           const SizedBox(height: 12),
           Text(

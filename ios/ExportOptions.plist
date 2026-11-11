@@ -5,12 +5,9 @@
 	<key>method</key>
 	<string>app-store</string>
 	<key>teamID</key>
-	<string>C7LBEA692G</string>
-	<key>provisioningProfiles</key>
-	<dict>
-		<key>com.zhenhe.app</key>
-		<string>ios_dis_provision_profile</string>
-	</dict>
+	<string>29UMX43458</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
 	<key>uploadBitcode</key>
 	<false/>
 	<key>uploadSymbols</key>

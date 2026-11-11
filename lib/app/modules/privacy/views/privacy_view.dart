@@ -32,13 +32,10 @@ class PrivacyView extends GetView<PrivacyController> {
 
   Widget _buildSliverAppBar() {
     return SliverAppBar(
-      systemOverlayStyle:
-          ThemeManager.systemUiOverlayStyleWithStatusBarForeground(
-            Brightness.light,
-          ),
+      systemOverlayStyle: ThemeManager.systemUiOverlayStyle,
       expandedHeight: 220.0,
       pinned: true,
-      backgroundColor: AppColors.primary,
+      backgroundColor: AppColors.background,
       leadingWidth: 56,
       leading: Center(
         child: Builder(
@@ -59,19 +56,21 @@ class PrivacyView extends GetView<PrivacyController> {
         centerTitle: true,
         title: Text(
           '用户协议',
-          style: AppTextStyle.headlineSmall.copyWith(color: AppColors.white),
+          style: AppTextStyle.headlineSmall.copyWith(
+            color: AppColors.textPrimary,
+          ),
         ),
         background: Stack(
           fit: StackFit.expand,
           children: [
-            Container(decoration: BoxDecoration(color: AppColors.primary)),
+            Container(decoration: BoxDecoration(color: AppColors.background)),
             Positioned(
               right: -50,
               bottom: -50,
               child: Icon(
                 Icons.security_rounded,
                 size: 200,
-                color: AppColors.white.withValues(alpha: 0.1),
+                color: AppColors.primary.withValues(alpha: 0.1),
               ),
             ),
             Positioned(
@@ -80,7 +79,7 @@ class PrivacyView extends GetView<PrivacyController> {
               child: Icon(
                 Icons.gpp_good_rounded,
                 size: 80,
-                color: AppColors.white.withValues(alpha: 0.8),
+                color: AppColors.primary.withValues(alpha: 0.8),
               ),
             ),
           ],

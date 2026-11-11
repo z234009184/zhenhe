@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../../app_session.dart';
+import '../../../services/capability/app_capability.dart';
 import '../../../routes/app_pages.dart';
 import '../../../services/vip_service.dart';
 import '../controllers/profile_controller.dart';
@@ -40,11 +41,14 @@ class ProfileView extends GetView<ProfileController> {
                 ? null
                 : '${wallet!.isVip ? "会员有效期至" : "会员已到期"} $expiry';
             final isVip = app.isVipUser.value;
-            final isReviewing = app.isReviewing.value;
+            final isReviewing = app.isReviewSurface;
+            final isGuest = app.supabase.client.auth.currentUser == null;
             final vipService = Get.isRegistered<VipService>()
                 ? Get.find<VipService>()
                 : null;
             final showVipCenterEntry = vipService?.showVipCenterEntry == true;
+            // 会员与充值属于可关闭业务面：审核面下不显示任何入口与状态。
+            final vipUiVisible = app.capabilityAllows(AppCapability.vip);
             final showVipProtectedFeatureEntry =
                 vipService?.showVipProtectedFeatureEntry == true || isVip;
 
@@ -98,8 +102,9 @@ class ProfileView extends GetView<ProfileController> {
                           vipStatusText: controller.vipStatusText,
                           onAvatarTap: controller.onTapAvatar,
                           onVipTap: controller.onJumpVip,
-                          showVipStatus: isVip || showVipCenterEntry,
-                          enableVipTap: showVipCenterEntry,
+                          showVipStatus:
+                              vipUiVisible && (isVip || showVipCenterEntry),
+                          enableVipTap: vipUiVisible && showVipCenterEntry,
                         ),
                       ),
                     ),
@@ -114,7 +119,8 @@ class ProfileView extends GetView<ProfileController> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  if (showVipCenterEntry || isVip) ...[
+                                  if (!isGuest &&
+                                      (showVipCenterEntry || isVip)) ...[
                                     ProfileCoinCard(
                                       balance: wallet?.coinBalance,
                                       vipStatusText: walletVipText,
@@ -124,7 +130,7 @@ class ProfileView extends GetView<ProfileController> {
                                     ),
                                     const SizedBox(height: 16),
                                   ],
-                                  if (!isReviewing) ...[
+                                  if (!isReviewing && !isGuest) ...[
                                     ProfileLibraryBento(
                                       continueCount:
                                           controller.unfinishedHistoryCount,
@@ -144,28 +150,38 @@ class ProfileView extends GetView<ProfileController> {
                                   ProfileServiceSections(
                                     primaryTitle: isReviewing ? '账户服务' : '常用服务',
                                     primaryItems: [
-                                      if (isReviewing)
+                                      if (isGuest)
+                                        ..._buildGuestServiceItems()
+                                      else if (isReviewing)
                                         ..._buildReviewServiceItems()
                                       else
                                         ..._buildPrimaryServiceItems(
                                           showVipProtectedFeatureEntry,
                                         ),
-                                      ProfileServiceItem(
-                                        icon: Icons.person_add_alt_1_rounded,
-                                        title: '邀请好友',
-                                        subtitle: '查看邀请码与邀请奖励',
-                                        color: AppColors.primary,
-                                        onTap: () => Get.toNamed(Routes.INVITE),
-                                      ),
-                                      ProfileServiceItem(
-                                        icon: Icons.grid_view_rounded,
-                                        title: '工具',
-                                        subtitle: '实用工具与效率助手',
-                                        color: AppColors.primary,
-                                        onTap: () => Get.toNamed(Routes.TOOL),
-                                      ),
+                                      if (!isGuest &&
+                                          app.capabilityAllows(
+                                            AppCapability.invite,
+                                          ))
+                                        ProfileServiceItem(
+                                          icon: Icons.person_add_alt_1_rounded,
+                                          title: '邀请好友',
+                                          subtitle: '查看邀请码与邀请奖励',
+                                          color: AppColors.primary,
+                                          onTap: () =>
+                                              Get.toNamed(Routes.INVITE),
+                                        ),
+                                      if (app.capabilityAllows(
+                                        AppCapability.tool,
+                                      ))
+                                        ProfileServiceItem(
+                                          icon: Icons.grid_view_rounded,
+                                          title: '工具',
+                                          subtitle: '实用工具与效率助手',
+                                          color: AppColors.primary,
+                                          onTap: () => Get.toNamed(Routes.TOOL),
+                                        ),
                                     ],
-                                    secondaryItems: isReviewing
+                                    secondaryItems: isReviewing || isGuest
                                         ? const []
                                         : _buildSecondaryServiceItems(),
                                   ),
@@ -290,6 +306,37 @@ class ProfileView extends GetView<ProfileController> {
     ];
   }
 
+  /// 游客可见项：审核面不强制登录即可使用播放器与工具。
+  List<ProfileServiceItem> _buildGuestServiceItems() {
+    return [
+      ProfileServiceItem(
+        icon: Icons.login_rounded,
+        title: '登录 / 注册',
+        subtitle: '登录后可同步收藏与观看记录',
+        color: AppColors.primary,
+        onTap: () => Get.toNamed(Routes.LOGIN),
+      ),
+      if (app.capabilityAllows(AppCapability.localPlayer))
+        ProfileServiceItem(
+          icon: Icons.play_circle_outline,
+          title: '播放器',
+          subtitle: '本机视频与网络链接播放',
+          color: AppColors.success,
+          onTap: () => Get.toNamed(Routes.ROOT),
+        ),
+      ProfileServiceItem(
+        icon: Icons.settings_rounded,
+        title: '设置',
+        subtitle: '隐私政策、用户协议与播放选项',
+        color: AppColors.secondary,
+        onTap: () {
+          HapticFeedback.lightImpact();
+          Get.toNamed(Routes.SETTING);
+        },
+      ),
+    ];
+  }
+
   List<ProfileServiceItem> _buildReviewServiceItems() {
     return [
       ProfileServiceItem(
@@ -310,6 +357,16 @@ class ProfileView extends GetView<ProfileController> {
         onTap: () {
           HapticFeedback.lightImpact();
           Get.toNamed(Routes.QRCODE);
+        },
+      ),
+      ProfileServiceItem(
+        icon: Icons.settings_rounded,
+        title: '设置',
+        subtitle: '隐私政策、用户协议与播放选项',
+        color: AppColors.secondary,
+        onTap: () {
+          HapticFeedback.lightImpact();
+          Get.toNamed(Routes.SETTING);
         },
       ),
       ProfileServiceItem(
