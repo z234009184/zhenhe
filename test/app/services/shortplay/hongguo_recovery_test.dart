@@ -155,7 +155,9 @@ void main() {
 
   test('缺少 H264 密钥时仍允许更高分辨率的完整 HEVC 候选', () async {
     final hevc = row()..['codec_type'] = 'hevc';
-    final adapter = Adapter((_) => nested(model(rows: [row(encrypt: null, size: 720), hevc])));
+    final adapter = Adapter(
+      (_) => nested(model(rows: [row(encrypt: null, size: 720), hevc])),
+    );
     final api = signer(adapter);
     addTearDown(api.dispose);
     final source = await api.fetchAppPlayUrl(vid, cancelToken: CancelToken());

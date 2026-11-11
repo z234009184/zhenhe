@@ -506,7 +506,7 @@ class HongguoSignedMedia {
     // 内联/补全模型不能因最佳档缺密钥而静默降档；交给受校验的 fallback。
     final matches = definition == null || definition.isEmpty
         ? requireEncryption
-              ? rows.where((row) => row.pixels == rows.first.pixels).toList()
+              ? rows.where((row) => row.pixels >= rows.first.pixels).toList()
               : rows
         : rows.where((row) => row.quality == definition).toList();
     if (matches.isEmpty) {
