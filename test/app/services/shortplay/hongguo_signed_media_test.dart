@@ -64,11 +64,16 @@ void main() {
 
   test('video_tab 无正文签名与上游固定向量逐字节一致', () {
     final expected = jsonDecode(hongguoVideoTabGoldenJson) as Map;
+    var byteDraw = 0;
     final signer = HongguoSignedMedia(
-      now: () => DateTime.fromMillisecondsSinceEpoch(1800000000000),
+      now: () => DateTime.fromMillisecondsSinceEpoch(1800000000123),
       processStarted: 1800000000000,
       processNonce: 'AQEBAQEBAQEBAQEBAQEBAQEB',
-      random: HongguoMediaRandom(random: _ReplayRandom(List.filled(7, .25))),
+      random: HongguoMediaRandom(
+        bytes: (_) => Uint8List.fromList(
+          byteDraw++ == 0 ? [29, 205, 9, 25] : [1, 2, 3, 4],
+        ),
+      ),
     );
     addTearDown(signer.dispose);
     final signed = signer.playbackRequest(
@@ -82,7 +87,7 @@ void main() {
     expect(signed.headers, expected['headers']);
   });
 
-  test('播放签名请求携带设备身份且只命中 hash branch 0', () {
+  test('播放签名绑定设备身份与最终时间，不混入旧签名族', () {
     final signer = HongguoSignedMedia();
     const identity = HongguoPlaybackIdentity('123456', '654321', 'cdid-x');
     const payload = '{"mixed_video_id_map":{"1004":["1"]}}';
@@ -94,8 +99,12 @@ void main() {
     expect(uri.queryParameters['cdid'], 'cdid-x');
     final khronos = int.parse(signed.headers['x-khronos']!);
     expect(uri.queryParameters['ts'], '$khronos');
-    expect(signed.headers['x-ss-req-ticket'], uri.queryParameters['_rticket']);
-    expect(HongguoMediaCodec.branchOf(signed.url, signed.body, khronos), 0);
+    expect(signed.headers['x-ss-req-ticket'], '${khronos * 1000}');
+    expect(base64.decode(signed.headers['x-argus']!).length, greaterThan(4));
+    expect(base64.decode(signed.headers['x-ladon']!).length, greaterThan(4));
+    for (final old in ['x-gorgon', 'x-medusa', 'x-helios']) {
+      expect(signed.headers, isNot(contains(old)));
+    }
     expect(signed.headers['User-Agent'], HongguoSignedMedia.playbackUserAgent);
     expect(signed.headers['x-tt-store-region'], 'cn');
     final alternate = signer.playbackRequest(payload, identity, videoId: '1');
@@ -127,7 +136,7 @@ void main() {
       calls = [];
       return _FakeAdapter((options) async {
         calls.add(options);
-        if (options.method == 'POST') {
+        if (options.uri.toString() != fallbackUrl) {
           return ResponseBody.fromString(
             jsonEncode({
               'Code': 0,
@@ -222,25 +231,15 @@ void main() {
       final adapter = _FakeAdapter((options) async {
         requests++;
         // 每次播放请求都必须带签名头，否则源站直接回空数据。
-        for (final header in const [
-          'x-gorgon',
-          'x-khronos',
-          'x-medusa',
-          'x-helios',
-          'x-argus',
-          'x-ladon',
-        ]) {
+        for (final header in const ['x-khronos', 'x-argus', 'x-ladon']) {
           expect(options.headers[header], isNotEmpty, reason: header);
         }
         if (requests == 1) {
           expect(options.uri.host, Uri.parse(HongguoMediaCodec.videoApi).host);
           return ResponseBody.fromString('', 200);
         }
-        expect(options.method, 'GET');
-        expect(
-          options.uri.path,
-          '/reading/bookapi/video_tab/multi_video_model/v1/',
-        );
+        expect(options.method, 'POST');
+        expect(options.uri.path, '/novel/player/multi_video_model/v1/');
         expect(options.headers['Connection'], 'close');
         expect(options.uri.queryParameters['device_id'], '789');
         return ResponseBody.fromString(
@@ -336,8 +335,11 @@ void main() {
       expect(source.codec, 'hevc');
       expect(source.keyHex, golden['derive']['key']);
       expect(source.definitions, ['1080p', '720p']);
-      expect(calls.first.method, 'POST');
-      expect(calls.first.uri.path, '/novel/player/multi_video_model/v1/');
+      expect(calls.first.method, 'GET');
+      expect(
+        calls.first.uri.path,
+        '/reading/bookapi/video_tab/multi_video_model/v1/',
+      );
       expect(calls.last.method, 'GET');
       expect(calls.last.uri.toString(), fallbackUrl);
       fixture.signer.dispose();

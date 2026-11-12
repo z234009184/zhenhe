@@ -10,7 +10,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart' as crypto;
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -20,6 +19,7 @@ import '../../../data/shortplay/shortplay_models.dart';
 import '../shortplay_api.dart';
 import 'hongguo_media_codec.dart';
 import 'hongguo_playback_device.dart';
+import 'hongguo_playback_signature.dart';
 
 /// 一次签名请求的 URL、头与请求体。
 class HongguoSignedRequest {
@@ -173,8 +173,7 @@ class HongguoSignedMedia {
 
   /// 组装带设备身份的 `multi_video_model/v1` 签名请求。
   ///
-  /// 移植自参考项目 `playbackRequest`：源站只认 hash branch 0 的签名，
-  /// 抖动 `_rticket` 最多 128 次直到命中 branch 0。
+  /// 551 签名绑定最终查询串、压缩正文和同一时间戳。
   HongguoSignedRequest playbackRequest(
     String payload,
     HongguoPlaybackIdentity identity, {
@@ -201,75 +200,45 @@ class HongguoSignedMedia {
     );
     final nowMs = _now().millisecondsSinceEpoch;
     final khronos = nowMs ~/ 1000;
-    String? query;
-    String? url;
-    var requestTicket = nowMs;
-    for (var offset = 0; offset < 128; offset++) {
-      requestTicket = nowMs + offset;
-      final candidate = HongguoMediaCodec.pythonUrlEncode({
-        ...device,
-        if (isTab) ...{
-          'video_id': videoId,
-          'video_id_type': '0',
-          'device_level': '1',
-          'need_all_video_definition': '1',
-          'need_mp4_align': '0',
-          'use_os_player': '0',
-          'video_platform': '1024',
-          'source': '0',
-          'from_video_id': '',
-        },
-        'ts': '$khronos',
-        '_rticket': '$requestTicket',
-      });
-      final candidateUrl = '$endpoint?$candidate';
-      if (HongguoMediaCodec.branchOf(candidateUrl, body, khronos) == 0) {
-        query = candidate;
-        url = candidateUrl;
-        break;
-      }
-    }
-    if (query == null || url == null) {
-      throw const ShortplayApiException('解析：无法生成播放请求签名');
-    }
+    final query = HongguoMediaCodec.pythonUrlEncode({
+      ...device,
+      if (isTab) ...{
+        'video_id': videoId,
+        'video_id_type': '0',
+        'device_level': '1',
+        'need_all_video_definition': '1',
+        'need_mp4_align': '0',
+        'use_os_player': '0',
+        'video_platform': '1024',
+        'source': '0',
+        'from_video_id': '',
+      },
+      'ts': '$khronos',
+      '_rticket': '$nowMs',
+    });
+    final url = '$endpoint?$query';
+    final signature = HongguoPlaybackSignature.sign(
+      query: query,
+      body: isTab ? null : body,
+      seconds: khronos,
+      randomField: ByteData.sublistView(
+        _random.bytes(4),
+      ).getInt32(0, Endian.little),
+      ladonRandom: _random.bytes(4),
+    );
     final headers = <String, String>{
       'User-Agent': playbackUserAgent.replaceFirst('74332', versionCode),
       'Accept': 'application/json; charset=utf-8,application/x-protobuf',
       if (!isTab) ...{
         'Content-Type': 'application/json; charset=UTF-8',
         'Content-Encoding': 'gzip',
-        'x-ss-stub': crypto.md5.convert(body).toString().toUpperCase(),
       } else
         'x-tt-request-tag': 't=0;n=0',
       'passport-sdk-version': isTab ? '50561' : '5051452',
       'x-ss-dp': HongguoMediaCodec.aid,
-      'x-ss-req-ticket': '$requestTicket',
       'sdk-version': '2',
       'x-xs-from-web': '0',
-      'x-khronos': '$khronos',
-      'x-gorgon': HongguoMediaCodec.xGorgon(
-        query,
-        body,
-        khronos,
-        (_random.nextDouble() * 65536).floor(),
-      ),
-      'x-ladon': base64.encode(_be32(khronos)),
-      'x-argus': base64.encode(_le32(khronos)),
-      'x-helios': HongguoMediaCodec.helios(
-        khronos,
-        (_random.nextDouble() * 0x100000000).floor(),
-      ),
-      'x-medusa': HongguoMediaCodec.buildMedusa(
-        url: url,
-        body: body,
-        khronos: khronos,
-        deviceId: identity.deviceId,
-        versionName: versionName,
-        nowMs: nowMs,
-        processNonce: _processNonce,
-        processStarted: _processStarted,
-        nextDouble: _random.nextDouble,
-      ),
+      ...signature,
       'x-tt-dt': '',
       'x-tt-store-region': 'cn',
       'x-tt-store-region-src': 'did',
@@ -352,11 +321,11 @@ class HongguoSignedMedia {
   ) async {
     Map<String, dynamic> response;
     for (var attempt = 0; ; attempt++) {
-      // 旧路径空响应后只尝试一次 video_tab，换主机重发旧路径无法恢复。
+      // 优先当前 video_tab；只有空包才允许一次旧 POST 恢复。
       final signed = playbackRequest(
         payload,
         identity,
-        videoId: attempt == 0 ? null : vid,
+        videoId: attempt == 0 ? vid : null,
       );
       try {
         response = await _requestJson(
@@ -379,15 +348,27 @@ class HongguoSignedMedia {
               rejected: identity,
               cancelToken: cancelToken,
             );
+          } on HongguoPlaybackRegistrationException catch (error) {
+            if (error.rejected) rethrow;
           } on ShortplayApiException {
-            // 非取消的注册失败仍保留原身份尝试 video_tab。
+            // 临时注册失败仍保留原身份，明确拒绝或取消则停止恢复。
           }
         }
-        if (deadline.difference(_now()).inMilliseconds < 500) {
+        if (deadline.difference(_now()).inMilliseconds < 1500) {
           throw const ShortplayApiException('解析：片源请求超时');
         }
         _checkCancel(cancelToken);
-        await Future<void>.delayed(const Duration(milliseconds: 300));
+        // 与上游一致限制恢复请求节奏；取消时立即退出并清理计时器。
+        final ready = Completer<void>();
+        final pause = Timer(const Duration(seconds: 1), ready.complete);
+        try {
+          await Future.any<void>([
+            ready.future,
+            cancelToken.whenCancel.then<void>((error) => throw error),
+          ]);
+        } finally {
+          pause.cancel();
+        }
         _checkCancel(cancelToken);
       }
     }
@@ -701,7 +682,14 @@ class HongguoSignedMedia {
       final status = response.statusCode ?? 0;
       if (const [301, 302, 303, 307, 308].contains(status)) {
         final location = response.headers.value('location');
-        if (method == 'POST' || location == null || location.isEmpty) {
+        // 播放签名与最终 URL 绑定，不能跟随跳转后转发旧签名。
+        final signed = headers.keys.any(
+          (key) => key.toLowerCase() == 'x-argus',
+        );
+        if (method == 'POST' ||
+            signed ||
+            location == null ||
+            location.isEmpty) {
           throw const ShortplayApiException('解析：接口发生不支持的跳转');
         }
         current = uri.resolve(location).toString();

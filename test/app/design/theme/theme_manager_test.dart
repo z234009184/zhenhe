@@ -132,7 +132,7 @@ void main() {
       ThemeManager.setAppearance(entry.key);
       final z = entry.value;
       expect(AppColors.primary, z.brand);
-      expect(AppColors.secondary, z.brand);
+      expect(AppColors.secondary, z.violet);
       expect(AppColors.background, z.bg);
       expect(AppColors.cardBackground, z.surface);
       expect(AppColors.surface, z.elevated);

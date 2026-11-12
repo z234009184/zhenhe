@@ -10,15 +10,11 @@ class ProfileCoinCard extends StatelessWidget {
     required this.balance,
     required this.vipStatusText,
     required this.onOpen,
-    required this.onRecharge,
-    required this.onExchange,
   });
 
   final int? balance;
   final String? vipStatusText;
   final VoidCallback onOpen;
-  final VoidCallback onRecharge;
-  final VoidCallback onExchange;
 
   @override
   Widget build(BuildContext context) {
@@ -40,18 +36,7 @@ class ProfileCoinCard extends StatelessWidget {
               Text(balance?.toString() ?? '--', style: ZhTypography.display(c)),
               Text(vipStatusText ?? '未开通会员', style: ZhTypography.callout(c)),
               const SizedBox(height: ZhSpace.lg),
-              Wrap(
-                spacing: ZhSpace.sm,
-                runSpacing: ZhSpace.sm,
-                children: [
-                  ZhButton(label: '充值', onPressed: onRecharge),
-                  ZhButton(
-                    label: '兑换会员',
-                    variant: ZhButtonVariant.secondary,
-                    onPressed: onExchange,
-                  ),
-                ],
-              ),
+              ZhButton(label: '成为 VIP', onPressed: onOpen),
             ],
           ),
         ),

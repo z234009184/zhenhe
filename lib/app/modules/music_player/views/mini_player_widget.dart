@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../design/colors/color_font.dart';
+import '../../../design/tokens/zh_colors.dart';
+import '../../../design/tokens/zh_metrics.dart';
 import '../controllers/music_browse_controller.dart';
 import '../controllers/music_player_controller.dart';
 import '../models/music_navigation.dart';
@@ -26,6 +28,7 @@ class _MiniPlayerWidgetState extends State<MiniPlayerWidget> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
+      final c = ZhColors.of(context);
       final track = controller.currentTrack;
       if (track == null) return const SizedBox.shrink();
 
@@ -45,27 +48,29 @@ class _MiniPlayerWidgetState extends State<MiniPlayerWidget> {
             child: AnimatedContainer(
               duration: MediaQuery.disableAnimationsOf(context)
                   ? Duration.zero
-                  : const Duration(milliseconds: 180),
+                  : ZhMotion.fast,
               margin: MusicLayout.isWide(context)
                   ? EdgeInsets.zero
                   : const EdgeInsets.fromLTRB(12, 4, 12, 6),
               decoration: BoxDecoration(
-                color: MusicVisuals.surface(context, alpha: 0.94),
-                borderRadius: BorderRadius.circular(22),
+                color: c.surface,
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    Color.alphaBlend(
+                      c.violet.withValues(alpha: 0.12),
+                      c.surface,
+                    ),
+                    c.surface,
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(ZhRadius.sheet),
                 border: Border.all(
                   color: _hovered
-                      ? AppColors.primary.withValues(alpha: 0.34)
-                      : AppColors.divider.withValues(alpha: 0.2),
+                      ? c.violet.withValues(alpha: 0.38)
+                      : c.violet.withValues(alpha: 0.18),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.mask.withValues(
-                      alpha: _hovered ? 0.15 : 0.09,
-                    ),
-                    blurRadius: _hovered ? 22 : 16,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -77,9 +82,9 @@ class _MiniPlayerWidgetState extends State<MiniPlayerWidget> {
                         MusicImageWidget(
                           url: track.cover,
                           source: track.source,
-                          width: 48,
-                          height: 48,
-                          borderRadius: 14,
+                          width: ZhSize.featureIcon,
+                          height: ZhSize.featureIcon,
+                          borderRadius: ZhRadius.card,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -91,7 +96,7 @@ class _MiniPlayerWidgetState extends State<MiniPlayerWidget> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTextStyle.bodyMedium.copyWith(
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -118,6 +123,10 @@ class _MiniPlayerWidgetState extends State<MiniPlayerWidget> {
                           ),
                         IconButton(
                           tooltip: controller.isPlaying ? '暂停' : '播放',
+                          style: IconButton.styleFrom(
+                            foregroundColor: c.violet,
+                            backgroundColor: c.violet.withValues(alpha: 0.14),
+                          ),
                           onPressed: controller.togglePlayPause,
                           icon: controller.isLoading
                               ? const SizedBox(
@@ -183,13 +192,15 @@ class _MiniProgressBar extends StatelessWidget {
                 alignment: Alignment.bottomCenter,
                 child: ClipRRect(
                   borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(22),
+                    bottom: Radius.circular(ZhRadius.sheet),
                   ),
                   child: LinearProgressIndicator(
                     minHeight: 3,
                     value: progress,
                     backgroundColor: AppColors.divider.withValues(alpha: 0.2),
-                    valueColor: AlwaysStoppedAnimation(AppColors.primary),
+                    valueColor: AlwaysStoppedAnimation(
+                      ZhColors.of(context).violet,
+                    ),
                   ),
                 ),
               ),

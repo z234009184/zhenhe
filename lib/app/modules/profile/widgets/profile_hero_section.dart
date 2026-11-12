@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../design/colors/app_colors.dart';
+import '../../../design/tokens/zh_colors.dart';
+import '../../../design/tokens/zh_metrics.dart';
 import 'profile_ambient_backdrop.dart';
 
 /// 沉浸式个人资料头部。
@@ -138,14 +140,7 @@ class _ProfileHeroContent extends StatelessWidget {
                   padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.primary,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.mask.withValues(alpha: 0.28),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
+                    color: ZhColors.of(context).amber,
                   ),
                   child: ClipOval(child: avatar),
                 ),
@@ -159,7 +154,7 @@ class _ProfileHeroContent extends StatelessWidget {
             color: Colors.transparent,
             child: InkWell(
               onTap: enableVipTap ? onVipTap : null,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(ZhRadius.sheet),
               hoverColor: primaryForeground.withValues(alpha: 0.06),
               focusColor: primaryForeground.withValues(alpha: 0.1),
               child: Padding(

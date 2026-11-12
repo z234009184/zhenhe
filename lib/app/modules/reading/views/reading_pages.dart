@@ -4,6 +4,11 @@ import 'package:get/get.dart';
 import '../../../common/ios26_dialog.dart';
 import '../../../data/reading/reading_library.dart';
 import '../../../design/colors/app_colors.dart';
+import '../../../design/components/zh_ambient_surface.dart';
+import '../../../design/components/zh_feature_header.dart';
+import '../../../design/tokens/zh_colors.dart';
+import '../../../design/tokens/zh_metrics.dart';
+import '../../../design/tokens/zh_typography.dart';
 import '../../../routes/app_pages.dart';
 import '../../../services/reading/reading_tts_service.dart';
 import '../controllers/reading_session.dart';
@@ -19,16 +24,16 @@ class ReadingHomeView extends GetView<ReadingSession> {
 
   /// 作为文音 Tab 的分段时为一级页面，不显示标题栏与返回按钮。
   final bool embedded;
+
   @override
   Widget build(BuildContext context) => ReadingShell(
     title: '阅读',
-    bookStyle: true,
     showNavigationBar: !embedded,
     child: Obx(() {
       final s = controller;
-      final colors = ReadingColors.of(context);
+      final c = ZhColors.of(context);
       if (s.loading.value) {
-        return const Center(child: CircularProgressIndicator());
+        return Center(child: CircularProgressIndicator(color: c.teal));
       }
       final recent = s.recent;
       final shelf = s.shelf;
@@ -39,82 +44,92 @@ class ReadingHomeView extends GetView<ReadingSession> {
           : null;
       return Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 980),
+          constraints: const BoxConstraints(maxWidth: ZhSize.contentMaxWidth),
           child: CustomScrollView(
+            key: const PageStorageKey('reading-home'),
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.fromLTRB(
+                  ZhSpace.lg,
+                  ZhSpace.md,
+                  ZhSpace.lg,
+                  ZhSpace.xl,
+                ),
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        '留一段时间，给下一页。',
-                        style: TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w600,
-                          color: colors.foreground,
+                      ZhFeatureHeader(
+                        title: '阅读时光',
+                        subtitle: '留一段时间，给下一页。',
+                        icon: Icons.auto_stories_rounded,
+                        accent: c.teal,
+                        compact: true,
+                        trailing: Wrap(
+                          spacing: ZhSpace.sm,
+                          runSpacing: ZhSpace.sm,
+                          children: [
+                            _ReadingHomeAction(
+                              label: '文字',
+                              icon: Icons.auto_stories_rounded,
+                              accent: c.teal,
+                              selected: true,
+                            ),
+                            _ReadingHomeAction(
+                              label: '漫画',
+                              icon: Icons.collections_bookmark_rounded,
+                              accent: c.blue,
+                              onPressed: () =>
+                                  Get.toNamed(Routes.READING_COMICS),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        '从上次停下的地方，继续你的故事。',
-                        style: TextStyle(fontSize: 14, color: colors.secondary),
-                      ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: ZhSpace.lg),
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                        spacing: ZhSpace.sm,
+                        runSpacing: ZhSpace.sm,
                         children: [
-                          ReadingActionButton(
-                            label: '文字',
-                            icon: Icons.auto_stories_rounded,
-                            onPressed: null,
-                            primary: true,
-                          ),
-                          ReadingActionButton(
-                            label: '漫画',
-                            icon: Icons.collections_bookmark_rounded,
-                            onPressed: () => Get.toNamed(Routes.READING_COMICS),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 8,
-                        children: [
-                          ReadingActionButton(
-                            primary: true,
+                          _ReadingHomeAction(
+                            selected: true,
                             onPressed: () => Get.toNamed(Routes.READING_SEARCH),
                             icon: Icons.search_rounded,
                             label: '找一本书',
+                            accent: c.teal,
                           ),
-                          ReadingActionButton(
+                          _ReadingHomeAction(
                             onPressed: () =>
                                 Get.toNamed(Routes.READING_SOURCES),
                             icon: Icons.language_rounded,
                             label: '书源',
+                            accent: c.blue,
                           ),
-                          ReadingActionButton(
+                          _ReadingHomeAction(
                             onPressed: () =>
                                 Get.toNamed(Routes.READING_DOWNLOADS),
                             icon: Icons.download_rounded,
                             label: '离线下载',
+                            accent: c.amber,
                           ),
                         ],
                       ),
                       if (s.error.value.isNotEmpty)
-                        Text(
-                          s.error.value,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
+                        Padding(
+                          padding: const EdgeInsets.only(top: ZhSpace.md),
+                          child: Text(
+                            s.error.value,
+                            style: ZhTypography.callout(
+                              c,
+                            ).copyWith(color: c.error),
                           ),
                         ),
                       if (s.sourceError.value.isNotEmpty || s.sources.isEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(top: 12),
+                          padding: const EdgeInsets.only(top: ZhSpace.sm),
                           child: TextButton.icon(
+                            style: TextButton.styleFrom(
+                              foregroundColor: c.textSecondary,
+                            ),
                             onPressed: () =>
                                 Get.toNamed(Routes.READING_SOURCES),
                             icon: const Icon(Icons.info_outline),
@@ -122,15 +137,18 @@ class ReadingHomeView extends GetView<ReadingSession> {
                           ),
                         ),
                       if (speakingBook.isNotEmpty) ...[
-                        const SizedBox(height: 18),
+                        const SizedBox(height: ZhSpace.lg),
                         Material(
-                          color: colors.surface,
-                          borderRadius: BorderRadius.circular(20),
+                          color: Color.alphaBlend(
+                            c.teal.withValues(alpha: 0.07),
+                            c.surface,
+                          ),
+                          borderRadius: BorderRadius.circular(ZhRadius.sheet),
                           clipBehavior: Clip.antiAlias,
                           child: ListTile(
                             leading: Icon(
                               Icons.record_voice_over_rounded,
-                              color: AppColors.primary,
+                              color: c.teal,
                             ),
                             title: Text(
                               speakingBook,
@@ -172,34 +190,33 @@ class ReadingHomeView extends GetView<ReadingSession> {
                         ),
                       ],
                       if (recent != null) ...[
-                        const SizedBox(height: 28),
-                        const Text(
-                          '继续阅读',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        const SizedBox(height: ZhSpace.xl),
+                        _ReadingHomeHeading(
+                          title: '继续阅读',
+                          icon: Icons.bookmark_rounded,
+                          accent: c.teal,
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: ZhSpace.md),
                         Material(
-                          color: colors.surface,
-                          borderRadius: BorderRadius.circular(24),
-                          clipBehavior: Clip.antiAlias,
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(ZhRadius.hero),
                           child: InkWell(
+                            borderRadius: BorderRadius.circular(ZhRadius.hero),
                             onTap: () => Get.toNamed(
                               Routes.READING_READER,
                               arguments: recent.book.id,
                             ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(20),
+                            child: ZhAmbientSurface(
+                              accent: c.teal,
+                              padding: const EdgeInsets.all(ZhSpace.lg),
                               child: Row(
                                 children: [
                                   ReadingCover(
                                     recent.book,
-                                    width: 72,
-                                    height: 104,
+                                    width: ZhSize.featureArt,
+                                    height: ZhSize.featureArt + ZhSpace.xxl,
                                   ),
-                                  const SizedBox(width: 20),
+                                  const SizedBox(width: ZhSpace.lg),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment:
@@ -209,69 +226,62 @@ class ReadingHomeView extends GetView<ReadingSession> {
                                           recent.book.name,
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w600,
-                                            color: colors.foreground,
-                                          ),
+                                          style: ZhTypography.headline(c),
                                         ),
-                                        const SizedBox(height: 6),
+                                        const SizedBox(height: ZhSpace.sm),
                                         Text(
                                           recent.chapters
                                                   .firstWhereOrNull(
-                                                    (c) =>
-                                                        c.url ==
+                                                    (chapter) =>
+                                                        chapter.url ==
                                                         recent
                                                             .position
                                                             ?.chapterUrl,
                                                   )
                                                   ?.name ??
-                                              '从上次的位置继续',
-                                          maxLines: 1,
+                                              '已读进度',
+                                          maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 13,
-                                            color: colors.secondary,
-                                          ),
+                                          style: ZhTypography.callout(c),
                                         ),
-                                        const SizedBox(height: 16),
+                                        const SizedBox(height: ZhSpace.md),
                                         ClipRRect(
                                           borderRadius: BorderRadius.circular(
-                                            2,
+                                            ZhRadius.poster,
                                           ),
                                           child: LinearProgressIndicator(
-                                            minHeight: 3,
                                             value: recent.chapters.isEmpty
                                                 ? 0
                                                 : (recent.chapters.indexWhere(
-                                                            (c) =>
-                                                                c.url ==
+                                                            (chapter) =>
+                                                                chapter.url ==
                                                                 recent
                                                                     .position
                                                                     ?.chapterUrl,
                                                           ) +
                                                           1) /
                                                       recent.chapters.length,
-                                            color: AppColors.primary,
-                                            backgroundColor: colors.border,
+                                            color: c.teal,
+                                            backgroundColor: c.teal.withValues(
+                                              alpha: 0.14,
+                                            ),
                                           ),
                                         ),
-                                        const SizedBox(height: 8),
+                                        const SizedBox(height: ZhSpace.sm),
                                         Text(
                                           '继续阅读',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: colors.secondary,
-                                          ),
+                                          style: ZhTypography.caption(
+                                            c,
+                                          ).copyWith(color: c.teal),
                                         ),
                                       ],
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
+                                  const SizedBox(width: ZhSpace.sm),
                                   Icon(
                                     Icons.arrow_forward_rounded,
-                                    size: 20,
-                                    color: colors.foreground,
+                                    size: ZhSpace.xl,
+                                    color: c.teal,
                                   ),
                                 ],
                               ),
@@ -280,10 +290,10 @@ class ReadingHomeView extends GetView<ReadingSession> {
                         ),
                       ],
                       if (comicRecent != null) ...[
-                        const SizedBox(height: 14),
+                        const SizedBox(height: ZhSpace.md),
                         Material(
-                          color: colors.surface,
-                          borderRadius: BorderRadius.circular(24),
+                          color: c.surface,
+                          borderRadius: BorderRadius.circular(ZhRadius.sheet),
                           clipBehavior: Clip.antiAlias,
                           child: ListTile(
                             leading: ReadingCover(comicRecent.book),
@@ -295,7 +305,10 @@ class ReadingHomeView extends GetView<ReadingSession> {
                             subtitle: Text(
                               '继续漫画 · 第 ${comicRecent.position!.imageIndex + 1} 页',
                             ),
-                            trailing: const Icon(Icons.arrow_forward_rounded),
+                            trailing: Icon(
+                              Icons.arrow_forward_rounded,
+                              color: c.blue,
+                            ),
                             onTap: () => Get.toNamed(
                               Routes.READING_COMIC_READER,
                               arguments: comicRecent.book.id,
@@ -303,40 +316,73 @@ class ReadingHomeView extends GetView<ReadingSession> {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 28),
-                      Text(
-                        '我的书架 · ${shelf.length}',
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      const SizedBox(height: ZhSpace.xl),
+                      _ReadingHomeHeading(
+                        title: '我的书架 · ${shelf.length}',
+                        icon: Icons.library_books_rounded,
+                        accent: c.teal,
                       ),
                     ],
                   ),
                 ),
               ),
               if (shelf.isEmpty)
-                SliverToBoxAdapter(
-                  child: ReadingNotice(
-                    '书架还空着\n找到喜欢的书，把它留在这里。',
-                    label: '去找书',
-                    primaryAction: true,
-                    actionIcon: Icons.search_rounded,
-                    action: () => Get.toNamed(Routes.READING_SEARCH),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    ZhSpace.lg,
+                    0,
+                    ZhSpace.lg,
+                    ZhSpace.xxl,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: ZhAmbientSurface(
+                      accent: c.teal,
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.auto_stories_outlined,
+                            size: ZhSize.featureIcon,
+                            color: c.teal,
+                          ),
+                          const SizedBox(height: ZhSpace.md),
+                          Text('书架还空着', style: ZhTypography.headline(c)),
+                          const SizedBox(height: ZhSpace.sm),
+                          Text(
+                            '找到喜欢的书，把它留在这里。',
+                            style: ZhTypography.callout(c),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: ZhSpace.lg),
+                          _ReadingHomeAction(
+                            label: '去找书',
+                            icon: Icons.search_rounded,
+                            accent: c.teal,
+                            selected: true,
+                            onPressed: () => Get.toNamed(Routes.READING_SEARCH),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                padding: const EdgeInsets.fromLTRB(
+                  ZhSpace.lg,
+                  0,
+                  ZhSpace.lg,
+                  ZhSpace.xxl,
+                ),
                 sliver: SliverGrid.builder(
                   gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 210,
+                    maxCrossAxisExtent:
+                        ZhSize.featureArt * 2 + ZhSize.featureIcon,
                     mainAxisExtent:
                         275 +
                         28 *
                             (MediaQuery.textScalerOf(context).scale(1) - 1)
                                 .clamp(0, 3),
-                    mainAxisSpacing: 18,
-                    crossAxisSpacing: 18,
+                    mainAxisSpacing: ZhSpace.xl,
+                    crossAxisSpacing: ZhSpace.lg,
                   ),
                   itemCount: shelf.length,
                   itemBuilder: (context, index) {
@@ -345,7 +391,7 @@ class ReadingHomeView extends GetView<ReadingSession> {
                       button: true,
                       label: '打开 ${e.book.name}',
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(ZhRadius.card),
                         onTap: () => Get.toNamed(
                           Routes.READING_DETAIL,
                           arguments: e.book,
@@ -358,28 +404,27 @@ class ReadingHomeView extends GetView<ReadingSession> {
                                 width: double.infinity,
                                 child: ReadingCover(
                                   e.book,
-                                  width: 160,
-                                  height: 210,
+                                  width: ZhSize.featureArt * 2,
+                                  height:
+                                      ZhSize.featureArt * 2 +
+                                      ZhSize.featureIcon,
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: ZhSpace.md),
                             Text(
                               e.book.name,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: ZhTypography.body(
+                                c,
+                              ).copyWith(fontWeight: FontWeight.w600),
                             ),
                             Text(
                               e.book.author.isEmpty ? '作者未知' : e.book.author,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textSecondary,
-                              ),
+                              style: ZhTypography.caption(c),
                             ),
                           ],
                         ),
@@ -393,6 +438,84 @@ class ReadingHomeView extends GetView<ReadingSession> {
         ),
       );
     }),
+  );
+}
+
+class _ReadingHomeAction extends StatelessWidget {
+  const _ReadingHomeAction({
+    required this.label,
+    required this.icon,
+    required this.accent,
+    this.onPressed,
+    this.selected = false,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color accent;
+  final VoidCallback? onPressed;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ZhColors.of(context);
+    return Semantics(
+      selected: selected,
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(ZhSize.minTap, ZhSize.button),
+          padding: const EdgeInsets.symmetric(
+            horizontal: ZhSpace.lg,
+            vertical: ZhSpace.md,
+          ),
+          foregroundColor: accent,
+          disabledForegroundColor: accent,
+          backgroundColor: selected
+              ? accent.withValues(alpha: 0.14)
+              : c.surface,
+          disabledBackgroundColor: accent.withValues(alpha: 0.14),
+          side: BorderSide(
+            color: accent.withValues(alpha: selected ? 0.2 : 0.12),
+          ),
+          textStyle: ZhTypography.callout(
+            c,
+          ).copyWith(fontWeight: FontWeight.w600),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(ZhRadius.card),
+          ),
+          iconSize: ZhSpace.xl,
+        ),
+        onPressed: onPressed,
+        icon: Icon(icon),
+        label: Text(label),
+      ),
+    );
+  }
+}
+
+class _ReadingHomeHeading extends StatelessWidget {
+  const _ReadingHomeHeading({
+    required this.title,
+    required this.icon,
+    required this.accent,
+  });
+
+  final String title;
+  final IconData icon;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Row(
+      children: [
+        Icon(icon, color: accent, size: ZhSpace.xl),
+        const SizedBox(width: ZhSpace.sm),
+        Expanded(
+          child: Text(title, style: ZhTypography.title(ZhColors.of(context))),
+        ),
+      ],
+    ),
   );
 }
 

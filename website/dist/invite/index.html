@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://supabase.zhenhewenyin.top; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="description" content="接受好友邀请，注册帧盒文音账号，再下载 App 开始使用。">
+  <title>好友邀请 · 帧盒文音</title>
+  <link rel="icon" href="/assets/app-icon.png">
+  <link rel="stylesheet" href="/styles.css?v=20261111">
+  <link rel="stylesheet" href="./invite.css?v=20261111-1">
+  <script type="module" src="./page.js?v=20261111-1"></script>
+</head>
+<body class="invite-page">
+  <header class="invite-header"><a class="brand" href="/"><img src="/assets/app-icon.png" width="42" height="42" alt=""><span>帧盒文音<small>ZHENHE</small></span></a><a class="back-link" href="/">返回官网 ↗</a></header>
+  <main class="invite-layout">
+    <section class="invite-story" aria-labelledby="welcome-title">
+      <p class="eyebrow"><span class="live-dot"></span>好时光，一起分享</p>
+      <h1 id="welcome-title">朋友的邀请，<br><span class="accent">新的好时光。</span></h1>
+      <p class="invite-intro">在这里注册，邀请关系自动关联。<br>下载帧盒文音，用同一个账号继续。</p>
+      <ol class="invite-steps"><li><span>01</span><div>接受邀请<small>链接已带上好友的邀请码</small></div></li><li><span>02</span><div>创建账号<small>使用邮箱注册，自动关联邀请</small></div></li><li><span>03</span><div>下载 App<small>直接登录，无需重复注册</small></div></li></ol>
+      <p class="story-footnote">看见 · 听见 · 读见</p>
+    </section>
+    <section class="register-card" aria-labelledby="form-title">
+      <div id="editor">
+        <p class="eyebrow">从这里开始</p><h2 id="form-title">创建你的账号</h2><p class="card-intro">已有账号？<a href="/#download">下载 App 后直接登录 ↗</a></p>
+        <form id="register-form" method="post" novalidate>
+          <fieldset id="fields" disabled>
+            <div class="invite-code-box">
+              <label for="invite-code">好友邀请码 <span class="optional">选填</span></label>
+              <div class="code-row"><input id="invite-code" name="invite-code" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="invite-status invite-error"><button id="check-code" type="button" class="small-button">核对</button></div>
+              <p id="invite-status" class="hint" aria-live="polite">正在准备注册页面…</p>
+              <p id="invite-error" class="field-error" role="alert"></p>
+              <button id="clear-code" class="text-button" type="button">不使用邀请，直接注册</button>
+            </div>
+            <div class="form-field"><label for="email">邮箱</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="用于注册和登录的邮箱" required aria-describedby="email-error"><p class="field-error" id="email-error"></p></div>
+            <div class="form-field"><label for="password">密码</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="6" placeholder="至少 6 位，建议包含字母和数字" required aria-describedby="password-error"><p class="field-error" id="password-error"></p></div>
+            <div class="form-field"><label for="confirm-password">确认密码</label><input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" minlength="6" placeholder="再次输入密码" required aria-describedby="confirmPassword-error"><p class="field-error" id="confirmPassword-error"></p></div>
+            <label class="consent"><input id="consent" type="checkbox" required aria-describedby="consent-error"><span>我已阅读并同意<a href="https://legal.zhenhewenyin.top/" target="_blank" rel="noopener noreferrer">隐私政策</a>，使用邮箱创建账号。</span></label><p class="field-error" id="consent-error"></p>
+            <button type="submit" class="register-submit" id="submit-button">注册并接受邀请 <span aria-hidden="true">↗</span></button>
+          </fieldset>
+        </form>
+        <p id="form-message" class="field-error" role="alert"></p>
+        <p id="progress" class="hint" role="status"></p>
+        <noscript><p class="field-error">请启用 JavaScript 后注册，或到官网下载 App，在客户端填写好友的邀请码。</p><a href="/#download">去官网下载 App ↗</a></noscript>
+      </div>
+      <section id="result" hidden aria-labelledby="result-title">
+        <div class="result-mark" aria-hidden="true" id="result-mark">✓</div><p class="eyebrow">下一站 · 帧盒文音</p>
+        <h2 id="result-title" tabindex="-1"></h2><p id="result-message" class="result-message" role="status"></p>
+        <button id="retry-check" class="register-submit" type="button" hidden>重新核对关联</button>
+        <a class="register-submit download-button" href="https://zhenhewenyin.top/#download" id="download-app">去官网下载 App <span aria-hidden="true">↗</span></a>
+        <p class="hint">安装后使用刚才的邮箱和密码登录。<br>请勿再次注册；已关联的邀请无需重复填写。</p>
+        <p class="browser-hint">若微信等应用内无法下载，请在系统浏览器中打开官网。</p>
+      </section>
+    </section>
+  </main>
+  <footer class="invite-footer">© 2026 帧盒文音 <span>账号与客户端通用 · 邀请关系仅在注册时建立</span></footer>
+</body>
+</html>

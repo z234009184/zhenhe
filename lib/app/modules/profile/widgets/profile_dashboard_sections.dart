@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../design/colors/app_colors.dart';
+import '../../../design/tokens/zh_colors.dart';
+import '../../../design/tokens/zh_metrics.dart';
+import '../../../design/tokens/zh_typography.dart';
 
 class ProfileLibraryBento extends StatelessWidget {
   const ProfileLibraryBento({
@@ -26,76 +28,74 @@ class ProfileLibraryBento extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _EntryReveal(
-      delay: const Duration(milliseconds: 80),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _SectionTitle(
-            title: '我的片库',
-            trailing: isLoading
-                ? SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 1.8,
-                      color: AppColors.textSecondary,
-                    ),
-                  )
-                : null,
-          ),
-          const SizedBox(height: 11),
-          SizedBox(
-            height: 154,
-            child: Row(
+    final c = ZhColors.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionTitle(
+          title: '我的片库',
+          trailing: isLoading
+              ? SizedBox.square(
+                  dimension: ZhSpace.lg,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: c.amber,
+                    semanticsLabel: '正在更新片库',
+                  ),
+                )
+              : null,
+        ),
+        const SizedBox(height: ZhSpace.md),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final fontSize = ZhTypography.body(c).fontSize!;
+            final scale =
+                MediaQuery.textScalerOf(context).scale(fontSize) / fontSize;
+            final stacked = constraints.maxWidth / scale < ZhSize.button * 6;
+            final tiles = [
+              _LibraryTile(
+                icon: Icons.play_circle_fill_rounded,
+                title: '继续看',
+                value: '$continueCount',
+                subtitle: continueCount > 0 ? '等待续播' : '暂无待续内容',
+                color: c.blue,
+                onTap: onContinueTap,
+              ),
+              _LibraryTile(
+                icon: Icons.favorite_rounded,
+                title: '想看',
+                value: '$favoriteCount',
+                subtitle: favoriteCount > 0 ? '收藏影片' : '先收藏片单',
+                color: c.coral,
+                onTap: onFavoriteTap,
+              ),
+              _LibraryTile(
+                icon: Icons.downloading_rounded,
+                title: '离线',
+                value: '$downloadCount',
+                subtitle: activeDownloadCount > 0
+                    ? '$activeDownloadCount 个进行中'
+                    : '缓存任务',
+                color: c.teal,
+                onTap: onDownloadTap,
+              ),
+            ];
+            return Wrap(
+              spacing: ZhSpace.sm,
+              runSpacing: ZhSpace.sm,
               children: [
-                Expanded(
-                  flex: 11,
-                  child: _PrimaryLibraryTile(
-                    icon: Icons.play_circle_fill_rounded,
-                    title: '继续看',
-                    value: '$continueCount',
-                    subtitle: continueCount > 0 ? '还有内容等待续播' : '暂无待续内容',
-                    color: AppColors.primary,
-                    onTap: onContinueTap,
+                for (final tile in tiles)
+                  SizedBox(
+                    width: stacked
+                        ? constraints.maxWidth
+                        : (constraints.maxWidth - ZhSpace.sm * 2) / 3,
+                    child: tile,
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  flex: 10,
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: _CompactLibraryTile(
-                          icon: Icons.favorite_rounded,
-                          title: '想看',
-                          value: '$favoriteCount',
-                          subtitle: favoriteCount > 0 ? '收藏影片' : '先收藏片单',
-                          color: AppColors.error,
-                          onTap: onFavoriteTap,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Expanded(
-                        child: _CompactLibraryTile(
-                          icon: Icons.downloading_rounded,
-                          title: '离线',
-                          value: '$downloadCount',
-                          subtitle: activeDownloadCount > 0
-                              ? '$activeDownloadCount 个进行中'
-                              : '缓存任务',
-                          color: AppColors.success,
-                          onTap: onDownloadTap,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ],
-            ),
-          ),
-        ],
-      ),
+            );
+          },
+        ),
+      ],
     );
   }
 }
@@ -132,41 +132,46 @@ class ProfileServiceSections extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _EntryReveal(
-      delay: const Duration(milliseconds: 140),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _SectionTitle(title: primaryTitle),
-          const SizedBox(height: 11),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              return GridView.builder(
-                shrinkWrap: true,
-                primary: false,
-                padding: EdgeInsets.zero,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: primaryItems.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  mainAxisExtent: constraints.maxWidth < 360 ? 90 : 96,
-                ),
-                itemBuilder: (context, index) {
-                  return _ServiceGridTile(item: primaryItems[index]);
-                },
-              );
-            },
-          ),
-          if (secondaryItems.isNotEmpty) ...[
-            const SizedBox(height: 22),
-            _SectionTitle(title: secondaryTitle),
-            const SizedBox(height: 11),
-            _SecondaryServiceGroup(items: secondaryItems),
-          ],
+    final c = ZhColors.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionTitle(title: primaryTitle),
+        const SizedBox(height: ZhSpace.md),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final fontSize = ZhTypography.body(c).fontSize!;
+            final scale =
+                MediaQuery.textScalerOf(context).scale(fontSize) / fontSize;
+            final columns = constraints.maxWidth / scale < ZhSize.button * 6
+                ? 1
+                : 2;
+            final width =
+                (constraints.maxWidth - ZhSpace.md * (columns - 1)) / columns;
+            return Wrap(
+              spacing: ZhSpace.md,
+              runSpacing: ZhSpace.md,
+              children: [
+                for (final item in primaryItems)
+                  SizedBox(
+                    width: width,
+                    child: _ServiceTile(item: item),
+                  ),
+              ],
+            );
+          },
+        ),
+        if (secondaryItems.isNotEmpty) ...[
+          const SizedBox(height: ZhSpace.xl),
+          _SectionTitle(title: secondaryTitle),
+          const SizedBox(height: ZhSpace.md),
+          for (final item in secondaryItems)
+            Padding(
+              padding: const EdgeInsets.only(bottom: ZhSpace.sm),
+              child: _ServiceTile(item: item, compact: true),
+            ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -179,26 +184,18 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = ZhColors.of(context);
     return Row(
       children: [
-        Text(
-          title,
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.2,
-          ),
-        ),
-        const Spacer(),
-        if (trailing != null) trailing!,
+        Expanded(child: Text(title, style: ZhTypography.headline(c))),
+        if (trailing != null) ...[const SizedBox(width: ZhSpace.sm), trailing!],
       ],
     );
   }
 }
 
-class _PrimaryLibraryTile extends StatelessWidget {
-  const _PrimaryLibraryTile({
+class _LibraryTile extends StatelessWidget {
+  const _LibraryTile({
     required this.icon,
     required this.title,
     required this.value,
@@ -216,75 +213,39 @@ class _PrimaryLibraryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = ZhColors.of(context);
     return _InteractiveSurface(
       semanticLabel: '$title，$value，$subtitle',
+      accent: color,
       onTap: onTap,
-      borderRadius: 20,
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.22)),
-      ),
       child: Padding(
-        padding: const EdgeInsets.all(15),
+        padding: const EdgeInsets.all(ZhSpace.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 37,
-              height: 37,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(12),
+            Icon(icon, color: color, size: ZhSpace.xl),
+            const SizedBox(height: ZhSpace.md),
+            SizedBox(
+              height:
+                  MediaQuery.textScalerOf(
+                    context,
+                  ).scale(ZhTypography.display(c).fontSize!) *
+                  ZhTypography.display(c).height!,
+              width: double.infinity,
+              child: FittedBox(
+                alignment: Alignment.centerLeft,
+                fit: BoxFit.scaleDown,
+                child: Text(value, style: ZhTypography.display(c)),
               ),
-              child: Icon(icon, color: color, size: 21),
             ),
-            const Spacer(),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 5),
-                SizedBox(
-                  width: 58,
-                  height: 25,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.bottomRight,
-                    child: Text(
-                      value,
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 28,
-                        height: 0.9,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 7),
+            const SizedBox(height: ZhSpace.xs),
+            Text(title, style: ZhTypography.body(c)),
+            const SizedBox(height: ZhSpace.xs),
             Text(
               subtitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-              ),
+              style: ZhTypography.caption(c),
             ),
           ],
         ),
@@ -293,269 +254,68 @@ class _PrimaryLibraryTile extends StatelessWidget {
   }
 }
 
-class _CompactLibraryTile extends StatelessWidget {
-  const _CompactLibraryTile({
-    required this.icon,
-    required this.title,
-    required this.value,
-    required this.subtitle,
-    required this.color,
-    required this.onTap,
-  });
+class _ServiceTile extends StatelessWidget {
+  const _ServiceTile({required this.item, this.compact = false});
 
-  final IconData icon;
-  final String title;
-  final String value;
-  final String subtitle;
-  final Color color;
-  final VoidCallback onTap;
+  final ProfileServiceItem item;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    return _InteractiveSurface(
-      semanticLabel: '$title，$value，$subtitle',
-      onTap: onTap,
-      borderRadius: 17,
+    final c = ZhColors.of(context);
+    final icon = Container(
+      width: ZhSize.minTap,
+      height: ZhSize.minTap,
       decoration: BoxDecoration(
-        color: AppColors.cardBackground.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: color.withValues(alpha: 0.18)),
+        color: item.color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(ZhRadius.card),
       ),
+      child: Icon(item.icon, color: item.color, size: ZhSpace.xl),
+    );
+    final copy = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(item.title, style: ZhTypography.body(c)),
+        const SizedBox(height: ZhSpace.xs),
+        Text(item.subtitle, style: ZhTypography.caption(c)),
+      ],
+    );
+    return _InteractiveSurface(
+      semanticLabel: '${item.title}，${item.subtitle}',
+      accent: item.color,
+      subtle: compact,
+      onTap: item.onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: Icon(icon, color: color, size: 19),
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+        padding: const EdgeInsets.all(ZhSpace.lg),
+        child: compact
+            ? Row(
+                children: [
+                  icon,
+                  const SizedBox(width: ZhSpace.md),
+                  Expanded(child: copy),
+                  const SizedBox(width: ZhSpace.sm),
+                  Icon(Icons.chevron_right_rounded, color: c.textTertiary),
+                ],
+              )
+            : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 34,
-                        height: 18,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerRight,
-                          child: Text(
-                            value,
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 18,
-                              height: 1,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ),
+                      icon,
+                      Icon(
+                        Icons.north_east_rounded,
+                        color: item.color,
+                        size: ZhSpace.lg,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 10,
-                    ),
-                  ),
+                  const SizedBox(height: ZhSpace.md),
+                  copy,
                 ],
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ServiceGridTile extends StatelessWidget {
-  const _ServiceGridTile({required this.item});
-
-  final ProfileServiceItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    return _InteractiveSurface(
-      semanticLabel: '${item.title}，${item.subtitle}',
-      onTap: item.onTap,
-      borderRadius: 18,
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: item.color.withValues(alpha: 0.14)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            Container(
-              width: 39,
-              height: 39,
-              decoration: BoxDecoration(
-                color: AppColors.cardBackground,
-                borderRadius: BorderRadius.circular(13),
-              ),
-              child: Icon(item.icon, color: item.color, size: 21),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    item.subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 10,
-                      height: 1.2,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SecondaryServiceGroup extends StatelessWidget {
-  const _SecondaryServiceGroup({required this.items});
-
-  final List<ProfileServiceItem> items;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(
-          color: AppColors.textSecondary.withValues(alpha: 0.1),
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (var index = 0; index < items.length; index++) ...[
-            _SecondaryServiceRow(item: items[index]),
-            if (index != items.length - 1)
-              Divider(
-                height: 1,
-                indent: 58,
-                color: AppColors.divider.withValues(alpha: 0.65),
-              ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _SecondaryServiceRow extends StatelessWidget {
-  const _SecondaryServiceRow({required this.item});
-
-  final ProfileServiceItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: '${item.title}，${item.subtitle}',
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: item.onTap,
-          hoverColor: item.color.withValues(alpha: 0.05),
-          focusColor: item.color.withValues(alpha: 0.08),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: item.color.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Icon(item.icon, color: item.color, size: 18),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.title,
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        item.subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 10,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  color: AppColors.textSecondary.withValues(alpha: 0.6),
-                  size: 14,
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -565,70 +325,51 @@ class _InteractiveSurface extends StatelessWidget {
   const _InteractiveSurface({
     required this.semanticLabel,
     required this.onTap,
-    required this.borderRadius,
-    required this.decoration,
+    required this.accent,
     required this.child,
+    this.subtle = false,
   });
 
   final String semanticLabel;
   final VoidCallback onTap;
-  final double borderRadius;
-  final Decoration decoration;
+  final Color accent;
   final Widget child;
+  final bool subtle;
 
   @override
   Widget build(BuildContext context) {
+    final c = ZhColors.of(context);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(ZhRadius.sheet),
+      side: BorderSide(color: accent.withValues(alpha: subtle ? 0.12 : 0.2)),
+    );
     return Semantics(
       button: true,
       label: semanticLabel,
       child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(borderRadius),
+        color: c.surface,
+        shape: shape,
         clipBehavior: Clip.antiAlias,
         child: Ink(
-          decoration: decoration,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                accent.withValues(alpha: subtle ? 0.025 : 0.09),
+                accent.withValues(alpha: 0),
+              ],
+            ),
+          ),
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(borderRadius),
-            mouseCursor: SystemMouseCursors.click,
-            hoverColor: AppColors.white.withValues(alpha: 0.045),
-            focusColor: AppColors.primary.withValues(alpha: 0.08),
+            customBorder: shape,
+            hoverColor: accent.withValues(alpha: 0.06),
+            focusColor: accent.withValues(alpha: 0.12),
             child: child,
           ),
         ),
       ),
-    );
-  }
-}
-
-class _EntryReveal extends StatelessWidget {
-  const _EntryReveal({required this.delay, required this.child});
-
-  final Duration delay;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    return TweenAnimationBuilder<double>(
-      duration: reduceMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 520),
-      curve: Curves.easeOutCubic,
-      tween: Tween(begin: 0, end: 1),
-      child: child,
-      builder: (context, value, child) {
-        final delayedValue = reduceMotion
-            ? 1.0
-            : ((value - delay.inMilliseconds / 1000) * 1.25).clamp(0.0, 1.0);
-        return Opacity(
-          opacity: delayedValue,
-          child: Transform.translate(
-            offset: Offset(0, 10 * (1 - delayedValue)),
-            child: child,
-          ),
-        );
-      },
     );
   }
 }

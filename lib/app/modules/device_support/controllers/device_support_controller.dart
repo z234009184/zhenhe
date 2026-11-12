@@ -86,36 +86,6 @@ class DeviceSupportController extends GetxController
         ),
       ],
     ),
-    DeviceCategory(
-      title: '电视设备',
-      subtitle: '客厅娱乐，全家共享',
-      devices: [
-        DeviceInfo(
-          name: 'Android TV',
-          description: '安卓电视',
-          icon: Icons.tv_rounded,
-          iconColor: Colors.green,
-          features: ['1080P播放', '语音控制', '遥控器操作', 'Chromecast'],
-          minVersion: 'Android TV 8.0+',
-        ),
-        DeviceInfo(
-          name: 'Apple TV(开发中)',
-          description: '苹果电视',
-          icon: Icons.connected_tv_rounded,
-          iconColor: Colors.grey.shade800,
-          features: ['4K HDR+', 'Dolby Vision', 'AirPlay', 'Siri语音'],
-          minVersion: 'tvOS 14+',
-        ),
-        DeviceInfo(
-          name: '智能投影',
-          description: '投影设备',
-          icon: Icons.videocam_rounded,
-          iconColor: Colors.purple,
-          features: ['超大屏幕', '便携投屏', '自动对焦', '梯形校正'],
-          minVersion: '支持DLNA/AirPlay',
-        ),
-      ],
-    ),
   ];
 
   @override

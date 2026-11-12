@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:zhenhe/app/common/cached_network_image_widget.dart';
 import 'package:zhenhe/app/data/movie_info_entity.dart';
 import 'package:zhenhe/app/data/type_model.dart';
@@ -8,11 +9,13 @@ import 'package:zhenhe/app/services/vip_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
-import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../common/video_card.dart';
+import '../../../design/components/zh_button.dart';
+import '../../../design/tokens/zh_metrics.dart';
+import '../../../design/tokens/zh_typography.dart';
 import '../controllers/home_controller.dart';
 
 /// 优化的首页推荐页面
@@ -35,12 +38,21 @@ class OptimizedHomeRecommendView extends GetView<HomeController> {
     return CustomScrollView(
       slivers: [
         if (!useCompactVipBanner) _buildVipBannerSection(context),
-        const _SectionHeader(title: '热门剧集', subtitle: '精选口碑内容'),
-        _buildHotPlaySection(),
+        const _SectionHeader(
+          title: '热门剧集',
+          subtitle: '精选口碑内容',
+          icon: Icons.local_fire_department_rounded,
+        ),
+        _buildHotPlaySection(context),
         if (useCompactVipBanner) _buildVipBannerSection(context, compact: true),
-        const _SectionHeader(title: '年度榜单', subtitle: '豆瓣年度盘点'),
-        _buildAnnualBannerSection(),
-        _buildDiscoverSection(),
+        const _SectionHeader(
+          title: '年度榜单',
+          subtitle: '豆瓣年度盘点',
+          icon: Icons.auto_awesome_rounded,
+          annual: true,
+        ),
+        _buildAnnualBannerSection(context),
+        _buildDiscoverSection(context),
         const SliverToBoxAdapter(child: SizedBox(height: 10)),
       ],
     );
@@ -48,6 +60,7 @@ class OptimizedHomeRecommendView extends GetView<HomeController> {
 
   /// 构建 VIP 推广横幅（非 VIP 用户可见，可滚动）
   Widget _buildVipBannerSection(BuildContext context, {bool compact = false}) {
+    final c = ZhColors.of(context);
     return SliverToBoxAdapter(
       child: Obx(() {
         final vipService = Get.find<VipService>();
@@ -56,41 +69,49 @@ class OptimizedHomeRecommendView extends GetView<HomeController> {
         }
 
         return Padding(
-          padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+          padding: const EdgeInsets.fromLTRB(
+            ZhSpace.lg,
+            ZhSpace.md,
+            ZhSpace.lg,
+            0,
+          ),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(ZhRadius.sheet),
               onTap: () {
                 HapticFeedback.lightImpact();
                 Get.toNamed(Routes.VIP);
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
+                  horizontal: ZhSpace.md,
+                  vertical: ZhSpace.md,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.cardBackground,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.divider),
+                  color: Color.alphaBlend(
+                    c.coin.withValues(alpha: 0.08),
+                    c.surface,
+                  ),
+                  borderRadius: BorderRadius.circular(ZhRadius.sheet),
+                  border: Border.all(color: c.coin.withValues(alpha: 0.22)),
                 ),
                 child: Row(
                   children: [
                     Container(
-                      width: compact ? 28 : 30,
-                      height: compact ? 28 : 30,
+                      width: ZhSize.minTap,
+                      height: ZhSize.minTap,
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(8),
+                        color: c.coin.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(ZhRadius.card),
                       ),
                       child: Icon(
                         Icons.workspace_premium_rounded,
-                        color: ZhColors.of(context).onBrand,
-                        size: 18,
+                        color: c.coin,
+                        size: ZhSpace.xl,
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: ZhSpace.md),
                     Expanded(
                       child: compact
                           ? Text(
@@ -107,6 +128,8 @@ class OptimizedHomeRecommendView extends GetView<HomeController> {
                               children: [
                                 Text(
                                   'VIP 体验更省心',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                   style: AppTextStyle.bodyMedium.copyWith(
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.textPrimary,
@@ -114,7 +137,7 @@ class OptimizedHomeRecommendView extends GetView<HomeController> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  '智能选源、音乐模式、工具箱等体验优化',
+                                  '智能选源 · 音乐 · 专属工具',
                                   style: AppTextStyle.bodySmall.copyWith(
                                     color: AppColors.textSecondary,
                                   ),
@@ -125,22 +148,10 @@ class OptimizedHomeRecommendView extends GetView<HomeController> {
                             ),
                     ),
                     const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        compact ? '查看' : '开通',
-                        style: AppTextStyle.bodySmall.copyWith(
-                          color: ZhColors.of(context).onBrand,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: c.coin,
+                      size: ZhSpace.xl,
                     ),
                   ],
                 ),
@@ -153,19 +164,19 @@ class OptimizedHomeRecommendView extends GetView<HomeController> {
   }
 
   /// 构建年度榜单 Banner 区域
-  Widget _buildAnnualBannerSection() {
+  Widget _buildAnnualBannerSection(BuildContext context) {
     return SliverToBoxAdapter(
       child: SizedBox(
-        height: 82,
+        height: _HomeLayout.annualHeight(context),
         child: ListView.builder(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal: ZhSpace.lg),
           itemCount: _annualBannerItems.length,
           itemBuilder: (context, index) {
             final item = _annualBannerItems[index];
             return Padding(
               padding: EdgeInsets.only(
-                right: index < _annualBannerItems.length - 1 ? 10 : 0,
+                right: index < _annualBannerItems.length - 1 ? ZhSpace.md : 0,
               ),
               child: _AnnualBannerCard(item: item, isFeatured: index == 0),
             );
@@ -189,7 +200,7 @@ class OptimizedHomeRecommendView extends GetView<HomeController> {
   ];
 
   /// 构建热门播放区域
-  Widget _buildHotPlaySection() {
+  Widget _buildHotPlaySection(BuildContext context) {
     return SliverSafeArea(
       top: false,
       bottom: false,
@@ -197,11 +208,14 @@ class OptimizedHomeRecommendView extends GetView<HomeController> {
       right: false,
       sliver: SliverToBoxAdapter(
         child: SizedBox(
-          height: 270,
+          height: _HomeLayout.hotHeight(context),
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 5),
-            itemExtent: 250,
+            padding: const EdgeInsets.symmetric(horizontal: ZhSpace.lg),
+            itemExtent: math.min(
+              MediaQuery.sizeOf(context).width - ZhSpace.xxl,
+              ZhSize.featureArt * 4,
+            ),
             itemCount: controller.hotList.length,
             scrollCacheExtent: const ScrollCacheExtent.pixels(500),
             itemBuilder: (context, index) {
@@ -218,14 +232,18 @@ class OptimizedHomeRecommendView extends GetView<HomeController> {
   }
 
   /// 构建发现区域
-  Widget _buildDiscoverSection() {
+  Widget _buildDiscoverSection(BuildContext context) {
     return SliverSafeArea(
       top: false,
       bottom: true,
       left: false,
       right: false,
       sliver: SliverFixedExtentList(
-        itemExtent: 230,
+        itemExtent:
+            ZhSize.featureArt * 2 +
+            ZhSize.minTap +
+            ZhSpace.xxl +
+            MediaQuery.textScalerOf(context).scale(24),
         delegate: SliverChildBuilderDelegate((BuildContext context, int index) {
           final typeModel = controller.discoverList[index];
           return _DiscoverItemWidget(
@@ -334,43 +352,83 @@ class _HotItemContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = ZhColors.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5),
+      padding: const EdgeInsets.only(right: ZhSpace.md),
       child: ClipRRect(
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
+        borderRadius: BorderRadius.circular(ZhRadius.hero),
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (movieList.isNotEmpty)
-              CachedNetworkImageWidget(
-                movieList.first.cover,
-                fit: BoxFit.cover,
-              ),
+            CachedNetworkImageWidget(movieList.first.cover, fit: BoxFit.cover),
             const _GradientOverlay(),
             Padding(
-              padding: const EdgeInsets.all(10.0),
+              padding: const EdgeInsets.all(ZhSpace.md),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(typeModel.typeName, style: AppTextStyle.xiBodyLarge),
-                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: ZhSpace.md,
+                      vertical: ZhSpace.sm,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(ZhRadius.card),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.movie_filter_rounded,
+                          color: ZhColors.dark.brand,
+                          size: ZhSpace.lg,
+                        ),
+                        const SizedBox(width: ZhSpace.sm),
+                        Expanded(
+                          child: Text(
+                            typeModel.typeName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: ZhTypography.headline(ZhColors.dark),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: ZhSpace.sm),
                   Expanded(
                     child: ListView.builder(
                       padding: EdgeInsets.zero,
-                      itemCount: movieList.length > 3 ? 3 : movieList.length,
-                      itemExtent: 68,
+                      itemCount: math.min(movieList.length, 3),
+                      itemExtent: _HomeLayout.hotRowHeight(context),
                       physics: const NeverScrollableScrollPhysics(),
-                      itemBuilder: (context, index) {
-                        return _HotItemMovieCard(
-                          movie: movieList[index],
-                          controller: controller,
-                        );
-                      },
+                      itemBuilder: (context, index) => _HotItemMovieCard(
+                        movie: movieList[index],
+                        controller: controller,
+                      ),
                     ),
                   ),
-                  _MoreButton(
-                    onTap: () =>
-                        controller.onJumpHomeMore('tv', typeModel.typeName),
+                  Material(
+                    color: c.surface,
+                    borderRadius: BorderRadius.circular(ZhRadius.card),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(ZhRadius.card),
+                      onTap: () =>
+                          controller.onJumpHomeMore('tv', typeModel.typeName),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: ZhSize.minTap,
+                        ),
+                        child: Center(
+                          child: Text(
+                            '查看更多',
+                            style: ZhTypography.callout(
+                              c,
+                            ).copyWith(color: c.brand),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -382,108 +440,75 @@ class _HotItemContent extends StatelessWidget {
   }
 }
 
-/// 热门项目电影卡片
+/// 条目使用透明底面，海报遮罩上的文字统一使用亮色令牌。
 class _HotItemMovieCard extends StatelessWidget {
   final MovieInfoEntity movie;
   final HomeController controller;
-
   const _HotItemMovieCard({required this.movie, required this.controller});
 
   @override
   Widget build(BuildContext context) {
-    return FocusableActionDetector(
-      autofocus: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onTap: () => controller.onJumpSearch(movie.title),
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(3)),
-                child: CachedNetworkImageWidget(
-                  movie.cover,
-                  width: 45,
-                  height: 60,
+    final c = ZhColors.dark;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: ZhSpace.sm),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(ZhRadius.card),
+        child: InkWell(
+          onTap: () => controller.onJumpSearch(movie.title),
+          borderRadius: BorderRadius.circular(ZhRadius.card),
+          child: Padding(
+            padding: const EdgeInsets.all(ZhSpace.sm),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(ZhRadius.poster),
+                  child: CachedNetworkImageWidget(
+                    movie.cover,
+                    width: ZhSize.minTap,
+                    height: ZhSize.navBar,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Text(
-                      movie.title,
-                      softWrap: true,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyle.bodyMedium,
-                    ),
-                    _RatingWidget(rate: movie.rate),
-                  ],
+                const SizedBox(width: ZhSpace.md),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        movie.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: ZhTypography.body(
+                          c,
+                        ).copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: ZhSpace.xs),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.star_rounded,
+                            color: c.amber,
+                            size: ZhSpace.lg,
+                          ),
+                          const SizedBox(width: ZhSpace.xs),
+                          Expanded(
+                            child: Text(
+                              movie.rate ?? '--',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: ZhTypography.caption(
+                                c,
+                              ).copyWith(color: c.amber),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 评分组件
-class _RatingWidget extends StatelessWidget {
-  final String? rate;
-
-  const _RatingWidget({this.rate});
-
-  @override
-  Widget build(BuildContext context) {
-    final rating = (double.tryParse(rate ?? '0') ?? 10) * 0.5;
-
-    return Row(
-      children: [
-        RatingBarIndicator(
-          rating: rating,
-          itemBuilder: (context, i) =>
-              Icon(Icons.star, color: AppColors.warning),
-          itemCount: 5,
-          itemSize: 11.0,
-          direction: Axis.horizontal,
-        ),
-        const SizedBox(width: 3),
-        Flexible(
-          child: Text(
-            rate ?? '--',
-            style: AppTextStyle.labelSmall,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// 更多按钮
-class _MoreButton extends StatelessWidget {
-  final VoidCallback onTap;
-
-  const _MoreButton({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        alignment: Alignment.center,
-        child: Text(
-          '查看更多',
-          style: AppTextStyle.bodySmall.copyWith(
-            color: AppColors.textSecondary,
-            fontWeight: FontWeight.bold,
+              ],
+            ),
           ),
         ),
       ),
@@ -503,7 +528,13 @@ class _GradientOverlay extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Colors.transparent, ZhColors.of(context).scrim],
+            // 顶部和中部也承载片名与评分，保留基础遮罩以压暗高亮海报。
+            colors: [
+              ZhColors.of(context).scrim.withValues(alpha: 0.55),
+              ZhColors.of(context).scrim.withValues(alpha: 0.68),
+              ZhColors.of(context).scrim.withValues(alpha: 0.82),
+            ],
+            stops: const [0, 0.5, 1],
           ),
         ),
       ),
@@ -514,32 +545,49 @@ class _GradientOverlay extends StatelessWidget {
 class _SectionHeader extends StatelessWidget {
   final String title;
   final String subtitle;
-
-  const _SectionHeader({required this.title, required this.subtitle});
+  final IconData icon;
+  final bool annual;
+  const _SectionHeader({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    this.annual = false,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final c = ZhColors.of(context);
+    final accent = annual ? c.violet : c.brand;
     return SliverToBoxAdapter(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 18, 14, 8),
+        padding: const EdgeInsets.fromLTRB(
+          ZhSpace.lg,
+          ZhSpace.xl,
+          ZhSpace.lg,
+          ZhSpace.md,
+        ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: AppTextStyle.xiHeadlineSmall.copyWith(
-                fontWeight: FontWeight.w700,
+            Container(
+              padding: const EdgeInsets.all(ZhSpace.sm),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(ZhRadius.card),
               ),
+              child: Icon(icon, color: accent, size: ZhSpace.xl),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: ZhSpace.md),
             Expanded(
-              child: Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.bodySmall.copyWith(
-                  color: AppColors.textTertiary,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(title, style: ZhTypography.title(c)),
+                  ),
+                  Text(subtitle, style: ZhTypography.caption(c)),
+                ],
               ),
             ),
           ],
@@ -547,6 +595,29 @@ class _SectionHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class _HomeLayout {
+  static double hotRowHeight(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    return math.max(
+      ZhSize.navBar + ZhSpace.xl,
+      scaler.scale(15) * 1.5 + scaler.scale(12) * 1.5 + ZhSpace.xl + ZhSpace.xs,
+    );
+  }
+
+  static double hotHeight(BuildContext context) =>
+      hotRowHeight(context) * 3 +
+      MediaQuery.textScalerOf(context).scale(17) * 1.3 +
+      ZhSpace.lg +
+      ZhSize.minTap +
+      ZhSpace.xxl;
+
+  static double annualHeight(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(28) * 1.3 +
+      MediaQuery.textScalerOf(context).scale(13) * 1.5 +
+      ZhSpace.xxl +
+      ZhSpace.md;
 }
 
 /// 热门项目骨架屏
@@ -739,54 +810,55 @@ class _DiscoverItemContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = ZhColors.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
+        color: c.surface,
+        borderRadius: BorderRadius.circular(ZhRadius.sheet),
+        border: Border.all(color: c.divider),
       ),
-      margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-      padding: const EdgeInsets.all(10),
+      margin: const EdgeInsets.fromLTRB(ZhSpace.lg, ZhSpace.lg, ZhSpace.lg, 0),
+      padding: const EdgeInsets.all(ZhSpace.md),
       child: Column(
         children: [
           Row(
             children: [
+              Icon(
+                Icons.local_movies_outlined,
+                color: c.blue,
+                size: ZhSpace.lg,
+              ),
+              const SizedBox(width: ZhSpace.sm),
               Expanded(
                 child: Text(
                   typeModel.typeName,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.xiBodyLarge,
+                  style: ZhTypography.headline(c),
                 ),
               ),
-              GestureDetector(
-                onTap: () {
+              ZhButton(
+                label: '更多',
+                variant: ZhButtonVariant.text,
+                onPressed: () {
                   controller.onJumpHomeMore('movie', typeModel.typeName);
                 },
-                child: Text('更多', style: AppTextStyle.bodySmall),
-              ),
-              Icon(
-                Icons.arrow_forward_ios,
-                color: AppColors.textSecondary,
-                size: 12,
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: ZhSpace.sm),
           Expanded(
             child: ListView.builder(
               itemBuilder: (ctx, index) {
                 final movie = movieList[index];
-                return GestureDetector(
-                  onTap: () {},
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
-                    child: AspectRatio(
-                      aspectRatio: 250 / 400,
-                      child: VideoCard(
-                        imgUrl: movie.cover,
-                        updateText: '评分:${movie.rate ?? '-'}',
-                        title: movie.title,
-                      ),
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: ZhSpace.xs),
+                  child: AspectRatio(
+                    aspectRatio: 250 / 400,
+                    child: VideoCard(
+                      imgUrl: movie.cover,
+                      updateText: '评分:${movie.rate ?? '-'}',
+                      title: movie.title,
                     ),
                   ),
                 );
@@ -923,16 +995,13 @@ class _AnnualBannerCardState extends State<_AnnualBannerCard>
 
   @override
   Widget build(BuildContext context) {
-    final colors = ZhColors.of(context);
-    final textColor = colors.textPrimary;
-    final subTextColor = colors.textSecondary;
-    final decorColor = colors.divider;
-
+    final c = ZhColors.of(context);
+    final accents = [c.violet, c.blue, c.teal, c.coral, c.amber];
+    final accent = accents[widget.item.colorIndex % accents.length];
     return AnimatedBuilder(
       animation: _scaleAnimation,
-      builder: (context, child) {
-        return Transform.scale(scale: _scaleAnimation.value, child: child);
-      },
+      builder: (context, child) =>
+          Transform.scale(scale: _scaleAnimation.value, child: child),
       child: Semantics(
         button: true,
         label: widget.item.title,
@@ -942,92 +1011,49 @@ class _AnnualBannerCardState extends State<_AnnualBannerCard>
           onTapCancel: _onTapCancel,
           onTap: _onTap,
           child: Container(
-            width: widget.isFeatured ? 300 : 154,
-            height: 82,
+            width: widget.isFeatured
+                ? ZhSize.featureArt * 3 + ZhSpace.lg
+                : ZhSize.featureArt * 2 + ZhSpace.xxl,
+            padding: const EdgeInsets.all(ZhSpace.lg),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: decorColor),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.alphaBlend(accent.withValues(alpha: 0.18), c.surface),
+                  c.surface,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(ZhRadius.sheet),
+              border: Border.all(color: accent.withValues(alpha: 0.22)),
             ),
-            child: Stack(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // 装饰元素
-                Positioned(
-                  right: -20,
-                  top: -20,
-                  child: Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: decorColor,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 20,
-                  bottom: -30,
-                  child: Container(
-                    width: 60,
-                    height: 60,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: decorColor,
-                    ),
-                  ),
-                ),
-                // 主要内容
-                Padding(
-                  padding: EdgeInsets.all(widget.isFeatured ? 16 : 12),
-                  child: Row(
-                    children: [
-                      // 年份
-                      Text(
-                        widget.item.year.toString(),
-                        style: TextStyle(
-                          fontSize: widget.isFeatured ? 36 : 28,
-                          fontWeight: FontWeight.bold,
-                          color: textColor,
-                          height: 1,
-                        ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${widget.item.year}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: ZhTypography.display(c).copyWith(color: accent),
                       ),
-                      SizedBox(width: widget.isFeatured ? 12 : 8),
-                      // 文字内容
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              widget.isFeatured ? '年度电影榜单' : '年度榜单',
-                              style: TextStyle(
-                                fontSize: widget.isFeatured ? 18 : 13,
-                                fontWeight: FontWeight.w600,
-                                color: textColor,
-                              ),
-                            ),
-                            if (widget.isFeatured) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                '豆瓣年度盘点',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: subTextColor,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      // 箭头图标
-                      if (widget.isFeatured)
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: subTextColor,
-                          size: 16,
-                        ),
-                    ],
-                  ),
+                    ),
+                    Icon(
+                      Icons.north_east_rounded,
+                      color: accent,
+                      size: ZhSpace.lg,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: ZhSpace.sm),
+                Text(
+                  widget.isFeatured ? '年度电影榜单' : '年度榜单',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ZhTypography.callout(c),
                 ),
               ],
             ),

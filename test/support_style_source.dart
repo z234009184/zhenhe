@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// 阶段 4 样式源码检查：视图不再写死颜色、玻璃组件；渐变只允许 scrim 压暗或品牌色渐变。
+/// 阶段 4 样式源码检查：视图不再写死颜色、玻璃组件；渐变只允许 scrim 压暗或已校准的设计令牌。
 const _forbidden = ['Color(0x', 'withOpacity(', 'LiquidGlass', 'GlassButton'];
 
 // 前面不能紧跟字母，避免把 AppColors / ZhColors 误判为 Material 颜色。
@@ -37,9 +37,18 @@ void expectStyleClean(List<String> paths) {
         (match.start + 400).clamp(0, source.length),
       );
       expect(
-        window.contains('scrim') || window.contains('brand'),
+        [
+          'scrim',
+          'brand',
+          'coral',
+          'blue',
+          'violet',
+          'teal',
+          'amber',
+          'accent',
+        ].any(window.contains),
         isTrue,
-        reason: '${file.path} 的渐变须使用 ZhColors.scrim 或 brand',
+        reason: '${file.path} 的渐变须使用 ZhColors 的设计令牌',
       );
     }
   }

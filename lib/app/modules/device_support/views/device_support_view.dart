@@ -507,8 +507,6 @@ class DeviceSupportView extends GetView<DeviceSupportController> {
         return Icons.smartphone_rounded;
       case 1:
         return Icons.computer_rounded;
-      case 2:
-        return Icons.tv_rounded;
       default:
         return Icons.devices_rounded;
     }

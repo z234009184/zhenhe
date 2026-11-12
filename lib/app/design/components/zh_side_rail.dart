@@ -53,7 +53,8 @@ class ZhSideRail extends StatelessWidget {
     final c = ZhColors.of(context);
     final item = items[index];
     final selected = index == currentIndex;
-    final color = selected ? c.brand : c.textTertiary;
+    final accent = item.accent ?? c.brand;
+    final color = selected ? accent : c.textTertiary;
     return Tooltip(
       message: item.label,
       excludeFromSemantics: true,
@@ -75,7 +76,21 @@ class ZhSideRail extends StatelessWidget {
               minWidth: ZhSize.minTap,
               minHeight: ZhSize.minTap,
             ),
-            child: Padding(
+            child: AnimatedContainer(
+              duration: ZhMotion.fast,
+              width: extended ? ZhSize.expandedRail : null,
+              margin: const EdgeInsets.symmetric(vertical: ZhSpace.xs),
+              decoration: BoxDecoration(
+                color: selected
+                    ? accent.withValues(alpha: 0.12)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(ZhRadius.card),
+                border: Border.all(
+                  color: selected
+                      ? accent.withValues(alpha: 0.2)
+                      : Colors.transparent,
+                ),
+              ),
               padding: const EdgeInsets.all(ZhSpace.md),
               child: ExcludeSemantics(
                 child: Row(
@@ -88,9 +103,16 @@ class ZhSideRail extends StatelessWidget {
                     ),
                     if (extended) ...[
                       const SizedBox(width: ZhSpace.md),
-                      Text(
-                        item.label,
-                        style: ZhTypography.body(c).copyWith(color: color),
+                      Flexible(
+                        child: Text(
+                          item.label,
+                          style: ZhTypography.body(c).copyWith(
+                            color: color,
+                            fontWeight: selected
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
+                        ),
                       ),
                     ],
                   ],

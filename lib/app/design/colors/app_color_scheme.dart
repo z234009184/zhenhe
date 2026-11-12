@@ -43,7 +43,7 @@ class AppColorScheme {
     return AppColorScheme(
       primary: colors.brand,
       onPrimary: colors.onBrand,
-      secondary: colors.brand,
+      secondary: colors.violet,
       surface: colors.elevated,
       background: colors.bg,
       cardBackground: colors.surface,

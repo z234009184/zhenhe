@@ -35,6 +35,7 @@ class InviteView extends GetView<InviteController> {
               final hasMore = controller.hasMore.value;
               final records = controller.invitees.toList();
               final code = wallet?.inviteCode ?? '';
+              final canShareLink = controller.inviteLink != null;
               if (controller.loading.value) return const ZhLoading();
               return ListView(
                 controller: controller.scrollController,
@@ -47,19 +48,29 @@ class InviteView extends GetView<InviteController> {
                     style: ZhTypography.display(c),
                   ),
                   const SizedBox(height: ZhSpace.lg),
+                  Text(
+                    '分享邀请链接，好友在网页注册即可自动关联，再下载 App 登录。',
+                    style: ZhTypography.body(c),
+                  ),
+                  const SizedBox(height: ZhSpace.lg),
                   Wrap(
                     spacing: ZhSpace.sm,
                     runSpacing: ZhSpace.sm,
                     children: [
                       ZhButton(
+                        label: '复制邀请链接',
+                        onPressed: canShareLink ? controller.copyLink : null,
+                      ),
+                      ZhButton(
                         label: '复制邀请码',
+                        variant: ZhButtonVariant.secondary,
                         onPressed: code.isEmpty ? null : controller.copyCode,
                       ),
                       Builder(
                         builder: (context) => ZhButton(
-                          label: '分享',
+                          label: '分享邀请链接',
                           variant: ZhButtonVariant.secondary,
-                          onPressed: code.isEmpty
+                          onPressed: !canShareLink
                               ? null
                               : () {
                                   final box =
@@ -89,7 +100,7 @@ class InviteView extends GetView<InviteController> {
                   if (settings != null)
                     Text(
                       settings.inviteRewardRate > 0
-                          ? '好友注册时填写你的邀请码，首次充值后你可获得其充值金币的 ${settings.ratePercentText}，单次最多 ${settings.inviteRewardCap} 金币'
+                          ? '好友通过邀请链接注册并关联，首次充值后你可获得其充值金币的 ${settings.ratePercentText}，单次最多 ${settings.inviteRewardCap} 金币'
                           : '邀请奖励暂未开启',
                       style: ZhTypography.body(c),
                     ),

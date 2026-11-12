@@ -13,6 +13,7 @@ import 'package:zhenhe/app/modules/live/controllers/live_controller.dart';
 import 'package:zhenhe/app/modules/profile/controllers/profile_controller.dart';
 import 'package:zhenhe/app/modules/root/controllers/root_controller.dart';
 import 'package:zhenhe/app/routes/app_pages.dart';
+import 'package:zhenhe/app/services/capability/capability_service.dart';
 import 'package:zhenhe/app_session.dart';
 
 void main() {
@@ -63,6 +64,8 @@ void main() {
 
   for (final entry in ['官网', '赞助', '分享']) {
     testWidgets('$entry 空地址提示暂未开放且不跳转', (tester) async {
+      // 邀请功能关闭时仍保留普通官网分享的空地址提示。
+      Get.put(CapabilityService());
       final controller = ProfileController();
       await tester.pumpWidget(
         GetMaterialApp(

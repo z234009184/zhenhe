@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../design/colors/color_font.dart';
+import '../../../design/components/zh_ambient_surface.dart';
+import '../../../design/tokens/zh_metrics.dart';
+import '../../../design/tokens/zh_typography.dart';
 import '../../../design/tokens/zh_colors.dart';
 import '../controllers/music_browse_controller.dart';
 import '../controllers/music_player_controller.dart';
@@ -34,42 +37,35 @@ class MusicDiscoverView extends GetView<MusicBrowseController> {
           slivers: [
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
-                wide ? 28 : 16,
+                wide ? ZhSpace.pageWide : ZhSpace.pagePhone,
                 18,
-                wide ? 28 : 16,
+                wide ? ZhSpace.pageWide : ZhSpace.pagePhone,
                 0,
               ),
               sliver: SliverToBoxAdapter(child: _buildHero(context)),
             ),
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
-                wide ? 28 : 16,
+                wide ? ZhSpace.pageWide : ZhSpace.pagePhone,
                 18,
-                wide ? 28 : 16,
+                wide ? ZhSpace.pageWide : ZhSpace.pagePhone,
                 0,
               ),
               sliver: SliverToBoxAdapter(child: _buildQuickActions(context)),
             ),
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
-                wide ? 28 : 16,
+                wide ? ZhSpace.pageWide : ZhSpace.pagePhone,
                 28,
-                wide ? 28 : 16,
+                wide ? ZhSpace.pageWide : ZhSpace.pagePhone,
                 12,
               ),
               sliver: SliverToBoxAdapter(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text('正在流行', style: AppTextStyle.headlineLarge),
-                    ),
-                    Text(
-                      '四大地区榜单',
-                      style: AppTextStyle.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
+                child: _MusicSectionHeading(
+                  title: '正在流行',
+                  subtitle: '从榜单发现新的心动',
+                  icon: CupertinoIcons.chart_bar_alt_fill,
+                  accent: ZhColors.of(context).coral,
                 ),
               ),
             ),
@@ -130,144 +126,178 @@ class MusicDiscoverView extends GetView<MusicBrowseController> {
   }
 
   Widget _buildHero(BuildContext context) {
+    final c = ZhColors.of(context);
     return Obx(() {
       final current = player.currentTrack;
       final recent = controller.playHistory.firstOrNull;
       final track = current ?? recent;
       final isCurrent = current != null;
 
-      return MusicGlassSurface(
-        padding: EdgeInsets.all(MusicLayout.isWide(context) ? 24 : 18),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final horizontal = constraints.maxWidth >= 620;
-            final cover = MusicImageWidget(
-              url: track?.cover,
-              source: track?.source,
-              width: horizontal ? 150 : 104,
-              height: horizontal ? 150 : 104,
-              borderRadius: horizontal ? 28 : 22,
-            );
-            final details = Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  isCurrent ? 'NOW PLAYING' : 'ZHENHE MUSIC',
-                  style: AppTextStyle.labelSmall.copyWith(
-                    color: AppColors.primary,
-                    letterSpacing: 1.4,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  track?.title ?? '让音乐接管这一刻',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.displaySmall.copyWith(
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  track?.artist ?? '从真实榜单、收藏和你的歌单中开始播放',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                FilledButton.icon(
-                  onPressed: track == null
-                      ? controller.openSearch
-                      : () async {
-                          if (isCurrent) {
-                            player.openFullPlayer();
-                          } else {
-                            await player.playCollection(
-                              MusicCollectionKind.history,
-                              controller.playHistory,
-                              0,
-                            );
-                            player.openFullPlayer();
-                          }
-                        },
-                  icon: Icon(
-                    track == null
-                        ? CupertinoIcons.search
-                        : CupertinoIcons.play_fill,
-                  ),
-                  label: Text(
-                    track == null
-                        ? '搜索音乐'
-                        : isCurrent
-                        ? '打开播放器'
-                        : '继续聆听',
-                  ),
-                ),
-              ],
-            );
-
-            if (horizontal) {
-              return Row(
-                children: [
-                  cover,
-                  const SizedBox(width: 24),
-                  Expanded(child: details),
-                ],
-              );
-            }
-            return Row(
+      return ZhAmbientSurface(
+        accent: c.violet,
+        secondaryAccent: c.blue,
+        padding: const EdgeInsets.all(ZhSpace.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                cover,
-                const SizedBox(width: 16),
-                Expanded(child: details),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isCurrent ? '正在聆听' : '留一段时间，给音乐',
+                        style: ZhTypography.caption(c).copyWith(
+                          color: c.violet,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: ZhSpace.sm),
+                      Text(
+                        track?.title ?? '发现喜欢的声音',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: ZhTypography.title(c),
+                      ),
+                      const SizedBox(height: ZhSpace.sm),
+                      Text(
+                        track?.artist ?? '从榜单出发，把心动收进歌单。',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: ZhTypography.callout(c),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: ZhSpace.lg),
+                if (track != null)
+                  MusicImageWidget(
+                    url: track.cover,
+                    source: track.source,
+                    width: ZhSize.featureArt,
+                    height: ZhSize.featureArt,
+                    borderRadius: ZhRadius.sheet,
+                  )
+                else
+                  Container(
+                    width: ZhSize.featureArt,
+                    height: ZhSize.featureArt,
+                    decoration: BoxDecoration(
+                      color: c.violet.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(ZhRadius.hero),
+                      border: Border.all(
+                        color: c.violet.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: Icon(
+                      CupertinoIcons.music_note_2,
+                      size: ZhSize.featureIcon,
+                      color: c.violet,
+                    ),
+                  ),
               ],
-            );
-          },
+            ),
+            const SizedBox(height: ZhSpace.lg),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: c.violet.withValues(alpha: 0.14),
+                foregroundColor: c.violet,
+                minimumSize: const Size(ZhSize.minTap, ZhSize.button),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: ZhSpace.lg,
+                  vertical: ZhSpace.md,
+                ),
+                textStyle: ZhTypography.callout(
+                  c,
+                ).copyWith(fontWeight: FontWeight.w600),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(ZhRadius.card),
+                ),
+              ),
+              onPressed: track == null
+                  ? controller.openSearch
+                  : () async {
+                      if (isCurrent) {
+                        player.openFullPlayer();
+                      } else {
+                        await player.playCollection(
+                          MusicCollectionKind.history,
+                          controller.playHistory,
+                          0,
+                        );
+                        player.openFullPlayer();
+                      }
+                    },
+              icon: Icon(
+                track == null
+                    ? CupertinoIcons.search
+                    : CupertinoIcons.play_fill,
+              ),
+              label: Text(
+                track == null
+                    ? '搜索音乐'
+                    : isCurrent
+                    ? '打开播放器'
+                    : '继续聆听',
+              ),
+            ),
+          ],
         ),
       );
     });
   }
 
   Widget _buildQuickActions(BuildContext context) {
+    final c = ZhColors.of(context);
     final actions = [
-      (CupertinoIcons.search, '搜索', controller.openSearch),
+      (CupertinoIcons.search, '搜索', c.violet, controller.openSearch),
       (
         CupertinoIcons.heart_fill,
         '收藏',
+        c.coral,
         () => controller.openCollection(MusicCollectionKind.favorites),
       ),
       (
         CupertinoIcons.time_solid,
         '最近播放',
+        c.amber,
         () => controller.openCollection(MusicCollectionKind.history),
       ),
       (
         CupertinoIcons.cloud_download_fill,
         '下载',
+        c.blue,
         () => Get.to(() => const MusicDownloadView()),
       ),
     ];
-    return Row(
-      children: actions.indexed.map((entry) {
-        final (index, action) = entry;
-        return Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(
-              right: index == actions.length - 1 ? 0 : 8,
-            ),
-            child: _QuickAction(
-              icon: action.$1,
-              label: action.$2,
-              onTap: action.$3,
-            ),
-          ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns =
+            constraints.maxWidth < ZhSize.formMaxWidth &&
+                MediaQuery.textScalerOf(context).scale(1) > 1.3
+            ? 2
+            : 4;
+        final width =
+            (constraints.maxWidth - ZhSpace.sm * (columns - 1)) / columns;
+        return Wrap(
+          spacing: ZhSpace.sm,
+          runSpacing: ZhSpace.sm,
+          children: [
+            for (final action in actions)
+              SizedBox(
+                width: width,
+                child: _QuickAction(
+                  icon: action.$1,
+                  label: action.$2,
+                  accent: action.$3,
+                  onTap: action.$4,
+                ),
+              ),
+          ],
         );
-      }).toList(),
+      },
     );
   }
 
@@ -277,9 +307,10 @@ class MusicDiscoverView extends GetView<MusicBrowseController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            chart['name']?.toString() ?? '音乐榜单',
-            style: AppTextStyle.headlineSmall,
+          _MusicSectionHeading(
+            title: chart['name']?.toString() ?? '音乐榜单',
+            icon: CupertinoIcons.music_note_list,
+            accent: ZhColors.of(context).violet,
           ),
           const SizedBox(height: 12),
           Expanded(
@@ -312,13 +343,18 @@ class MusicDiscoverView extends GetView<MusicBrowseController> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
-            child: Text(
-              chart['name']?.toString() ?? '音乐榜单',
-              style: AppTextStyle.headlineSmall,
+            child: _MusicSectionHeading(
+              title: chart['name']?.toString() ?? '音乐榜单',
+              icon: CupertinoIcons.music_note_list,
+              accent: ZhColors.of(context).violet,
             ),
           ),
           SizedBox(
-            height: 214,
+            height:
+                ZhSize.featureArt * 2 +
+                ZhSpace.lg +
+                MediaQuery.textScalerOf(context).scale(15) * 1.5 +
+                MediaQuery.textScalerOf(context).scale(12) * 1.5,
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               scrollDirection: Axis.horizontal,
@@ -361,8 +397,10 @@ class _QuickAction extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    required this.accent,
   });
 
+  final Color accent;
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -376,16 +414,26 @@ class _QuickAction extends StatelessWidget {
         onTap: onTap,
         borderRadius: MusicVisuals.compactRadius,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+          padding: const EdgeInsets.symmetric(
+            vertical: ZhSpace.md,
+            horizontal: ZhSpace.xs,
+          ),
           decoration: BoxDecoration(
-            color: MusicVisuals.surface(context, alpha: 0.66),
+            color: ZhColors.of(context).surface,
             borderRadius: MusicVisuals.compactRadius,
             border: MusicVisuals.cardBorder(context),
           ),
           child: Column(
             children: [
-              Icon(icon, color: AppColors.primary, size: 21),
-              const SizedBox(height: 7),
+              Container(
+                padding: const EdgeInsets.all(ZhSpace.sm),
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(ZhRadius.card),
+                ),
+                child: Icon(icon, color: accent, size: ZhSpace.xl),
+              ),
+              const SizedBox(height: ZhSpace.sm),
               Text(
                 label,
                 maxLines: 1,
@@ -425,7 +473,7 @@ class _ChartSongRow extends StatelessWidget {
           '${index + 1}'.padLeft(2, '0'),
           style: AppTextStyle.dinBodyMedium.copyWith(
             color: index < 3
-                ? ZhColors.of(context).brand
+                ? ZhColors.of(context).violet
                 : ZhColors.of(context).textTertiary,
           ),
         ),
@@ -460,7 +508,7 @@ class _ChartSongCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cover = song['cover']?.toString();
     return SizedBox(
-      width: 148,
+      width: ZhSize.featureArt * 2,
       child: InkWell(
         onTap: onTap,
         borderRadius: MusicVisuals.compactRadius,
@@ -472,17 +520,17 @@ class _ChartSongCard extends StatelessWidget {
                 if (cover != null && cover.isNotEmpty)
                   MusicImageWidget(
                     url: cover,
-                    width: 148,
-                    height: 148,
-                    borderRadius: 18,
+                    width: ZhSize.featureArt * 2,
+                    height: ZhSize.featureArt * 2,
+                    borderRadius: ZhRadius.card,
                   )
                 else
                   Container(
-                    width: 148,
-                    height: 148,
+                    width: ZhSize.featureArt * 2,
+                    height: ZhSize.featureArt * 2,
                     decoration: BoxDecoration(
                       color: ZhColors.of(context).surface,
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(ZhRadius.card),
                     ),
                   ),
                 Positioned(
@@ -499,13 +547,13 @@ class _ChartSongCard extends StatelessWidget {
                     ),
                     child: Text(
                       '#$rank',
-                      style: TextStyle(
-                        color: rank <= 3
-                            ? ZhColors.of(context).brand
-                            : ZhColors.of(context).textTertiary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: ZhTypography.caption(ZhColors.of(context))
+                          .copyWith(
+                            color: rank <= 3
+                                ? ZhColors.of(context).violet
+                                : ZhColors.of(context).textTertiary,
+                            fontWeight: FontWeight.w600,
+                          ),
                     ),
                   ),
                 ),
@@ -517,7 +565,7 @@ class _ChartSongCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyle.bodyMedium.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 2),
@@ -532,6 +580,48 @@ class _ChartSongCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _MusicSectionHeading extends StatelessWidget {
+  const _MusicSectionHeading({
+    required this.title,
+    required this.icon,
+    required this.accent,
+    this.subtitle,
+  });
+
+  final String title;
+  final String? subtitle;
+  final IconData icon;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ZhColors.of(context);
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(ZhSpace.sm),
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(ZhRadius.card),
+          ),
+          child: Icon(icon, color: accent, size: ZhSpace.xl),
+        ),
+        const SizedBox(width: ZhSpace.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: ZhTypography.headline(c)),
+              if (subtitle != null)
+                Text(subtitle!, style: ZhTypography.caption(c)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

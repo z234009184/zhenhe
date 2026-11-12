@@ -61,8 +61,7 @@ class AboutController extends GetxController with GetTickerProviderStateMixin {
   List<String> get developerMessages =>
       isReviewSurface ? ReviewCopy.developerMessages : _fullDeveloperMessages;
 
-  String get footerMessage =>
-      isReviewSurface ? ReviewCopy.aboutFooter : '要开心呐, 即使有一天我不在了.';
+  String get footerMessage => isReviewSurface ? ReviewCopy.aboutFooter : '～～';
 
   // 应用特色功能（完整面）
   final _fullFeatures = [

@@ -2,6 +2,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../data/shortplay/shortplay_models.dart';
 import '../../../design/colors/app_colors.dart';
+import '../../../design/tokens/zh_colors.dart';
+import '../../../design/tokens/zh_metrics.dart';
+import '../../../design/tokens/zh_typography.dart';
 import 'shortplay_series_tile.dart';
 
 /// 同一个滚动所有者承载列表和网格，窗口缩放不会丢失目录/分页状态。
@@ -94,7 +97,10 @@ class _Poster extends StatelessWidget {
     label: '播放${series.title}',
     child: Material(
       color: AppColors.cardBackground,
-      borderRadius: BorderRadius.circular(12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(ZhRadius.sheet),
+        side: BorderSide(color: ZhColors.of(context).divider),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('shortplay-series-${series.id}'),
@@ -124,9 +130,28 @@ class _Poster extends StatelessWidget {
                     ),
                   if (rank != null)
                     Positioned(
-                      top: 8,
-                      left: 8,
-                      child: Chip(label: Text('$rank')),
+                      top: ZhSpace.sm,
+                      left: ZhSpace.sm,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: ZhSpace.sm,
+                          vertical: ZhSpace.xs,
+                        ),
+                        decoration: BoxDecoration(
+                          color: ZhColors.of(context).surface,
+                          borderRadius: BorderRadius.circular(ZhRadius.poster),
+                        ),
+                        child: Text(
+                          '$rank',
+                          style: ZhTypography.caption(ZhColors.of(context))
+                              .copyWith(
+                                color: rank! <= 3
+                                    ? ZhColors.of(context).coral
+                                    : ZhColors.of(context).textSecondary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -149,7 +174,9 @@ class _Poster extends StatelessWidget {
                 '${series.episodeCount ?? 0}集${series.tags.isEmpty ? '' : ' · ${series.tags.first}'}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                style: ZhTypography.caption(
+                  ZhColors.of(context),
+                ).copyWith(color: ZhColors.of(context).coral),
               ),
             ),
           ],

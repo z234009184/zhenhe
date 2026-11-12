@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:zhenhe/app/data/shortplay/shortplay_models.dart';
@@ -74,19 +73,6 @@ String directoryHtml({String title = '示例短剧'}) =>
     '"accessible_episode_cnt":2,'
     '"vid_list":["$_video","7679385177390337049"]'
     '</html>';
-
-Map<String, dynamic> payloadOf(RequestOptions options) {
-  final data = options.data;
-  final bytes = data is List ? data.cast<int>() : <int>[];
-  final text = data is String
-      ? data
-      : utf8.decode(
-          options.headers['Content-Encoding'] == 'gzip'
-              ? gzip.decode(bytes)
-              : bytes,
-        );
-  return jsonDecode(text) as Map<String, dynamic>;
-}
 
 void main() {
   HongguoShortplayApi apiWith(FakeAdapter adapter) =>
@@ -243,14 +229,16 @@ void main() {
       if (options.uri.path == '/service/2/device_register/') {
         return jsonBody({'device_id_str': '123', 'install_id_str': '456'});
       }
-      if (options.method == 'POST') {
-        expect(options.uri.path, '/novel/player/multi_video_model/v1/');
+      if (options.uri.path != '/fallback') {
+        expect(options.method, 'GET');
+        expect(
+          options.uri.path,
+          '/reading/bookapi/video_tab/multi_video_model/v1/',
+        );
         expect(options.uri.queryParameters['device_id'], '123');
         expect(options.uri.queryParameters['iid'], '456');
-        final payload = payloadOf(options);
-        expect(payload['mixed_video_id_map'], {
-          '1004': [_video],
-        });
+        expect(options.uri.queryParameters['video_id'], _video);
+        expect(options.data, isNull);
         return jsonBody({
           'Code': 0,
           'data': {

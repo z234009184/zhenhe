@@ -4,7 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../design/colors/color_font.dart';
-import '../../../design/components/zh_chip.dart';
+import '../../../design/components/zh_segmented.dart';
+import '../../../design/components/zh_icon_button.dart';
+import '../../../design/tokens/zh_colors.dart';
+import '../../../design/tokens/zh_typography.dart';
 import '../../../design/tokens/zh_metrics.dart';
 import '../../root/controllers/root_controller.dart';
 import '../controllers/music_browse_controller.dart';
@@ -40,7 +43,8 @@ class MusicHomeView extends GetView<MusicBrowseController> {
               children: [
                 MusicAmbientBackground(
                   coverUrl: current?.cover,
-                  intensity: 0.7,
+                  accent: ZhColors.of(context).violet,
+                  intensity: 0.45,
                   child: _buildBrowseLayers(),
                 ),
                 // 覆盖层在 SafeArea 外铺满背景，播放器内部单独避让控件。
@@ -103,11 +107,13 @@ class MusicHomeView extends GetView<MusicBrowseController> {
   Widget _buildMobileShell(BuildContext context) {
     return Column(
       children: [
-        _MusicTopBar(
-          onSearch: controller.openSearch,
-          onDownloads: () => Get.to(() => const MusicDownloadView()),
-        ),
-        if (embedded) _buildEmbeddedNavigation(),
+        if (embedded)
+          _buildEmbeddedNavigation(context)
+        else
+          _MusicTopBar(
+            onSearch: controller.openSearch,
+            onDownloads: () => Get.to(() => const MusicDownloadView()),
+          ),
         Expanded(child: _buildDestinationContent()),
         if (!embedded) ...[
           const MiniPlayerWidget(),
@@ -167,24 +173,40 @@ class MusicHomeView extends GetView<MusicBrowseController> {
     );
   }
 
-  Widget _buildEmbeddedNavigation() => Padding(
+  Widget _buildEmbeddedNavigation(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(
-      horizontal: ZhSpace.md,
+      horizontal: ZhSpace.lg,
       vertical: ZhSpace.sm,
     ),
-    child: Obx(
-      () => Wrap(
-        spacing: ZhSpace.sm,
-        runSpacing: ZhSpace.sm,
-        children: [
-          for (final destination in MusicDestination.values)
-            ZhChip(
-              label: destination.label,
-              selected: controller.destination.value == destination,
-              onTap: () => controller.selectDestination(destination),
+    child: Row(
+      children: [
+        Expanded(
+          child: Obx(
+            () => Align(
+              alignment: Alignment.centerLeft,
+              child: ZhSegmented<MusicDestination>(
+                segments: [
+                  for (final destination in MusicDestination.values)
+                    (destination, destination.label),
+                ],
+                selected: controller.destination.value,
+                accent: ZhColors.of(context).violet,
+                onChanged: controller.selectDestination,
+              ),
             ),
-        ],
-      ),
+          ),
+        ),
+        ZhIconButton(
+          tooltip: '下载管理',
+          icon: CupertinoIcons.cloud_download,
+          onPressed: () => Get.to(() => const MusicDownloadView()),
+        ),
+        ZhIconButton(
+          tooltip: '搜索音乐',
+          icon: CupertinoIcons.search,
+          onPressed: controller.openSearch,
+        ),
+      ],
     ),
   );
 
@@ -223,7 +245,7 @@ class MusicHomeView extends GetView<MusicBrowseController> {
                     padding: const EdgeInsets.symmetric(vertical: 11),
                     decoration: BoxDecoration(
                       color: selected
-                          ? AppColors.primary.withValues(alpha: 0.14)
+                          ? ZhColors.of(context).violet.withValues(alpha: 0.14)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(18),
                     ),
@@ -235,7 +257,7 @@ class MusicHomeView extends GetView<MusicBrowseController> {
                               ? CupertinoIcons.compass_fill
                               : CupertinoIcons.music_albums_fill,
                           color: selected
-                              ? AppColors.primary
+                              ? ZhColors.of(context).violet
                               : AppColors.textSecondary,
                           size: 20,
                         ),
@@ -244,7 +266,7 @@ class MusicHomeView extends GetView<MusicBrowseController> {
                           destination.label,
                           style: AppTextStyle.bodyMedium.copyWith(
                             color: selected
-                                ? AppColors.primary
+                                ? ZhColors.of(context).violet
                                 : AppColors.textSecondary,
                             fontWeight: selected
                                 ? FontWeight.w800
@@ -280,7 +302,9 @@ class MusicHomeView extends GetView<MusicBrowseController> {
                     height: 42,
                     padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.15),
+                      color: ZhColors.of(
+                        context,
+                      ).violet.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Image.asset('assets/images/app_logo.png'),
@@ -300,7 +324,7 @@ class MusicHomeView extends GetView<MusicBrowseController> {
                         Text(
                           'Music',
                           style: AppTextStyle.headlineSmall.copyWith(
-                            color: AppColors.primary,
+                            color: ZhColors.of(context).violet,
                           ),
                         ),
                       ],
@@ -377,38 +401,36 @@ class _MusicTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = ZhColors.of(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(compact ? 22 : 12, 10, compact ? 22 : 12, 8),
+      padding: EdgeInsets.fromLTRB(
+        compact ? ZhSpace.xl : ZhSpace.lg,
+        ZhSpace.md,
+        compact ? ZhSpace.xl : ZhSpace.lg,
+        ZhSpace.sm,
+      ),
       child: Row(
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  compact ? '沉浸聆听' : 'Zhenhe Music',
-                  style: AppTextStyle.headlineSmall.copyWith(
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                Text(
-                  compact ? '发现属于你的声音' : '发现 · 收藏 · 随时播放',
-                  style: AppTextStyle.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
+          Container(
+            width: ZhSize.minTap,
+            height: ZhSize.minTap,
+            decoration: BoxDecoration(
+              color: c.violet.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(ZhRadius.card),
             ),
+            child: Icon(CupertinoIcons.music_note_2, color: c.violet),
           ),
-          IconButton(
+          const SizedBox(width: ZhSpace.md),
+          Expanded(child: Text('音乐空间', style: ZhTypography.title(c))),
+          ZhIconButton(
             tooltip: '下载管理',
             onPressed: onDownloads,
-            icon: const Icon(CupertinoIcons.cloud_download),
+            icon: CupertinoIcons.cloud_download,
           ),
-          IconButton(
+          ZhIconButton(
             tooltip: '搜索音乐',
             onPressed: onSearch,
-            icon: const Icon(CupertinoIcons.search),
+            icon: CupertinoIcons.search,
           ),
         ],
       ),
@@ -441,7 +463,7 @@ class _SideNavigationItem extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
           decoration: BoxDecoration(
             color: selected
-                ? AppColors.primary.withValues(alpha: 0.14)
+                ? ZhColors.of(context).violet.withValues(alpha: 0.14)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(15),
           ),
@@ -450,7 +472,9 @@ class _SideNavigationItem extends StatelessWidget {
               Icon(
                 icon,
                 size: 19,
-                color: selected ? AppColors.primary : AppColors.textSecondary,
+                color: selected
+                    ? ZhColors.of(context).violet
+                    : AppColors.textSecondary,
               ),
               const SizedBox(width: 11),
               Expanded(
@@ -458,7 +482,7 @@ class _SideNavigationItem extends StatelessWidget {
                   label,
                   style: AppTextStyle.bodyMedium.copyWith(
                     color: selected
-                        ? AppColors.primary
+                        ? ZhColors.of(context).violet
                         : AppColors.textSecondary,
                     fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                   ),

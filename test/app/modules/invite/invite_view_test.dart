@@ -11,6 +11,7 @@ import 'package:zhenhe/app/modules/invite/views/invite_view.dart';
 import 'package:zhenhe/app/services/coin_service.dart';
 
 import '../../../support/fake_coin_api.dart';
+import '../../../support_style_source.dart';
 
 /// 任务 5.1 验收：邀请好友页（邀请码复制、规则说明、统计与邀请记录）。
 void main() {
@@ -18,12 +19,26 @@ void main() {
 
   late FakeCoinApi api;
   String? clipboard;
+  Map<dynamic, dynamic>? shared;
+  bool shareUnavailable = false;
 
   setUp(() async {
     Get.testMode = true;
     Get.reset();
     api = FakeCoinApi();
     clipboard = null;
+    shared = null;
+    shareUnavailable = false;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('dev.fluttercommunity.plus/share'),
+          (call) async {
+            shared = call.arguments as Map;
+            return shareUnavailable
+                ? 'dev.fluttercommunity.plus/share/unavailable'
+                : 'test-share-target';
+          },
+        );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, (call) async {
           if (call.method == 'Clipboard.setData') {
@@ -38,6 +53,11 @@ void main() {
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, null);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('dev.fluttercommunity.plus/share'),
+          null,
+        );
     Get.reset();
   });
 
@@ -67,10 +87,58 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
+  testWidgets('复制邀请链接带当前邀请码', (tester) async {
+    await pumpInvite(tester);
+    await tester.tap(find.text('复制邀请链接'));
+    await tester.pump();
+    expect(clipboard, 'https://zhenhewenyin.top/invite/?code=AB23CD');
+    expect(find.text('邀请链接已复制'), findsOneWidget);
+  });
+
+  testWidgets('退出登录后不能复制旧账号邀请链接', (tester) async {
+    await pumpInvite(tester);
+    Get.find<CoinService>().clear();
+    await tester.pump();
+    await tester.tap(find.text('复制邀请链接'));
+    await tester.pump();
+    expect(clipboard, isNull);
+  });
+
+  testWidgets('系统分享包含链接及弹出位置', (tester) async {
+    await pumpInvite(tester);
+    await tester.tap(find.text('分享邀请链接'));
+    await tester.pumpAndSettle();
+    expect(
+      shared?['text'],
+      contains('https://zhenhewenyin.top/invite/?code=AB23CD'),
+    );
+    expect(shared?['originWidth'], greaterThan(0));
+  });
+
+  testWidgets('分享不可用时提示复制链接', (tester) async {
+    shareUnavailable = true;
+    await pumpInvite(tester);
+    await tester.tap(find.text('分享邀请链接'));
+    await tester.pumpAndSettle();
+    expect(find.text('当前系统未提供分享结果，可复制邀请链接发送给好友'), findsOneWidget);
+  });
+
+  testWidgets('320 宽度可显示新增按钮且无溢出', (tester) async {
+    await pumpInvite(tester);
+    tester.view.physicalSize = const Size(320, 1800);
+    await tester.pumpAndSettle();
+    expect(find.text('复制邀请链接'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('邀请页继续使用统一设计组件', () {
+    expectStyleClean(['lib/app/modules/invite/views']);
+  });
+
   testWidgets('按全局参数显示规则与统计', (tester) async {
     await pumpInvite(tester);
     expect(
-      find.text('好友注册时填写你的邀请码，首次充值后你可获得其充值金币的 20%，单次最多 500 金币'),
+      find.text('好友通过邀请链接注册并关联，首次充值后你可获得其充值金币的 20%，单次最多 500 金币'),
       findsOneWidget,
     );
     expect(find.text('已邀请 2 人'), findsOneWidget);

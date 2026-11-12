@@ -35,12 +35,16 @@ class MusicAmbientBackground extends StatefulWidget {
     super.key,
     required this.child,
     this.coverUrl,
+    this.accent,
     this.intensity = 1,
     this.immersive = false,
   });
 
   final Widget child;
   final String? coverUrl;
+
+  /// 浏览页面可指定频道色；播放页默认继续使用封面取色。
+  final Color? accent;
   final double intensity;
   final bool immersive;
 
@@ -101,6 +105,7 @@ class _MusicAmbientBackgroundState extends State<MusicAmbientBackground> {
   @override
   Widget build(BuildContext context) {
     final accent =
+        widget.accent ??
         _accent ??
         (widget.immersive ? const Color(0xFF424650) : AppColors.primary);
     final base = widget.immersive
@@ -125,9 +130,8 @@ class _MusicAmbientBackgroundState extends State<MusicAmbientBackground> {
             Color.alphaBlend(accent.withValues(alpha: alpha), base),
             base,
             Color.alphaBlend(
-              (widget.immersive ? accent : AppColors.primary).withValues(
-                alpha: alpha * 0.55,
-              ),
+              (widget.immersive ? accent : widget.accent ?? AppColors.primary)
+                  .withValues(alpha: alpha * 0.55),
               base,
             ),
           ],

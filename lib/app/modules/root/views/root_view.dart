@@ -52,6 +52,14 @@ class RootView extends GetView<RootController> {
           label: destination.label,
           icon: destination.icon,
           selectedIcon: destination.selectedIcon,
+          accent: switch (destination.id) {
+            RootTabId.movies => ZhColors.of(context).brand,
+            RootTabId.shortplay => ZhColors.of(context).coral,
+            RootTabId.live => ZhColors.of(context).blue,
+            RootTabId.media => ZhColors.of(context).violet,
+            RootTabId.player => ZhColors.of(context).teal,
+            RootTabId.profile => ZhColors.of(context).amber,
+          },
         ),
     ];
     return FocusableActionDetector(

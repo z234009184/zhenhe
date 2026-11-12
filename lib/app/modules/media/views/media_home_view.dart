@@ -26,6 +26,7 @@ class _MediaHomeViewState extends State<MediaHomeView> {
 
   @override
   Widget build(BuildContext context) => Obx(() {
+    final c = ZhColors.of(context);
     final requested = _controller.segment.value;
     final showMusic = _controller.showMusic;
     final isVip = _controller.isVip;
@@ -34,7 +35,7 @@ class _MediaHomeViewState extends State<MediaHomeView> {
     _readingVisited |= selected == MediaSegment.reading;
 
     return ColoredBox(
-      color: ZhColors.of(context).bg,
+      color: c.bg,
       // 整页统一避让顶部安全区，避免分段下方的子页面重复留白。
       child: SafeArea(
         bottom: false,
@@ -42,13 +43,19 @@ class _MediaHomeViewState extends State<MediaHomeView> {
           children: [
             if (showMusic)
               Padding(
-                padding: const EdgeInsets.all(ZhSpace.md),
+                padding: const EdgeInsets.fromLTRB(
+                  ZhSpace.lg,
+                  ZhSpace.sm,
+                  ZhSpace.lg,
+                  ZhSpace.xs,
+                ),
                 child: ZhSegmented<MediaSegment>(
                   segments: const [
                     (MediaSegment.music, '音乐'),
                     (MediaSegment.reading, '阅读'),
                   ],
                   selected: selected,
+                  accent: selected == MediaSegment.music ? c.violet : c.teal,
                   onChanged: _controller.select,
                 ),
               ),

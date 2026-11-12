@@ -57,7 +57,7 @@ class HomeView extends GetView<HomeController> {
           leadingWidth: isLargeScreen ? 0 : 56,
           leading: isLargeScreen ? null : _buildLogo(controller),
           actions: _buildActions(controller, isLargeScreen),
-          bottom: _buildTabBar(controller),
+          bottom: _buildTabBar(context, controller),
         ),
         body: Column(
           children: [
@@ -366,9 +366,14 @@ class HomeView extends GetView<HomeController> {
   }
 
   /// 分类页与分类栏保持相同索引。
-  PreferredSizeWidget _buildTabBar(HomeController controller) {
+  PreferredSizeWidget _buildTabBar(
+    BuildContext context,
+    HomeController controller,
+  ) {
     return PreferredSize(
-      preferredSize: const Size.fromHeight(52),
+      preferredSize: Size.fromHeight(
+        HomeCategoryNavigation.preferredHeight(context),
+      ),
       child: HomeCategoryNavigation(
         controller: controller.tabController,
         categories: controller.tabs.map((type) => type.typeName).toList(),

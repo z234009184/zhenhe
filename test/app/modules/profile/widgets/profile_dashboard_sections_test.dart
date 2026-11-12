@@ -143,6 +143,43 @@ void main() {
     expect(find.text('常用服务'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('320 宽度双倍字号下片库计数与服务入口均可读可点', (tester) async {
+    var downloads = 0;
+    var shares = 0;
+    await _pumpWidget(
+      tester,
+      size: const Size(320, 900),
+      textScale: 2,
+      disableAnimations: true,
+      child: Column(
+        children: [
+          ProfileLibraryBento(
+            continueCount: 12,
+            favoriteCount: 6,
+            downloadCount: 3,
+            activeDownloadCount: 2,
+            isLoading: false,
+            onContinueTap: () {},
+            onFavoriteTap: () {},
+            onDownloadTap: () => downloads++,
+          ),
+          ProfileServiceSections(
+            primaryTitle: '常用服务',
+            primaryItems: [_item('分享好友', () => shares++)],
+          ),
+        ],
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('离线'));
+    await tester.tap(find.text('离线'));
+    await tester.ensureVisible(find.text('分享好友'));
+    await tester.tap(find.text('分享好友'));
+    expect(downloads, 1);
+    expect(shares, 1);
+  });
 }
 
 ProfileServiceItem _item(String title, VoidCallback onTap) {
@@ -163,6 +200,7 @@ Future<void> _pumpWidget(
   bool highContrast = false,
   bool disableAnimations = false,
   EdgeInsets padding = EdgeInsets.zero,
+  double textScale = 1,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -173,6 +211,7 @@ Future<void> _pumpWidget(
           padding: padding,
           highContrast: highContrast,
           disableAnimations: disableAnimations,
+          textScaler: TextScaler.linear(textScale),
         ),
         child: Scaffold(
           body: SingleChildScrollView(

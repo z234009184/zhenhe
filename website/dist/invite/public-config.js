@@ -1,0 +1,2 @@
+// 仅为现有客户端公开配置；不是服务端管理密钥。
+export const anonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzg1NjY4MjcyLCJleHAiOjE5NDMzNDgyNzJ9.A4jaTTpK20G2IlA7r7TA7k25MT-4avPx5GCrknXmGzo";

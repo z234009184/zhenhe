@@ -15,6 +15,9 @@ class AppConstants {
   AppConstants._();
 
   // ==================== 网络相关 ====================
+  /// 官网入口，邀请注册与客户端下载共用此域名。
+  static const String officialWebsiteUrl = 'https://zhenhewenyin.top/';
+
   /// Supabase 服务器地址
   static const String supabaseUrl = 'https://supabase.zhenhewenyin.top/';
 
