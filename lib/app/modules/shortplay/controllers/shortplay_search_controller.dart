@@ -8,8 +8,13 @@ import '../../../services/shortplay/shortplay_api_factory.dart';
 import '../../../services/shortplay/shortplay_library_service.dart';
 
 class ShortplaySearchController extends GetxController {
-  ShortplaySearchController({required this.library, ShortplaySearchApi? api})
-    : _api = api;
+  ShortplaySearchController({
+    required this.library,
+    ShortplaySearchApi? api,
+    String initialKeyword = '',
+  }) : _api = api {
+    input.text = initialKeyword.trim();
+  }
   final ShortplayLibraryService library;
   ShortplaySearchApi? _api;
   ShortplaySearchApi get api => _api ??= createShortplayApi();

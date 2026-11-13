@@ -15,7 +15,7 @@ class HomeCategoryNavigation extends StatefulWidget {
   final List<String> categories;
 
   static double preferredHeight(BuildContext context) {
-    final style = ZhTypography.callout(ZhColors.of(context));
+    final style = ZhTypography.body(ZhColors.of(context));
     final textHeight =
         MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
     return (textHeight + ZhSpace.lg).clamp(ZhSize.minTap, double.infinity) +
@@ -70,6 +70,16 @@ class _HomeCategoryNavigationState extends State<HomeCategoryNavigation> {
   @override
   Widget build(BuildContext context) {
     final c = ZhColors.of(context);
+    final style = ZhTypography.body(c);
+    final textHeight =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    final tabHeight =
+        HomeCategoryNavigation.preferredHeight(context) - ZhSpace.sm;
+    // 仅收紧选中底面，保留点击区域；大字体下不挤压文字。
+    final indicatorInset = ((tabHeight - textHeight) / 2).clamp(
+      0.0,
+      (ZhSpace.md - ZhSpace.xs / 2) / 2,
+    );
     return ColoredBox(
       color: c.bg,
       child: SingleChildScrollView(
@@ -89,14 +99,15 @@ class _HomeCategoryNavigationState extends State<HomeCategoryNavigation> {
               physics: const NeverScrollableScrollPhysics(),
               dividerHeight: 0,
               indicatorSize: TabBarIndicatorSize.tab,
+              indicatorPadding: EdgeInsets.symmetric(vertical: indicatorInset),
               indicator: BoxDecoration(
                 color: c.brand,
                 borderRadius: BorderRadius.circular(ZhRadius.hero),
               ),
               labelPadding: const EdgeInsets.symmetric(horizontal: ZhSpace.lg),
-              labelStyle: ZhTypography.callout(
+              labelStyle: ZhTypography.body(
                 c,
-              ).copyWith(fontWeight: FontWeight.w600),
+              ).copyWith(fontWeight: FontWeight.w700),
               unselectedLabelStyle: ZhTypography.callout(c),
               labelColor: c.onBrand,
               unselectedLabelColor: c.textSecondary,

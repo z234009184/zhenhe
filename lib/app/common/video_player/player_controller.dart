@@ -2004,7 +2004,9 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
     final controller = vodController!;
 
     // 优化：使用状态检查代替原生调用，避免MethodChannel延迟
-    if (pictureInPictureState.value == PictureInPictureState.active) {
+    if (pictureInPictureState.value == PictureInPictureState.starting ||
+        pictureInPictureState.value == PictureInPictureState.active ||
+        pictureInPictureState.value == PictureInPictureState.stopping) {
       logger.w('画中画正在运行，无法操作Flutter播放器');
       ToastUtil.show('画中画正在运行中，请先退出画中画');
       return;
@@ -2460,7 +2462,7 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
     }
   }
 
-  void onExitFullScreen() async {
+  Future<void> onExitFullScreen({bool stopPip = true}) async {
     if (!_isFullScreen) return;
     if (_isFullScreenTransitioning) return;
 
@@ -2510,8 +2512,8 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
       isShowSpeed.value = false;
       isShowSkipSettings.value = false;
 
-      // 重置画中画状态，确保退出全屏后画中画功能正常
-      stopPictureInPicture();
+      // 进入 PiP 的退出全屏只恢复路由/方向，不能取消刚创建的请求。
+      if (stopPip) await stopPictureInPicture();
       // 确保系统设置完成后再返回
       await Future.delayed(const Duration(milliseconds: 100));
 
@@ -3650,6 +3652,7 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
     if (showPictureInPictureOverlay) return;
     if (_pipStartCompleter != null ||
         _isDisposed ||
+        _isFullScreenTransitioning ||
         playerState.value == PlayerState.loading ||
         _playbackSession.restoring ||
         _playbackSession.recovering) {
@@ -3693,6 +3696,8 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
     final generation = _playChangeToken;
     final starting = _pipStartCompleter = Completer<void>();
     _pipGeneration = generation;
+    final sourceController = vodController;
+    var resumeAfterFailedStart = false;
     try {
       // 检查播放器状态
       if (vodController == null) {
@@ -3738,8 +3743,11 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
         // iOS 处理：需要退出全屏、暂停播放器、同步进度
         logger.i('[iOS] 准备进入画中画');
 
-        if (_isFullScreen) {
-          onExitFullScreen();
+        await onExitFullScreen(stopPip: false);
+        if (_isDisposed ||
+            generation != _playChangeToken ||
+            _pipGeneration != generation) {
+          return;
         }
 
         // 获取当前播放状态
@@ -3762,7 +3770,11 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
                   },
                 );
 
-        if (_isDisposed || generation != _playChangeToken) return;
+        if (_isDisposed ||
+            generation != _playChangeToken ||
+            _pipGeneration != generation) {
+          return;
+        }
 
         if (videoUrl.isEmpty) {
           logger.e('[iOS] 视频地址为空');
@@ -3796,7 +3808,17 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
 
         logger.i('[iOS] 发送画中画启动请求...');
 
-        // 启动画中画
+        // 原生需要先渲染首帧才能进入 PiP。先交出播放权，失败再恢复，
+        // 避免准备过程中两边同时播放、进度漂移或叠音。
+        _lastPlaybackState = null;
+        pictureInPictureState.value = PictureInPictureState.starting;
+        resumeAfterFailedStart = isPlaying;
+        await sourceController?.pause();
+        if (_isDisposed ||
+            generation != _playChangeToken ||
+            _pipGeneration != generation) {
+          return;
+        }
         _pipMediaLease = prepared?.retain();
         final success = await _pipService.startPictureInPicture(pipData);
         if (_isDisposed ||
@@ -3810,12 +3832,13 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
         logger.i('[iOS] 画中画启动结果: $success');
 
         if (success) {
-          // iOS：暂停Flutter播放器
-          await vodController?.pause();
+          resumeAfterFailedStart = false;
           logger.i('[iOS] 画中画启动成功，Flutter播放器已暂停');
           // 注意：覆盖层会在状态变为active时显示
         } else {
           await _releasePipMedia();
+          pictureInPictureState.value = PictureInPictureState.failed;
+          _hidePictureInPictureOverlay();
           logger.e('[iOS] 画中画启动失败');
           ToastUtil.show('画中画启动失败，请稍后重试');
         }
@@ -3829,7 +3852,24 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
         await _exitFullScreenWithoutBack();
       }
       await _releasePipMedia();
+      if (!_isDisposed &&
+          generation == _playChangeToken &&
+          _pipGeneration == generation) {
+        pictureInPictureState.value = PictureInPictureState.failed;
+        _hidePictureInPictureOverlay();
+      }
     } finally {
+      if (resumeAfterFailedStart &&
+          !_isDisposed &&
+          generation == _playChangeToken &&
+          _pipGeneration == generation &&
+          identical(sourceController, vodController)) {
+        try {
+          await sourceController?.play();
+        } catch (error) {
+          logger.w('画中画失败后恢复播放失败: ${error.runtimeType}');
+        }
+      }
       if (!starting.isCompleted) starting.complete();
       if (identical(_pipStartCompleter, starting)) _pipStartCompleter = null;
     }
@@ -3880,15 +3920,29 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
 
   /// 停止画中画
   Future<void> stopPictureInPicture() async {
+    // 定时到期或用户取消启动后，迟到失败也不能重新播放主播放器。
+    final cancellingStart = _pipStartCompleter != null;
+    if (cancellingStart) _pipGeneration = null;
     try {
       logger.i('发送停止画中画请求...');
       await _pipService.stopPictureInPicture();
+      if (cancellingStart && !Platform.isAndroid) {
+        await _pipService.cleanupPictureInPicture();
+      }
       logger.i('画中画停止请求已发送');
     } catch (e) {
       logger.e('停止画中画异常: $e');
       // 如果停止失败，强制重置状态
       pictureInPictureState.value = PictureInPictureState.none;
       _hidePictureInPictureOverlay();
+    } finally {
+      if (cancellingStart && _pipGeneration == null) {
+        await _releasePipMedia();
+        if (!_isDisposed) {
+          pictureInPictureState.value = PictureInPictureState.none;
+          _hidePictureInPictureOverlay();
+        }
+      }
     }
   }
 
@@ -3960,7 +4014,7 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
           _hidePictureInPictureOverlay();
         }
 
-        ToastUtil.show('画中画启动失败');
+        // 启动方法统一提示失败，避免原生事件和返回值重复弹出提示。
         break;
     }
   }

@@ -47,6 +47,25 @@ class _VipFixture extends VipService {
 void main() {
   tearDown(Get.reset);
 
+  testWidgets('默认字号热门片单恢复紧凑比例', (tester) async {
+    Get.put<HomeController>(_HomeFixture());
+    Get.put<VipService>(_VipFixture());
+    await tester.pumpWidget(
+      GetMaterialApp(home: const Scaffold(body: OptimizedHomeRecommendView())),
+    );
+    await tester.pump();
+    final first = tester.getTopLeft(find.text('可打开的推荐影片0'));
+    final second = tester.getTopLeft(find.text('可打开的推荐影片1'));
+    expect(second.dy - first.dy, 64);
+    final horizontal = find
+        .byWidgetPredicate(
+          (w) => w is ListView && w.scrollDirection == Axis.horizontal,
+        )
+        .first;
+    expect(tester.getSize(horizontal).height, lessThanOrEqualTo(285));
+    expect(tester.takeException(), isNull);
+  });
+
   for (final brightness in Brightness.values) {
     testWidgets('$brightness 推荐内容在320宽双倍字体下可读且榜单可打开', (tester) async {
       tester.view.physicalSize = const Size(320, 780);

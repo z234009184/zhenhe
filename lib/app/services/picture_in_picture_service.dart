@@ -142,13 +142,18 @@ class PictureInPictureService {
     try {
       logger.i('启动画中画，位置: ${data.currentTime}s，播放: ${data.isPlaying}');
 
-      // 添加超时机制，防止无限期阻塞
+      // iOS 原生层为整个准备/启动过程设置 15 秒期限。
+      // 通道兜底必须更晚，且返回失败前取消原生任务，避免迟到启动。
       final result = await _channel
           .invokeMethod('startPictureInPicture', data.toMap())
           .timeout(
-            const Duration(seconds: 5),
-            onTimeout: () {
+            const Duration(seconds: 20),
+            onTimeout: () async {
               logger.e('画中画启动超时');
+              await cleanupPictureInPicture().timeout(
+                const Duration(seconds: 3),
+                onTimeout: () => false,
+              );
               return false;
             },
           );

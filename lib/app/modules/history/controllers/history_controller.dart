@@ -48,12 +48,8 @@ class HistoryController extends GetxController {
   void jumpVideoDetail(MovieDetailEntity entity) {
     if (entity.isShortDrama) {
       Get.toNamed(
-        Routes.SHORT_DRAMA_EPISODE,
-        arguments: {
-          'drama': entity,
-          'startEpisodeIndex': entity.historyPlayIndex,
-          'startPosition': entity.historyPosition,
-        },
+        Routes.SHORTPLAY_SEARCH,
+        arguments: entity.vodName?.trim() ?? '',
       );
     } else {
       Get.toNamed(Routes.VIDEO_DETAIL, arguments: entity);

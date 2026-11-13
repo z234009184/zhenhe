@@ -29,7 +29,7 @@
 
 | 位置 | 内容 |
 |---|---|
-| `config.webside`、`upgrade_apk`、`upgrade_ios` | 旧官网 `danboxingqiu.cn` |
+| `config.webside`、`upgrade_apk`、`upgrade_ios` | 官网目标地址统一为 `https://zhenhewenyin.top/`（数据库当前值需另行核对） |
 | `config.vip_qrcode_wx` / `vip_qrcode_ali` / `vip_qrcode_sqb` | **旧官网上的微信、支付宝、收钱吧收款码图片**，不改会把 VIP 付款引到旧收款方 |
 | `config.android_url` / `macos_url` / `windows_url` / `macos_intel_url` | 旧蓝奏云 `danboxq.lanzouq.com` 下载链接 |
 | `config2.live_m3u`、`live_m3u_little` | 旧官网 `iptv.m3u` |

@@ -16,8 +16,6 @@ abstract final class CapabilityRoutes {
     '/home-sift': AppCapability.moviesHome,
     '/search': AppCapability.moviesHome,
     '/video-detail': AppCapability.moviesHome,
-    '/short-video': AppCapability.moviesHome,
-    '/short-drama-episode': AppCapability.moviesHome,
     '/celebrity-detail': AppCapability.moviesHome,
     '/favorite': AppCapability.moviesHome,
     '/history': AppCapability.moviesHome,

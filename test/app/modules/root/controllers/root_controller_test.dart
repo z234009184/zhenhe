@@ -14,7 +14,6 @@ import 'package:zhenhe/app/design/components/zh_bottom_bar.dart';
 import 'package:zhenhe/app/design/components/zh_empty_state.dart';
 import 'package:zhenhe/app/modules/media/controllers/media_home_controller.dart';
 import 'package:zhenhe/app/modules/music_player/controllers/music_player_controller.dart';
-import 'package:zhenhe/app/modules/short_video/controllers/short_video_controller.dart';
 import 'package:zhenhe/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -164,7 +163,6 @@ void main() {
     expect(controller.currentIndex.value, profile);
     expect(controller.profileRefreshCount, 1);
     expect(controller.visitedNonMediaTabs, contains(shortplay));
-    expect(Get.isRegistered<ShortVideoController>(), isFalse);
   });
 
   testWidgets('直播退出到短剧目录不阻塞，点回直播仍等待清理', (tester) async {
@@ -267,7 +265,6 @@ void main() {
       await enter;
       await tester.pump();
       expect(find.text('短剧目录内容'), findsOneWidget);
-      expect(Get.isRegistered<ShortVideoController>(), isFalse);
       final home = controller.onTap(movies);
       await tester.pump();
       await home;

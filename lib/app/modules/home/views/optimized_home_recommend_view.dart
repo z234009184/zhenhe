@@ -214,7 +214,7 @@ class OptimizedHomeRecommendView extends GetView<HomeController> {
             padding: const EdgeInsets.symmetric(horizontal: ZhSpace.lg),
             itemExtent: math.min(
               MediaQuery.sizeOf(context).width - ZhSpace.xxl,
-              ZhSize.featureArt * 4,
+              250,
             ),
             itemCount: controller.hotList.length,
             scrollCacheExtent: const ScrollCacheExtent.pixels(500),
@@ -352,25 +352,25 @@ class _HotItemContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ZhColors.of(context);
+    final c = ZhColors.dark;
     return Padding(
       padding: const EdgeInsets.only(right: ZhSpace.md),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(ZhRadius.hero),
+        borderRadius: BorderRadius.circular(ZhRadius.sheet),
         child: Stack(
           fit: StackFit.expand,
           children: [
             CachedNetworkImageWidget(movieList.first.cover, fit: BoxFit.cover),
             const _GradientOverlay(),
             Padding(
-              padding: const EdgeInsets.all(ZhSpace.md),
+              padding: const EdgeInsets.all(ZhSpace.xs),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: ZhSpace.md,
-                      vertical: ZhSpace.sm,
+                      vertical: 0,
                     ),
                     decoration: BoxDecoration(
                       color: Colors.transparent,
@@ -395,7 +395,7 @@ class _HotItemContent extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: ZhSpace.sm),
+                  const SizedBox(height: ZhSpace.xs),
                   Expanded(
                     child: ListView.builder(
                       padding: EdgeInsets.zero,
@@ -409,7 +409,7 @@ class _HotItemContent extends StatelessWidget {
                     ),
                   ),
                   Material(
-                    color: c.surface,
+                    color: Colors.transparent,
                     borderRadius: BorderRadius.circular(ZhRadius.card),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(ZhRadius.card),
@@ -450,7 +450,7 @@ class _HotItemMovieCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ZhColors.dark;
     return Padding(
-      padding: const EdgeInsets.only(bottom: ZhSpace.sm),
+      padding: EdgeInsets.zero,
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(ZhRadius.card),
@@ -458,7 +458,7 @@ class _HotItemMovieCard extends StatelessWidget {
           onTap: () => controller.onJumpSearch(movie.title),
           borderRadius: BorderRadius.circular(ZhRadius.card),
           child: Padding(
-            padding: const EdgeInsets.all(ZhSpace.sm),
+            padding: const EdgeInsets.all(ZhSpace.xs),
             child: Row(
               children: [
                 ClipRRect(
@@ -466,7 +466,7 @@ class _HotItemMovieCard extends StatelessWidget {
                   child: CachedNetworkImageWidget(
                     movie.cover,
                     width: ZhSize.minTap,
-                    height: ZhSize.navBar,
+                    height: ZhSize.navBar - ZhSpace.sm,
                   ),
                 ),
                 const SizedBox(width: ZhSpace.md),
@@ -601,17 +601,17 @@ abstract final class _HomeLayout {
   static double hotRowHeight(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
     return math.max(
-      ZhSize.navBar + ZhSpace.xl,
-      scaler.scale(15) * 1.5 + scaler.scale(12) * 1.5 + ZhSpace.xl + ZhSpace.xs,
+      ZhSize.navBar,
+      scaler.scale(15) * 1.5 + scaler.scale(12) * 1.5 + ZhSpace.md,
     );
   }
 
   static double hotHeight(BuildContext context) =>
       hotRowHeight(context) * 3 +
       MediaQuery.textScalerOf(context).scale(17) * 1.3 +
-      ZhSpace.lg +
+      ZhSpace.xs +
       ZhSize.minTap +
-      ZhSpace.xxl;
+      ZhSpace.sm;
 
   static double annualHeight(BuildContext context) =>
       MediaQuery.textScalerOf(context).scale(28) * 1.3 +

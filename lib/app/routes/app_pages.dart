@@ -71,8 +71,6 @@ import '../modules/search/bindings/search_binding.dart';
 import '../modules/search/views/search_view.dart';
 import '../modules/setting/bindings/setting_binding.dart';
 import '../modules/setting/views/setting_view.dart';
-import '../modules/short_video/bindings/short_video_binding.dart';
-import '../modules/short_video/views/short_video_view.dart';
 import '../modules/time/bindings/time_binding.dart';
 import '../modules/time/views/fliqio_clock_view.dart';
 import '../modules/tool/bindings/tool_binding.dart';
@@ -91,8 +89,6 @@ import '../modules/super_webview/bindings/super_webview_binding.dart';
 import '../modules/super_webview/views/super_webview_view.dart';
 import '../modules/celebrity_detail/bindings/celebrity_detail_binding.dart';
 import '../modules/celebrity_detail/views/celebrity_detail_view.dart';
-import '../modules/short_video/bindings/short_drama_episode_binding.dart';
-import '../modules/short_video/views/short_drama_episode_view.dart';
 import '../modules/account_security/bindings/account_security_binding.dart';
 import '../modules/local_player/bindings/local_player_binding.dart';
 import '../modules/local_player/views/local_player_view.dart';
@@ -337,11 +333,6 @@ class AppPages {
       transition: Transition.rightToLeft,
     ),
     GetPage(
-      name: _Paths.SHORT_VIDEO,
-      page: () => const ShortVideoView(),
-      binding: ShortVideoBinding(),
-    ),
-    GetPage(
       name: _Paths.DATA_CENTER,
       page: () => const DataCenterView(),
       binding: DataCenterBinding(),
@@ -432,12 +423,6 @@ class AppPages {
       name: _Paths.ANALYTICS,
       page: () => const AnalyticsView(),
       binding: AnalyticsBinding(),
-      transition: Transition.cupertino,
-    ),
-    GetPage(
-      name: _Paths.SHORT_DRAMA_EPISODE,
-      page: () => const ShortDramaEpisodeView(),
-      binding: ShortDramaEpisodeBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(
