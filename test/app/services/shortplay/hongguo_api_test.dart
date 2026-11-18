@@ -230,15 +230,11 @@ void main() {
         return jsonBody({'device_id_str': '123', 'install_id_str': '456'});
       }
       if (options.uri.path != '/fallback') {
-        expect(options.method, 'GET');
-        expect(
-          options.uri.path,
-          '/reading/bookapi/video_tab/multi_video_model/v1/',
-        );
+        expect(options.method, 'POST');
+        expect(options.uri.path, '/novel/player/multi_video_model/player/v1');
         expect(options.uri.queryParameters['device_id'], '123');
         expect(options.uri.queryParameters['iid'], '456');
-        expect(options.uri.queryParameters['video_id'], _video);
-        expect(options.data, isNull);
+        expect(options.data, isNotNull);
         return jsonBody({
           'Code': 0,
           'data': {
@@ -323,19 +319,60 @@ void main() {
     api.dispose();
   });
 
-  test('搜索解析站点路由数据，单页且不返回游标', () async {
-    const html =
-        '<html><script>window._ROUTER_DATA = {"loaderData":{'
-        '"search_(keyword)/page":{"isSuccess":true,"searchList":['
-        '{"video_data":{"series_id":7679367796244892696,'
-        '"series_title":"带{花括号}的剧","episode_cnt":"12"}}]}}};</script></html>';
-    final adapter = FakeAdapter((_) => htmlBody(html));
+  test('搜索读取官网搜索接口 JSON，按 hasMore 给出下一页游标', () async {
+    final adapter = FakeAdapter(
+      (_) => jsonBody({
+        'searchList': [
+          {
+            'doc_type': 23,
+            'name': '带花括号的剧',
+            'keyword': _series,
+            'video_data': {
+              'series_id': _series,
+              'series_title': '带{花括号}的剧',
+              'episode_cnt': '12',
+              'series_cover': 'https://img.example.com/s.jpg',
+            },
+          },
+          {'video_data': {}, 'keyword': 'bad'},
+        ],
+        'totalCount': '104',
+        'pageNum': 1,
+        'totalPages': 11,
+        'hasMore': true,
+      }),
+    );
     final api = apiWith(adapter);
     final page = await api.searchSeries('穿越', cancelToken: CancelToken());
     expect(page.items.single.title, '带{花括号}的剧');
     expect(page.items.single.episodeCount, 12);
+    expect(page.nextOffset, 1);
+    final uri = adapter.calls.single.uri;
+    expect(uri.path, '/api/search/result');
+    expect(uri.queryParameters, {'aid': '8662', 'query': '穿越', 'page': '1'});
+    api.dispose();
+  });
+
+  test('搜索翻页使用 offset 映射官网页码，末页不返回游标', () async {
+    final adapter = FakeAdapter(
+      (_) => jsonBody({
+        'searchList': [
+          {
+            'video_data': {'series_id': _series, 'series_title': '末页剧'},
+          },
+        ],
+        'hasMore': false,
+      }),
+    );
+    final api = apiWith(adapter);
+    final page = await api.searchSeries(
+      '穿越',
+      offset: 2,
+      cancelToken: CancelToken(),
+    );
+    expect(page.items.single.title, '末页剧');
     expect(page.nextOffset, isNull);
-    expect(adapter.calls.single.uri.toString(), contains('/search/'));
+    expect(adapter.calls.single.uri.queryParameters['page'], '3');
     api.dispose();
   });
 

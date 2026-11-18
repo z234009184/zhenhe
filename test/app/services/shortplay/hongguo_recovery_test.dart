@@ -34,11 +34,13 @@ ResponseBody json(Object value) =>
 ResponseBody nested(Object value) => json({
   'code': 0,
   'data': {
-    'video_model_data': {
+    '1004': {
       vid: {'video_model': value},
     },
   },
 });
+const legacyPath = '/novel/player/multi_video_model/v1/';
+bool isLegacy(RequestOptions request) => request.uri.path == legacyPath;
 
 class Adapter implements HttpClientAdapter {
   Adapter(this.handler);
@@ -68,9 +70,9 @@ void main() {
   for (final cancel in [false, true]) {
     testWidgets('空包恢复等待一秒，取消立即结束 cancel=$cancel', (tester) async {
       final adapter = Adapter(
-        (request) => request.method == 'GET'
-            ? ResponseBody.fromString('', 200)
-            : nested(model()),
+        (request) => isLegacy(request)
+            ? nested(model())
+            : ResponseBody.fromString('', 200),
       );
       final api = signer(adapter);
       addTearDown(api.dispose);
@@ -88,14 +90,14 @@ void main() {
           );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 999));
-      expect(adapter.calls, hasLength(1));
+      expect(adapter.calls, hasLength(2));
       expect(done, isFalse);
       if (cancel) token.cancel();
       await tester.pump(
         cancel ? Duration.zero : const Duration(milliseconds: 1),
       );
       expect(done, isTrue);
-      expect(adapter.calls, hasLength(cancel ? 1 : 2));
+      expect(adapter.calls, hasLength(cancel ? 2 : 3));
       if (cancel) {
         expect(failure, isA<DioException>());
       } else {
@@ -128,18 +130,18 @@ void main() {
         adapter.calls.where(
           (request) => request.uri.path != '/service/2/device_register/',
         ),
-        hasLength(1),
+        hasLength(2),
       );
       // 冷却期仍保留拒绝性质，不能用旧身份继续取流。
       await expectLater(
         api.fetchAppPlayUrl(vid, cancelToken: CancelToken()),
         throwsA(isA<ShortplayApiException>()),
       );
-      expect(adapter.calls, hasLength(3));
+      expect(adapter.calls, hasLength(4));
     });
   }
 
-  test('签名 GET 不跟随重定向，也不转发签名到新查询串', () async {
+  test('签名 POST 不跟随重定向，也不转发签名到新查询串', () async {
     final adapter = Adapter(
       (_) => ResponseBody.fromString(
         '',
@@ -156,14 +158,14 @@ void main() {
       throwsA(isA<ShortplayApiException>()),
     );
     expect(adapter.calls, hasLength(1));
-    expect(adapter.calls.single.method, 'GET');
+    expect(adapter.calls.single.method, 'POST');
   });
 
   test('旧接口请求压缩正文并对实际传输字节生成摘要', () async {
     final adapter = Adapter(
-      (request) => request.method == 'GET'
-          ? ResponseBody.fromString('', 200)
-          : nested(model()),
+      (request) => isLegacy(request)
+          ? nested(model())
+          : ResponseBody.fromString('', 200),
     );
     final api = signer(adapter);
     addTearDown(api.dispose);
@@ -183,7 +185,7 @@ void main() {
   });
 
   for (final stringModel in [false, true]) {
-    test('优先无正文 GET 解析嵌套模型 string=$stringModel', () async {
+    test('优先 v5 player POST 解析嵌套模型 string=$stringModel', () async {
       final adapter = Adapter(
         (_) => nested(stringModel ? jsonEncode(model()) : model()),
       );
@@ -193,20 +195,24 @@ void main() {
       expect(source.url.path, '/test.mp4');
       expect(source.keyHex, '');
       expect(adapter.calls, hasLength(1));
-      final get = adapter.calls.last;
-      expect(get.method, 'GET');
-      expect(get.uri.path, '/reading/bookapi/video_tab/multi_video_model/v1/');
-      expect(get.uri.queryParameters, containsPair('video_id', vid));
-      expect(get.uri.queryParameters, containsPair('version_code', '73932'));
-      expect(get.headers['User-Agent'], startsWith('com.phoenix.read/73932 '));
-      expect(get.data, isNull);
+      final post = adapter.calls.last;
+      expect(post.method, 'POST');
+      expect(post.uri.path, '/novel/player/multi_video_model/player/v1');
+      expect(post.uri.queryParameters, containsPair('aid', '8662'));
+      expect(post.uri.queryParameters, containsPair('version_code', '74332'));
+      expect(post.uri.queryParameters, containsPair('device_id', '123'));
+      expect(post.uri.queryParameters, containsPair('iid', '456'));
+      expect(post.headers['User-Agent'], startsWith('com.phoenix.read/73932 '));
+      expect(post.headers['Content-Encoding'], 'gzip');
+      expect(post.headers, contains('x-medusa'));
+      expect(post.headers, contains('x-helios'));
+      expect(post.headers, contains('x-khronos'));
+      expect(post.headers['x-ss-stub'], isNotNull);
+      final body = post.data as List<int>;
+      expect(jsonDecode(utf8.decode(gzip.decode(body)))['dr_scene'], 'player');
       expect(
-        get.headers.keys.map((v) => v.toLowerCase()),
-        isNot(contains('x-ss-stub')),
-      );
-      expect(
-        get.headers.keys.map((v) => v.toLowerCase()),
-        isNot(contains('content-encoding')),
+        post.headers['x-ss-stub'],
+        md5.convert(body).toString().toUpperCase(),
       );
     });
   }
@@ -316,7 +322,7 @@ void main() {
     });
   }
 
-  test('两条接口均空响应后停止', () async {
+  test('v5 主备域名与旧接口均空响应后停止', () async {
     final adapter = Adapter((_) => ResponseBody.fromString('', 200));
     final api = signer(adapter);
     addTearDown(api.dispose);
@@ -324,7 +330,8 @@ void main() {
       api.fetchAppPlayUrl(vid, cancelToken: CancelToken()),
       throwsA(isA<ShortplayApiException>()),
     );
-    expect(adapter.calls, hasLength(2));
+    expect(adapter.calls, hasLength(3));
+    expect(adapter.calls[1].uri.host, contains('sinfonlinea'));
   });
 
   test('模型请求超过总预算时取消传输并停止重试', () async {
@@ -378,9 +385,9 @@ void main() {
   test('二次注册临时失败仍以原身份尝试一次旧 POST', () async {
     var registrations = 0;
     final adapter = Adapter(
-      (request) => request.method == 'GET'
-          ? ResponseBody.fromString('', 200)
-          : nested(model()),
+      (request) => isLegacy(request)
+          ? nested(model())
+          : ResponseBody.fromString('', 200),
     );
     final api = HongguoSignedMedia(
       dio: Dio()..httpClientAdapter = adapter,
@@ -394,7 +401,7 @@ void main() {
     final source = await api.fetchAppPlayUrl(vid, cancelToken: CancelToken());
     expect(source.url.path, '/test.mp4');
     expect(registrations, 2);
-    expect(adapter.calls, hasLength(2));
+    expect(adapter.calls, hasLength(3));
     expect(adapter.calls.last.uri.queryParameters['device_id'], '123');
   });
 
@@ -402,7 +409,7 @@ void main() {
     var now = DateTime(2026);
     var registrations = 0;
     final adapter = Adapter((request) {
-      if (request.method == 'GET') {
+      if (!isLegacy(request)) {
         now = now.add(const Duration(seconds: 5));
         return ResponseBody.fromString('', 200);
       }
@@ -419,7 +426,8 @@ void main() {
     addTearDown(api.dispose);
     await api.fetchAppPlayUrl(vid, cancelToken: CancelToken());
     expect(registrations, 1);
-    expect(adapter.calls.last.receiveTimeout, const Duration(seconds: 7));
+    expect(adapter.calls, hasLength(3));
+    expect(adapter.calls.last.receiveTimeout, const Duration(seconds: 2));
   });
 
   test('取消正在进行的真实注册传输并允许下次重新注册', () async {

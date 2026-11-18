@@ -123,6 +123,7 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
       'video-player-screen-${identityHashCode(this)}';
   bool _isAppForeground = true;
   bool _resumeAfterBackground = false;
+  bool? _lastScreenAwakePlayingState;
 
   PlaybackResumeCardService? get _resumeCards =>
       Get.isRegistered<PlaybackResumeCardService>()
@@ -2219,6 +2220,10 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
   void videoStateListener() async {
     if (_isDisposed || vodController == null) return;
     final value = playerValue!;
+    if (_lastScreenAwakePlayingState != value.isPlaying) {
+      _lastScreenAwakePlayingState = value.isPlaying;
+      unawaited(_syncScreenAwake());
+    }
     if (value.hasError) {
       _stopPlaybackActivityTimers();
       _handlePlayerError();

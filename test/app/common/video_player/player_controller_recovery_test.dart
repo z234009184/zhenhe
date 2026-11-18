@@ -6,8 +6,14 @@ import 'package:video_player/video_player.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  _RecordingController createController({DateTime Function()? playbackNow}) {
-    final controller = _RecordingController(playbackNow: playbackNow);
+  _RecordingController createController({
+    DateTime Function()? playbackNow,
+    ScreenAwakeService? screenAwake,
+  }) {
+    final controller = _RecordingController(
+      playbackNow: playbackNow,
+      screenAwake: screenAwake,
+    );
     controller.vodController = _FakePlayer();
     controller.playerState.value = PlayerState.paused;
     controller.videoStateListener();
@@ -103,13 +109,36 @@ void main() {
     player.value = player.value.copyWith(isPlaying: false);
     controller.videoStateListener();
   });
+
+  testWidgets('未经 play 直接开始播放时申请屏幕常亮，暂停后释放', (tester) async {
+    final toggles = <bool>[];
+    final awake = ScreenAwakeService(
+      toggle: (enabled) async => toggles.add(enabled),
+      isEnabled: () async => false,
+    );
+    final controller = createController(screenAwake: awake);
+    final player = controller.vodController! as _FakePlayer;
+    controller.playerState.value = PlayerState.playing;
+
+    player.value = player.value.copyWith(isPlaying: true);
+    controller.videoStateListener();
+    await tester.pump(Duration.zero);
+    expect(awake.isRequested, isTrue);
+    expect(toggles, [true]);
+
+    player.value = player.value.copyWith(isPlaying: false);
+    controller.videoStateListener();
+    await tester.pump(Duration.zero);
+    expect(awake.isRequested, isFalse);
+    expect(toggles, [true, false]);
+  });
 }
 
 class _RecordingController extends PlayerController {
-  _RecordingController({super.playbackNow})
+  _RecordingController({super.playbackNow, ScreenAwakeService? screenAwake})
     : super(
         playerTypeProvider: () => 1,
-        screenAwakeService: _NoopScreenAwake(),
+        screenAwakeService: screenAwake ?? _NoopScreenAwake(),
       );
   final requests = <Duration>[];
 

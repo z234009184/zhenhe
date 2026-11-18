@@ -11,7 +11,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'hongguo_media_codec_golden.dart';
-import 'hongguo_video_tab_golden.dart';
 
 class _ReplayRandom implements Random {
   _ReplayRandom(this.values);
@@ -62,31 +61,6 @@ void main() {
     fixture.signer.dispose();
   });
 
-  test('video_tab 无正文签名与上游固定向量逐字节一致', () {
-    final expected = jsonDecode(hongguoVideoTabGoldenJson) as Map;
-    var byteDraw = 0;
-    final signer = HongguoSignedMedia(
-      now: () => DateTime.fromMillisecondsSinceEpoch(1800000000123),
-      processStarted: 1800000000000,
-      processNonce: 'AQEBAQEBAQEBAQEBAQEBAQEB',
-      random: HongguoMediaRandom(
-        bytes: (_) => Uint8List.fromList(
-          byteDraw++ == 0 ? [29, 205, 9, 25] : [1, 2, 3, 4],
-        ),
-      ),
-    );
-    addTearDown(signer.dispose);
-    final signed = signer.playbackRequest(
-      '{}',
-      const HongguoPlaybackIdentity('123456', '654321', 'synthetic'),
-      videoId: '7700946421087751193',
-    );
-    expect(signed.url, expected['url']);
-    expect(signed.method, 'GET');
-    expect(signed.body, isEmpty);
-    expect(signed.headers, expected['headers']);
-  });
-
   test('播放签名绑定设备身份与最终时间，不混入旧签名族', () {
     final signer = HongguoSignedMedia();
     const identity = HongguoPlaybackIdentity('123456', '654321', 'cdid-x');
@@ -107,17 +81,28 @@ void main() {
     }
     expect(signed.headers['User-Agent'], HongguoSignedMedia.playbackUserAgent);
     expect(signed.headers['x-tt-store-region'], 'cn');
-    final alternate = signer.playbackRequest(payload, identity, videoId: '1');
+    final primary = signer.playbackRequest(payload, identity, videoId: '1');
+    expect(
+      Uri.parse(primary.url).host,
+      Uri.parse(HongguoSignedMedia.playerApi).host,
+    );
+    expect(
+      Uri.parse(primary.url).path,
+      '/novel/player/multi_video_model/player/v1',
+    );
+    expect(primary.method, 'POST');
+    expect(primary.body, isNotEmpty);
+    final alternate = signer.playbackRequest(
+      payload,
+      identity,
+      videoId: '1',
+      alternate: true,
+    );
     expect(
       Uri.parse(alternate.url).host,
-      Uri.parse(HongguoSignedMedia.videoTabApi).host,
+      Uri.parse(HongguoSignedMedia.playerAlternateApi).host,
     );
-    expect(
-      Uri.parse(alternate.url).path,
-      '/reading/bookapi/video_tab/multi_video_model/v1/',
-    );
-    expect(alternate.method, 'GET');
-    expect(alternate.body, isEmpty);
+    expect(alternate.method, 'POST');
     signer.dispose();
   });
 
@@ -231,12 +216,30 @@ void main() {
       final adapter = _FakeAdapter((options) async {
         requests++;
         // 每次播放请求都必须带签名头，否则源站直接回空数据。
+        if (requests <= 2) {
+          for (final header in const ['x-khronos', 'x-helios', 'x-medusa']) {
+            expect(options.headers[header], isNotEmpty, reason: header);
+          }
+          expect(options.method, 'POST');
+          expect(options.uri.path, '/novel/player/multi_video_model/player/v1');
+          expect(options.uri.queryParameters['device_id'], '123');
+          if (requests == 1) {
+            expect(
+              options.uri.host,
+              Uri.parse(HongguoSignedMedia.playerApi).host,
+            );
+            expect(options.headers['Connection'], isNull);
+            return ResponseBody.fromString('', 200);
+          }
+          expect(
+            options.uri.host,
+            Uri.parse(HongguoSignedMedia.playerAlternateApi).host,
+          );
+          expect(options.headers['Connection'], 'close');
+          return ResponseBody.fromString('', 200);
+        }
         for (final header in const ['x-khronos', 'x-argus', 'x-ladon']) {
           expect(options.headers[header], isNotEmpty, reason: header);
-        }
-        if (requests == 1) {
-          expect(options.uri.host, Uri.parse(HongguoMediaCodec.videoApi).host);
-          return ResponseBody.fromString('', 200);
         }
         expect(options.method, 'POST');
         expect(options.uri.path, '/novel/player/multi_video_model/v1/');
@@ -276,7 +279,7 @@ void main() {
         cancelToken: CancelToken(),
       );
       expect(result.definition, '720p');
-      expect(requests, 2);
+      expect(requests, 3);
       expect(registrations, 2);
       signer.dispose();
     });
@@ -335,11 +338,8 @@ void main() {
       expect(source.codec, 'hevc');
       expect(source.keyHex, golden['derive']['key']);
       expect(source.definitions, ['1080p', '720p']);
-      expect(calls.first.method, 'GET');
-      expect(
-        calls.first.uri.path,
-        '/reading/bookapi/video_tab/multi_video_model/v1/',
-      );
+      expect(calls.first.method, 'POST');
+      expect(calls.first.uri.path, '/novel/player/multi_video_model/player/v1');
       expect(calls.last.method, 'GET');
       expect(calls.last.uri.toString(), fallbackUrl);
       fixture.signer.dispose();

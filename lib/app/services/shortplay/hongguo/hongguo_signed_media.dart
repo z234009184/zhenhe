@@ -20,6 +20,7 @@ import '../shortplay_api.dart';
 import 'hongguo_media_codec.dart';
 import 'hongguo_playback_device.dart';
 import 'hongguo_playback_signature.dart';
+import 'hongguo_playback_v5.dart';
 
 /// 一次签名请求的 URL、头与请求体。
 class HongguoSignedRequest {
@@ -168,20 +169,60 @@ class HongguoSignedMedia {
       'Build/BP2A.250605.031.A3; Cronet/TTNetVersion:04657795 2026-01-23 '
       'QuicVersion:c67e9834 2025-09-08)';
 
-  static const videoTabApi =
-      'https://api5-normal-sinfonlineb.fqnovel.com/reading/bookapi/video_tab/multi_video_model/v1/';
+  static const playerUserAgent =
+      'com.phoenix.read/73932 (Linux; U; Android 12; zh_CN_#Hans; PGT-AN10; '
+      'Build/V417IR;tt-ok/3.12.13.20)';
 
-  /// 组装带设备身份的 `multi_video_model/v1` 签名请求。
+  static const playerApi =
+      'https://api5-normal-sinfonlineb.fqnovel.com/novel/player/multi_video_model/player/v1';
+  static const playerAlternateApi =
+      'https://api5-normal-sinfonlinea.fqnovel.com/novel/player/multi_video_model/player/v1';
+
+  /// 组装播放请求。
   ///
-  /// 551 签名绑定最终查询串、压缩正文和同一时间戳。
+  /// [videoId] 非空时使用 v5 `player/v1` gzip POST（上游当前可用的协议），
+  /// [alternate] 切到备用 API 域名；为空时退回旧 `multi_video_model/v1` 签名。
   HongguoSignedRequest playbackRequest(
     String payload,
     HongguoPlaybackIdentity identity, {
     String? videoId,
+    bool alternate = false,
   }) {
-    final isTab = videoId != null;
-    final versionCode = isTab ? '73932' : '74332';
-    final versionName = isTab ? '7.3.9.32' : '7.4.3.32';
+    if (videoId != null) {
+      final body = Uint8List.fromList(gzip.encode(utf8.encode(payload)));
+      final signed = HongguoPlaybackV5.sign(
+        base: alternate ? playerAlternateApi : playerApi,
+        values: {
+          'aid': '8662',
+          'app_name': 'novelread',
+          'version_code': '74332',
+          'version_name': '7.4.3.32',
+          'channel': 'vivo_8662_64',
+          'device_platform': 'android',
+          'device_type': 'PGT-AN10',
+          'os_version': '12',
+          'update_version_code': '74332',
+          'iid': identity.installId,
+          'cdid': identity.cdid,
+          'device_id': identity.deviceId,
+        },
+        body: body,
+        nowMs: _now().millisecondsSinceEpoch,
+      );
+      return HongguoSignedRequest(
+        url: signed.url,
+        headers: {
+          'User-Agent': playerUserAgent,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Encoding': 'gzip',
+          ...signed.headers,
+        },
+        body: body,
+      );
+    }
+    final versionCode = '74332';
+    final versionName = '7.4.3.32';
     final device = <String, String>{
       ...HongguoMediaCodec.device,
       'version_code': versionCode,
@@ -193,33 +234,18 @@ class HongguoSignedMedia {
       'iid': identity.installId,
       'cdid': identity.cdid,
     };
-    final endpoint = isTab ? videoTabApi : HongguoMediaCodec.videoApi;
-    // GET 的空签名输入表示无正文，传输时必须发送 null。
-    final body = Uint8List.fromList(
-      isTab ? [] : gzip.encode(utf8.encode(payload)),
-    );
+    final body = Uint8List.fromList(gzip.encode(utf8.encode(payload)));
     final nowMs = _now().millisecondsSinceEpoch;
     final khronos = nowMs ~/ 1000;
     final query = HongguoMediaCodec.pythonUrlEncode({
       ...device,
-      if (isTab) ...{
-        'video_id': videoId,
-        'video_id_type': '0',
-        'device_level': '1',
-        'need_all_video_definition': '1',
-        'need_mp4_align': '0',
-        'use_os_player': '0',
-        'video_platform': '1024',
-        'source': '0',
-        'from_video_id': '',
-      },
       'ts': '$khronos',
       '_rticket': '$nowMs',
     });
-    final url = '$endpoint?$query';
+    final url = '${HongguoMediaCodec.videoApi}?$query';
     final signature = HongguoPlaybackSignature.sign(
       query: query,
-      body: isTab ? null : body,
+      body: body,
       seconds: khronos,
       randomField: ByteData.sublistView(
         _random.bytes(4),
@@ -227,14 +253,11 @@ class HongguoSignedMedia {
       ladonRandom: _random.bytes(4),
     );
     final headers = <String, String>{
-      'User-Agent': playbackUserAgent.replaceFirst('74332', versionCode),
+      'User-Agent': playbackUserAgent,
       'Accept': 'application/json; charset=utf-8,application/x-protobuf',
-      if (!isTab) ...{
-        'Content-Type': 'application/json; charset=UTF-8',
-        'Content-Encoding': 'gzip',
-      } else
-        'x-tt-request-tag': 't=0;n=0',
-      'passport-sdk-version': isTab ? '50561' : '5051452',
+      'Content-Type': 'application/json; charset=UTF-8',
+      'Content-Encoding': 'gzip',
+      'passport-sdk-version': '5051452',
       'x-ss-dp': HongguoMediaCodec.aid,
       'sdk-version': '2',
       'x-xs-from-web': '0',
@@ -243,12 +266,7 @@ class HongguoSignedMedia {
       'x-tt-store-region': 'cn',
       'x-tt-store-region-src': 'did',
     };
-    return HongguoSignedRequest(
-      url: url,
-      headers: headers,
-      body: body,
-      method: isTab ? 'GET' : 'POST',
-    );
+    return HongguoSignedRequest(url: url, headers: headers, body: body);
   }
 
   /// 解析单集片源；返回带全部清晰度列表的 [ShortplayMediaSource]。
@@ -266,6 +284,7 @@ class HongguoSignedMedia {
         'detail_page_version': 0,
         'device_level': 3,
         'disable_digg_stat': false,
+        'disable_video_relate_book': false,
         'need_all_video_definition': true,
         'need_mp4_align': false,
         'use_os_player': false,
@@ -275,6 +294,7 @@ class HongguoSignedMedia {
       'mixed_video_id_map': {
         '1004': [vid],
       },
+      'dr_scene': 'player',
     });
     // 播放身份可能只能使用一次：每次取流都注册新身份（与参考项目 5.4+ 一致）。
     final identity = await _identity(cancelToken: cancelToken);
@@ -321,27 +341,29 @@ class HongguoSignedMedia {
   ) async {
     Map<String, dynamic> response;
     for (var attempt = 0; ; attempt++) {
-      // 优先当前 video_tab；只有空包才允许一次旧 POST 恢复。
+      // 依次尝试 v5 主域名、v5 备用域名；仍为空包才允许一次旧 POST 恢复。
       final signed = playbackRequest(
         payload,
         identity,
-        videoId: attempt == 0 ? vid : null,
+        videoId: attempt < 2 ? vid : null,
+        alternate: attempt == 1,
       );
       try {
         response = await _requestJson(
           signed.url,
           method: signed.method,
           headers: {...signed.headers, if (attempt > 0) 'Connection': 'close'},
-          data: signed.method == 'GET' ? null : signed.body,
+          data: signed.body,
           deadline: deadline,
           domains: _apiDomains,
           cancelToken: cancelToken,
         );
         break;
       } on _EmptyPlaybackResponse {
-        if (attempt > 0 || deadline.difference(_now()).inMilliseconds < 1000) {
+        if (attempt >= 2 || deadline.difference(_now()).inMilliseconds < 1000) {
           throw const ShortplayApiException('解析：播放接口返回空数据，请稍后重试');
         }
+        if (attempt == 0) continue;
         if (deadline.difference(_now()).inMilliseconds >= 8000) {
           try {
             identity = await _identity(
@@ -376,7 +398,7 @@ class HongguoSignedMedia {
       throw const ShortplayApiException('解析：接口暂未提供本集播放信息');
     }
     final data = _map(response['data']);
-    final entries = _map(data['video_model_data'] ?? data);
+    final entries = _map(data['1004'] ?? data['video_model_data'] ?? data);
     final entry = _map(entries[vid]);
     var model = entry['video_model'];
     if (model is String) {

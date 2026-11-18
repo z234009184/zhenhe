@@ -127,38 +127,35 @@ class HongguoWebApi {
     );
   }
 
-  /// 官网搜索：单页返回。
+  /// 官网搜索：`/api/search/result` 返回 JSON；页面本身已不再内嵌搜索结果。
+  ///
+  /// [offset] 从 0 起，对应官网页码 `offset + 1`；仍有下一页时返回 nextOffset。
   Future<ShortplaySearchPage> search(
     String keyword, {
+    int offset = 0,
     required CancelToken cancelToken,
   }) async {
     final key = keyword.trim();
     if (key.isEmpty) throw const ShortplayApiException('搜索：关键词无效');
-    final html = await _fetchHtml(
-      '$baseUrl/search/${Uri.encodeComponent(key)}',
+    final page = offset < 0 ? 1 : offset + 1;
+    final json = await _fetchJson(
+      '$baseUrl/api/search/result?aid=8662'
+      '&query=${Uri.encodeQueryComponent(key)}&page=$page',
       stage: '搜索',
       cancelToken: cancelToken,
     );
-    final router = routerData(html);
-    final loader = router?['loaderData'];
-    Map<String, dynamic>? page;
-    if (loader is Map) {
-      for (final entry in loader.entries) {
-        if (!'${entry.key}'.contains('search')) continue;
-        final value = entry.value;
-        if (value is Map && value['searchList'] is List) {
-          page = Map<String, dynamic>.from(value);
-          break;
-        }
-      }
-    }
-    if (page == null || page['isSuccess'] == false) {
+    final rows = json['searchList'];
+    if (rows is! List) {
       throw const ShortplayApiException('搜索：返回结构无效');
     }
-    final rows = (page['searchList'] as List).whereType<Map>().toList();
+    final list = rows.whereType<Map>().toList();
+    final items = HongguoMapper.seriesList(list);
+    if (list.isNotEmpty && items.isEmpty) {
+      throw const ShortplayApiException('搜索：返回的条目无法识别');
+    }
     return ShortplaySearchPage(
-      items: List.unmodifiable(HongguoMapper.seriesList(rows)),
-      nextOffset: null,
+      items: List.unmodifiable(items),
+      nextOffset: json['hasMore'] == true ? page : null,
     );
   }
 
@@ -195,6 +192,7 @@ class HongguoWebApi {
     required String stage,
     required CancelToken cancelToken,
     int maxBytes = 8 * 1024 * 1024,
+    String accept = 'text/html,application/xhtml+xml',
   }) async {
     if (cancelToken.isCancelled) throw cancelToken.cancelError!;
     final Response<String> response;
@@ -206,7 +204,7 @@ class HongguoWebApi {
           headers: {
             'User-Agent': _userAgent,
             'Referer': '$baseUrl/',
-            'Accept': 'text/html,application/xhtml+xml',
+            'Accept': accept,
           },
           responseType: ResponseType.plain,
           followRedirects: false,
@@ -229,6 +227,34 @@ class HongguoWebApi {
       throw ShortplayApiException('$stage：页面过大');
     }
     return text;
+  }
+
+  Future<Map<String, dynamic>> _fetchJson(
+    String url, {
+    required String stage,
+    required CancelToken cancelToken,
+  }) async {
+    final text = await _fetchHtml(
+      url,
+      stage: stage,
+      cancelToken: cancelToken,
+      maxBytes: 4 * 1024 * 1024,
+      accept: 'application/json, text/plain, */*',
+    );
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(text);
+    } on FormatException {
+      throw ShortplayApiException('$stage：返回结构无效');
+    }
+    if (decoded is! Map) throw ShortplayApiException('$stage：返回结构无效');
+    final code = decoded['code'];
+    if (code is String) {
+      throw ShortplayApiException(
+        '$stage：搜索服务暂不可用（${decoded['message'] ?? code}）',
+      );
+    }
+    return Map<String, dynamic>.from(decoded);
   }
 
   static String _contentType(ShortplayCategory category) =>
