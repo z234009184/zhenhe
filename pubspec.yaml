@@ -75,6 +75,7 @@ dependencies:
   m3u_parser_nullsafe: 1.0.3
   encrypt: 5.0.3
   crypto: 3.0.7
+  ed25519_edwards: 0.3.1
   uuid: 4.6.0
 
   dartx: 1.2.0
@@ -162,3 +163,4 @@ flutter:
   assets:
     - assets/images/
     - assets/shortplay_danmaku_emoji/
+    - assets/shortplay_bundles/

@@ -20,7 +20,26 @@ import 'value.dart';
 const String _libName = 'jsf';
 
 final ffi.DynamicLibrary _dylib = () {
-  if (Platform.isMacOS || Platform.isIOS) {
+  if (Platform.isMacOS) {
+    try {
+      return ffi.DynamicLibrary.open('$_libName.framework/$_libName');
+    } on ArgumentError {
+      final envPath = Platform.environment['JSF_DYLIB_PATH'];
+      final candidates = <String>[
+        if (envPath != null && envPath.isNotEmpty) envPath,
+        'build/jsf_host/lib$_libName.dylib',
+        'build/macos/Build/Products/Debug/zhenhe.app/Contents/Frameworks/$_libName.framework/$_libName',
+        'build/macos/Build/Products/Release/zhenhe.app/Contents/Frameworks/$_libName.framework/$_libName',
+      ];
+      for (final path in candidates) {
+        if (File(path).existsSync()) {
+          return ffi.DynamicLibrary.open(path);
+        }
+      }
+      rethrow;
+    }
+  }
+  if (Platform.isIOS) {
     return ffi.DynamicLibrary.open('$_libName.framework/$_libName');
   }
   if (Platform.isAndroid ||
