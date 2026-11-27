@@ -140,7 +140,7 @@ void main() {
     expect(historyService.readCount, 1);
   });
 
-  test('普通影视和短剧沿用各自续播路由参数', () async {
+  test('普通影视继续续播，旧短剧按剧名转到新版搜索并保留旧进度', () async {
     final historyService = _FakeHistoryService(records: []);
     final navigations = <({String route, Object? arguments})>[];
     final controller = buildController(
@@ -157,11 +157,11 @@ void main() {
 
     expect(navigations.first.route, Routes.VIDEO_DETAIL);
     expect(navigations.first.arguments, same(movie));
-    expect(navigations.last.route, Routes.SHORT_DRAMA_EPISODE);
-    final dramaArguments = navigations.last.arguments! as Map;
-    expect(dramaArguments['drama'], same(drama));
-    expect(dramaArguments['startEpisodeIndex'], 2);
-    expect(dramaArguments['startPosition'], 20);
+    expect(navigations.last.route, Routes.SHORTPLAY_SEARCH);
+    expect(navigations.last.arguments, '作品2');
+    expect(drama.historyPlayIndex, 2);
+    expect(drama.historyPosition, 20);
+    expect(drama.isShortDrama, isTrue);
   });
 }
 

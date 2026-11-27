@@ -155,9 +155,16 @@ void main() {
     final source = File(
       'lib/app/modules/profile/views/profile_view.dart',
     ).readAsStringSync();
-    final guestSection = source.substring(
-      source.indexOf('_buildGuestServiceItems()'),
+    final guestStart = source.indexOf(
+      'List<ProfileServiceItem> _buildGuestServiceItems(',
     );
+    expect(guestStart, greaterThanOrEqualTo(0));
+    final guestEnd = source.indexOf(
+      'List<ProfileServiceItem> _buildReviewServiceItems(',
+      guestStart,
+    );
+    expect(guestEnd, greaterThan(guestStart));
+    final guestSection = source.substring(guestStart, guestEnd);
     expect(guestSection, contains('Routes.SETTING'));
   });
 }

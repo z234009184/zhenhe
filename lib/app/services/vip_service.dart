@@ -175,15 +175,16 @@ class VipService extends GetxService {
     _isRefreshing = true;
     try {
       final profile = await app.getProfile(userId: userId);
+      if (profile == null) {
+        // 资料读取失败（网络抖动等）不代表会员过期，保留最近成功的展示状态。
+        return app.isVipUser.value;
+      }
       final wasVip = app.isVipUser.value;
-      final isVipNow =
-          profile != null &&
-          profile.vipStatus &&
-          _isNotExpired(profile.vipExpireAt);
+      final isVipNow = profile.vipStatus && _isNotExpired(profile.vipExpireAt);
       app.isVipUser.value = isVipNow;
       _lastRefreshAt = DateTime.now();
 
-      if (profile != null && showPrompt && isVipNow) {
+      if (showPrompt && isVipNow) {
         await _showVipSuccessPromptIfNeeded(profile, wasVip: wasVip);
       } else if (wasVip && !isVipNow) {
         SmartDialog.showToast('VIP 已过期');

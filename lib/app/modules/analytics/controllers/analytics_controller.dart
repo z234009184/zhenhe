@@ -106,12 +106,8 @@ class AnalyticsController extends GetxController {
   Future<void> openRecord(MovieDetailEntity entity) async {
     if (entity.isShortDrama) {
       await navigate(
-        Routes.SHORT_DRAMA_EPISODE,
-        arguments: {
-          'drama': entity,
-          'startEpisodeIndex': entity.historyPlayIndex,
-          'startPosition': entity.historyPosition,
-        },
+        Routes.SHORTPLAY_SEARCH,
+        arguments: entity.vodName?.trim() ?? '',
       );
       return;
     }

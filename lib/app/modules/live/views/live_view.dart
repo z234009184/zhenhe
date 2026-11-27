@@ -6,10 +6,13 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:video_player/video_player.dart';
 
-import '../../../common/liquid_glass_widget.dart';
 import '../../../common/loading_widget.dart';
 import '../../../design/colors/color_font.dart';
 import '../../../design/theme/theme_manager.dart';
+import '../../../design/components/zh_icon_button.dart';
+import '../../../design/tokens/zh_colors.dart';
+import '../../../design/tokens/zh_metrics.dart';
+import '../../../design/tokens/zh_typography.dart';
 import '../../../design/typography/app_text_styles.dart';
 import '../controllers/live_controller.dart';
 import '../data/live_channel.dart';
@@ -360,51 +363,57 @@ class _LiveViewState extends State<LiveView> {
   }
 
   Widget _buildPageHeader() {
-    return SizedBox(
+    final c = ZhColors.of(context);
+    return Padding(
       key: const ValueKey('live-page-header'),
-      height: 62,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          children: [
-            if (!_isTabPresentation) ...[
-              KeyedSubtree(
-                key: const ValueKey('live-back-button'),
-                child: LiquidGlassBackButton(color: AppColors.textPrimary),
-              ),
-              const SizedBox(width: 6),
-            ],
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '电视直播',
-                    style: AppTextStyles.headlineSmall.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (controller.liveMapList.isNotEmpty)
-                    Text(
-                      '${_totalChannelCount()} 个频道 · ${controller.groupList.length} 个分组',
-                      style: AppTextStyle.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                ],
-              ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: ZhSpace.lg,
+        vertical: ZhSpace.sm,
+      ),
+      child: Row(
+        children: [
+          if (!_isTabPresentation) ...[
+            ZhIconButton(
+              key: const ValueKey('live-back-button'),
+              icon: Icons.arrow_back_rounded,
+              tooltip: '返回',
+              onPressed: () => Get.back(),
             ),
-            LiquidGlassButton(
-              label: '订阅源',
-              sfSymbol: 'plus.circle.fill',
-              icon: Icons.add_rounded,
-              iconColor: AppColors.textPrimary,
-              onTap: controller.onJumpAddM3u,
-            ),
+            const SizedBox(width: ZhSpace.xs),
           ],
-        ),
+          Container(
+            width: ZhSize.minTap,
+            height: ZhSize.minTap,
+            decoration: BoxDecoration(
+              color: c.blue.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(ZhRadius.sheet),
+            ),
+            child: Icon(Icons.live_tv_rounded, color: c.blue),
+          ),
+          const SizedBox(width: ZhSpace.md),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('电视直播', style: ZhTypography.title(c)),
+                if (controller.liveMapList.isNotEmpty) ...[
+                  const SizedBox(height: ZhSpace.xs),
+                  Text(
+                    '${_totalChannelCount()} 个频道 · ${controller.groupList.length} 个分组',
+                    style: ZhTypography.caption(c),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: ZhSpace.sm),
+          ZhIconButton(
+            icon: Icons.add_circle_outline_rounded,
+            tooltip: '添加订阅源',
+            onPressed: controller.onJumpAddM3u,
+          ),
+        ],
       ),
     );
   }
@@ -924,31 +933,26 @@ class _LiveViewState extends State<LiveView> {
     bool compact = false,
     bool showCloseButton = false,
   }) {
+    final c = ZhColors.of(context);
     return Column(
       key: const ValueKey('live-channel-directory'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(compact ? 14 : 16, 10, 10, 8),
+          padding: const EdgeInsets.fromLTRB(
+            ZhSpace.lg,
+            ZhSpace.sm,
+            ZhSpace.lg,
+            ZhSpace.sm,
+          ),
           child: Row(
             children: [
-              Expanded(
-                child: Text(
-                  '频道',
-                  style: AppTextStyles.headlineSmall.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              Text(
-                '${_totalChannelCount()} 个',
-                style: AppTextStyle.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
+              Icon(Icons.dashboard_outlined, color: c.blue, size: ZhSpace.lg),
+              const SizedBox(width: ZhSpace.sm),
+              Expanded(child: Text('频道', style: ZhTypography.headline(c))),
+              Text('${_totalChannelCount()} 个', style: ZhTypography.caption(c)),
               if (showCloseButton) ...[
-                const SizedBox(width: 6),
+                const SizedBox(width: ZhSpace.xs),
                 _buildThemeIconButton(
                   icon: Icons.close_rounded,
                   label: '关闭频道列表',
@@ -958,8 +962,17 @@ class _LiveViewState extends State<LiveView> {
             ],
           ),
         ),
-        SizedBox(height: 42, child: _buildGroupSelector()),
-        const SizedBox(height: 6),
+        SizedBox(
+          height:
+              (MediaQuery.textScalerOf(
+                            context,
+                          ).scale(ZhTypography.callout(c).fontSize!) *
+                          ZhTypography.callout(c).height! +
+                      ZhSpace.lg)
+                  .clamp(ZhSize.minTap, double.infinity),
+          child: _buildGroupSelector(),
+        ),
+        const SizedBox(height: ZhSpace.sm),
         Expanded(
           child: PageView.builder(
             key: const ValueKey('live-group-pages'),
@@ -976,12 +989,13 @@ class _LiveViewState extends State<LiveView> {
   }
 
   Widget _buildGroupSelector() {
+    final c = ZhColors.of(context);
     return ListView.separated(
       controller: _groupScrollController,
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.symmetric(horizontal: ZhSpace.lg),
       itemCount: controller.groupList.length,
-      separatorBuilder: (_, __) => const SizedBox(width: 8),
+      separatorBuilder: (_, __) => const SizedBox(width: ZhSpace.sm),
       itemBuilder: (context, index) {
         final selected = controller.selectedGroupIndex.value == index;
         return Semantics(
@@ -994,25 +1008,25 @@ class _LiveViewState extends State<LiveView> {
               HapticFeedback.selectionClick();
               controller.selectBrowseGroup(index);
             },
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(ZhRadius.card),
             child: AnimatedContainer(
               duration: MediaQuery.disableAnimationsOf(context)
                   ? Duration.zero
-                  : const Duration(milliseconds: 200),
+                  : ZhMotion.fast,
               alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 15),
+              padding: const EdgeInsets.symmetric(horizontal: ZhSpace.lg),
               decoration: BoxDecoration(
-                color: selected ? AppColors.primary : AppColors.cardBackground,
-                borderRadius: BorderRadius.circular(999),
+                color: selected ? c.blue.withValues(alpha: 0.12) : c.surface,
+                borderRadius: BorderRadius.circular(ZhRadius.card),
                 border: Border.all(
-                  color: selected ? AppColors.primary : AppColors.divider,
+                  color: selected ? c.blue.withValues(alpha: 0.5) : c.divider,
                 ),
               ),
               child: Text(
                 controller.groupList[index],
-                style: AppTextStyle.bodySmall.copyWith(
-                  color: selected ? Colors.white : AppColors.textSecondary,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                style: ZhTypography.callout(c).copyWith(
+                  color: selected ? c.blue : c.textSecondary,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
             ),
@@ -1054,6 +1068,7 @@ class _LiveViewState extends State<LiveView> {
     bool isPlaying, {
     required bool compact,
   }) {
+    final c = ZhColors.of(context);
     return Semantics(
       selected: isPlaying,
       button: true,
@@ -1069,7 +1084,7 @@ class _LiveViewState extends State<LiveView> {
               controller.toggleIsShowChannelList();
             }
           },
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(ZhRadius.sheet),
           child: AnimatedContainer(
             duration: MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
@@ -1080,18 +1095,20 @@ class _LiveViewState extends State<LiveView> {
               vertical: 10,
             ),
             decoration: BoxDecoration(
-              color: isPlaying
-                  ? AppColors.primary.withValues(alpha: 0.12)
-                  : AppColors.cardBackground,
-              borderRadius: BorderRadius.circular(16),
+              color: isPlaying ? c.blue.withValues(alpha: 0.1) : c.surface,
+              borderRadius: BorderRadius.circular(ZhRadius.sheet),
               border: Border.all(
-                color: isPlaying ? AppColors.primary : AppColors.divider,
+                color: isPlaying ? c.blue : c.divider,
                 width: isPlaying ? 1.5 : 1,
               ),
             ),
             child: Row(
               children: [
-                _buildChannelLogo(channel, size: compact ? 40 : 44),
+                _buildChannelLogo(
+                  channel,
+                  size: compact ? 40 : 44,
+                  accent: c.blue,
+                ),
                 const SizedBox(width: 11),
                 Expanded(
                   child: Column(
@@ -1102,10 +1119,8 @@ class _LiveViewState extends State<LiveView> {
                         channel.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodyMedium.copyWith(
-                          color: isPlaying
-                              ? AppColors.primary
-                              : AppColors.textPrimary,
+                        style: ZhTypography.body(c).copyWith(
+                          color: isPlaying ? c.blue : c.textPrimary,
                           fontWeight: isPlaying
                               ? FontWeight.w700
                               : FontWeight.w600,
@@ -1118,9 +1133,9 @@ class _LiveViewState extends State<LiveView> {
                             : channel.groupTitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyle.bodySmall.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
+                        style: ZhTypography.caption(
+                          c,
+                        ).copyWith(color: c.textSecondary),
                       ),
                     ],
                   ),
@@ -1130,19 +1145,19 @@ class _LiveViewState extends State<LiveView> {
                     width: 30,
                     height: 30,
                     decoration: BoxDecoration(
-                      color: AppColors.primary,
+                      color: c.blue.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.graphic_eq_rounded,
-                      color: AppColors.onPrimary,
-                      size: 17,
+                      color: c.blue,
+                      size: ZhSpace.lg,
                     ),
                   )
                 else
                   Icon(
                     Icons.play_arrow_rounded,
-                    color: AppColors.textTertiary,
+                    color: c.textTertiary,
                     size: 24,
                   ),
               ],
@@ -1153,8 +1168,16 @@ class _LiveViewState extends State<LiveView> {
     );
   }
 
-  Widget _buildChannelLogo(LiveChannel channel, {required double size}) {
-    final placeholder = _buildChannelLogoPlaceholder(channel, size);
+  Widget _buildChannelLogo(
+    LiveChannel channel, {
+    required double size,
+    Color? accent,
+  }) {
+    final placeholder = _buildChannelLogoPlaceholder(
+      channel,
+      size,
+      accent: accent,
+    );
     final logoUrl = channel.logoUrl;
 
     return Container(
@@ -1180,7 +1203,12 @@ class _LiveViewState extends State<LiveView> {
     );
   }
 
-  Widget _buildChannelLogoPlaceholder(LiveChannel channel, double size) {
+  Widget _buildChannelLogoPlaceholder(
+    LiveChannel channel,
+    double size, {
+    Color? accent,
+  }) {
+    final foreground = accent ?? AppColors.primary;
     final trimmedName = channel.name.trim();
     final firstCharacter = trimmedName.isEmpty
         ? ''
@@ -1188,18 +1216,14 @@ class _LiveViewState extends State<LiveView> {
     return KeyedSubtree(
       key: ValueKey('live-logo-placeholder-${channel.tvgId}'),
       child: ColoredBox(
-        color: AppColors.primary.withValues(alpha: 0.1),
+        color: foreground.withValues(alpha: 0.1),
         child: Center(
           child: firstCharacter.isEmpty
-              ? Icon(
-                  Icons.live_tv_rounded,
-                  color: AppColors.primary,
-                  size: size * 0.5,
-                )
+              ? Icon(Icons.live_tv_rounded, color: foreground, size: size * 0.5)
               : Text(
                   firstCharacter,
                   style: TextStyle(
-                    color: AppColors.primary,
+                    color: foreground,
                     fontSize: size * 0.38,
                     fontWeight: FontWeight.w800,
                   ),

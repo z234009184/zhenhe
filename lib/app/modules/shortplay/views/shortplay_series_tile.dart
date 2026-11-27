@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../data/shortplay/shortplay_models.dart';
 import '../../../design/colors/app_colors.dart';
 import '../../../design/tokens/zh_colors.dart';
+import '../../../design/tokens/zh_metrics.dart';
+import '../../../design/tokens/zh_typography.dart';
 
 /// 清晰内容底面；玻璃效果留给导航，海报和剧情保持自然对比。
 class ShortplaySeriesTile extends StatelessWidget {
@@ -23,22 +25,28 @@ class ShortplaySeriesTile extends StatelessWidget {
     button: true,
     label: '播放${series.title}',
     child: Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(12),
+      color: ZhColors.of(context).surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(ZhRadius.sheet),
+        side: BorderSide(color: ZhColors.of(context).divider),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('shortplay-series-${series.id}'),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+          padding: const EdgeInsets.all(ZhSpace.md),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final width = constraints.maxWidth < 340 ? 84.0 : 96.0;
+              final c = ZhColors.of(context);
+              final width = constraints.maxWidth < ZhSize.featureArt * 4
+                  ? ZhSize.featureArt
+                  : ZhSize.featureArt + ZhSpace.lg;
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(ZhRadius.card),
                     child: SizedBox(
                       width: width,
                       height: width * 1.4,
@@ -61,23 +69,24 @@ class ShortplaySeriesTile extends StatelessWidget {
                               top: 0,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 9,
-                                  vertical: 4,
+                                  horizontal: ZhSpace.sm,
+                                  vertical: ZhSpace.xs,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: rank! <= 3
-                                      ? ZhColors.of(context).brand
-                                      : ZhColors.of(context).textTertiary,
+                                  color: c.surface,
                                   borderRadius: const BorderRadius.only(
-                                    bottomRight: Radius.circular(10),
+                                    bottomRight: Radius.circular(
+                                      ZhRadius.poster,
+                                    ),
                                   ),
                                 ),
                                 child: Text(
                                   '$rank',
-                                  style: TextStyle(
-                                    color: ZhColors.of(context).onBrand,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
+                                  style: ZhTypography.caption(c).copyWith(
+                                    color: rank! <= 3
+                                        ? c.coral
+                                        : c.textSecondary,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
@@ -86,7 +95,7 @@ class ShortplaySeriesTile extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: ZhSpace.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,64 +104,63 @@ class ShortplaySeriesTile extends StatelessWidget {
                           series.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 16,
-                            height: 1.3,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: ZhTypography.headline(c),
                         ),
                         if ((series.episodeCount ?? 0) > 0)
                           Padding(
-                            padding: const EdgeInsets.only(top: 7),
-                            child: Text(
-                              '${series.episodeCount}集',
-                              style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 12,
+                            padding: const EdgeInsets.only(top: ZhSpace.sm),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: ZhSpace.sm,
+                                vertical: ZhSpace.xs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: c.coral.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(
+                                  ZhRadius.poster,
+                                ),
+                              ),
+                              child: Text(
+                                '${series.episodeCount}集',
+                                style: ZhTypography.caption(
+                                  c,
+                                ).copyWith(color: c.coral),
                               ),
                             ),
                           ),
                         if (series.tags.isNotEmpty)
                           Padding(
-                            padding: const EdgeInsets.only(top: 8),
+                            padding: const EdgeInsets.only(top: ZhSpace.sm),
                             child: Text(
                               series.tags.take(3).join(' · '),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: AppColors.primary,
-                                fontSize: 11,
-                                height: 1.3,
-                              ),
+                              style: ZhTypography.caption(
+                                c,
+                              ).copyWith(color: c.coral),
                             ),
                           ),
                         if (footer == null && series.intro.isNotEmpty)
                           Padding(
-                            padding: const EdgeInsets.only(top: 8),
+                            padding: const EdgeInsets.only(top: ZhSpace.sm),
                             child: Text(
                               series.intro,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: AppColors.textTertiary,
-                                fontSize: 12,
-                                height: 1.5,
-                              ),
+                              style: ZhTypography.caption(c),
                             ),
                           ),
                         if (footer != null) footer!,
                         if (footer == null && series.heat.isNotEmpty)
                           Padding(
-                            padding: const EdgeInsets.only(top: 8),
+                            padding: const EdgeInsets.only(top: ZhSpace.sm),
                             child: Text(
                               series.heat,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 11,
-                              ),
+                              style: ZhTypography.caption(
+                                c,
+                              ).copyWith(color: c.coral),
                             ),
                           ),
                       ],

@@ -4,6 +4,9 @@ import 'package:get/get.dart';
 
 import '../../../design/colors/color_font.dart';
 import '../../../design/components/zh_icon_button.dart';
+import '../../../design/components/zh_feature_header.dart';
+import '../../../design/tokens/zh_metrics.dart';
+import '../../../design/tokens/zh_typography.dart';
 import '../../../design/tokens/zh_colors.dart';
 import '../controllers/music_browse_controller.dart';
 import '../controllers/music_player_controller.dart';
@@ -24,17 +27,39 @@ class MusicLibraryView extends GetView<MusicBrowseController> {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      final selected = controller.selectedCollection.value;
-      if (selected != null) {
-        return _buildCollection(context, selected);
-      }
-      return _buildOverview(context);
-    });
+    return LayoutBuilder(
+      builder: (context, constraints) => Obx(() {
+        final selected = controller.selectedCollection.value;
+        if (selected != null) {
+          return _buildCollection(context, selected);
+        }
+        return _buildOverview(context, constraints.maxWidth);
+      }),
+    );
   }
 
-  Widget _buildOverview(BuildContext context) {
-    final wide = MusicLayout.isWide(context);
+  Widget _buildOverview(BuildContext context, double availableWidth) {
+    final wide = availableWidth >= MusicLayout.wideBreakpoint;
+    final c = ZhColors.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final pagePadding = wide ? ZhSpace.pageWide : ZhSpace.pagePhone;
+    final minimumCardWidth =
+        scaler.scale(ZhTypography.body(c).fontSize!) * 4 + ZhSpace.xl;
+    final availableColumns =
+        ((availableWidth - pagePadding * 2 + ZhSpace.md) /
+                (minimumCardWidth + ZhSpace.md))
+            .floor();
+    final columns = wide && availableColumns >= 4
+        ? 4
+        : availableColumns >= 2
+        ? 2
+        : 1;
+    final cardHeight =
+        ZhSize.featureIcon +
+        ZhSpace.xl +
+        ZhSpace.md +
+        scaler.scale(15) * 1.5 +
+        scaler.scale(13) * 1.5;
     final downloadService = MusicDownloadService.to;
 
     return Obx(
@@ -43,50 +68,52 @@ class MusicLibraryView extends GetView<MusicBrowseController> {
         slivers: [
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
-              wide ? 28 : 16,
+              wide ? ZhSpace.pageWide : ZhSpace.pagePhone,
               20,
-              wide ? 28 : 16,
+              wide ? ZhSpace.pageWide : ZhSpace.pagePhone,
               12,
             ),
             sliver: SliverToBoxAdapter(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('我的资料库', style: AppTextStyle.displaySmall),
-                        const SizedBox(height: 5),
-                        Text(
-                          '收藏、歌单与离线音乐都在这里',
-                          style: AppTextStyle.bodyMedium.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
+              child: ZhFeatureHeader(
+                title: '我的资料库',
+                subtitle: '收藏每一次心动，让好音乐随时相伴。',
+                icon: CupertinoIcons.music_albums_fill,
+                accent: c.violet,
+                compact: true,
+                trailing: FilledButton.tonalIcon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: c.violet.withValues(alpha: 0.14),
+                    foregroundColor: c.violet,
+                    minimumSize: const Size(ZhSize.minTap, ZhSize.button),
+                    textStyle: ZhTypography.callout(
+                      c,
+                    ).copyWith(fontWeight: FontWeight.w600),
                   ),
-                  FilledButton.tonalIcon(
-                    onPressed: () => _createPlaylist(context),
-                    icon: const Icon(CupertinoIcons.add, size: 18),
-                    label: const Text('新建歌单'),
-                  ),
-                ],
+                  onPressed: () => _createPlaylist(context),
+                  icon: const Icon(CupertinoIcons.add, size: ZhSpace.lg),
+                  label: const Text('新建歌单'),
+                ),
               ),
             ),
           ),
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(wide ? 28 : 16, 16, wide ? 28 : 16, 0),
+            padding: EdgeInsets.fromLTRB(
+              wide ? ZhSpace.pageWide : ZhSpace.pagePhone,
+              16,
+              wide ? ZhSpace.pageWide : ZhSpace.pagePhone,
+              0,
+            ),
             sliver: SliverGrid(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: wide ? 4 : 2,
+                crossAxisCount: columns,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
-                mainAxisExtent: wide ? 126 : 116,
+                mainAxisExtent: cardHeight,
               ),
               delegate: SliverChildListDelegate([
                 _LibraryMetricCard(
                   icon: CupertinoIcons.heart_fill,
+                  accent: c.coral,
                   title: '我的收藏',
                   count: '${storage.favorites.length} 首',
                   onTap: () =>
@@ -94,6 +121,7 @@ class MusicLibraryView extends GetView<MusicBrowseController> {
                 ),
                 _LibraryMetricCard(
                   icon: CupertinoIcons.time_solid,
+                  accent: c.amber,
                   title: '最近播放',
                   count: '${storage.playHistory.length} 首',
                   onTap: () =>
@@ -101,12 +129,14 @@ class MusicLibraryView extends GetView<MusicBrowseController> {
                 ),
                 _LibraryMetricCard(
                   icon: CupertinoIcons.music_albums_fill,
+                  accent: c.violet,
                   title: '我的歌单',
                   count: '${storage.playlists.length} 个',
                   onTap: () {},
                 ),
                 _LibraryMetricCard(
                   icon: CupertinoIcons.cloud_download_fill,
+                  accent: c.blue,
                   title: '离线音乐',
                   count: '${downloadService.downloadedRecords.length} 首',
                   onTap: () => Get.to(() => const MusicDownloadView()),
@@ -116,13 +146,13 @@ class MusicLibraryView extends GetView<MusicBrowseController> {
           ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
-              wide ? 28 : 16,
+              wide ? ZhSpace.pageWide : ZhSpace.pagePhone,
               30,
-              wide ? 28 : 16,
+              wide ? ZhSpace.pageWide : ZhSpace.pagePhone,
               12,
             ),
             sliver: SliverToBoxAdapter(
-              child: Text('自建歌单', style: AppTextStyle.headlineLarge),
+              child: Text('自建歌单', style: ZhTypography.title(c)),
             ),
           ),
           if (storage.playlists.isEmpty)
@@ -138,15 +168,16 @@ class MusicLibraryView extends GetView<MusicBrowseController> {
           else
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
-                wide ? 28 : 16,
+                wide ? ZhSpace.pageWide : ZhSpace.pagePhone,
                 0,
-                wide ? 28 : 16,
+                wide ? ZhSpace.pageWide : ZhSpace.pagePhone,
                 140,
               ),
               sliver: SliverGrid.builder(
                 gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 360,
-                  mainAxisExtent: 116,
+                  mainAxisExtent:
+                      ZhSize.featureArt + ZhSpace.xl + scaler.scale(15),
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
                 ),
@@ -442,8 +473,10 @@ class _LibraryMetricCard extends StatelessWidget {
     required this.title,
     required this.count,
     required this.onTap,
+    required this.accent,
   });
 
+  final Color accent;
   final IconData icon;
   final String title;
   final String count;
@@ -458,21 +491,32 @@ class _LibraryMetricCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: MusicVisuals.cardRadius,
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(ZhSpace.md),
           decoration: BoxDecoration(
-            color: ZhColors.of(context).surface,
-            borderRadius: MusicVisuals.cardRadius,
-            border: MusicVisuals.cardBorder(context),
+            color: Color.alphaBlend(
+              accent.withValues(alpha: 0.06),
+              ZhColors.of(context).surface,
+            ),
+            borderRadius: BorderRadius.circular(ZhRadius.sheet),
+            border: Border.all(color: accent.withValues(alpha: 0.18)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: ZhColors.of(context).brand, size: 25),
+              Container(
+                width: ZhSize.minTap,
+                height: ZhSize.minTap,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(ZhRadius.card),
+                ),
+                child: Icon(icon, color: accent, size: ZhSpace.xl),
+              ),
               const Spacer(),
               Text(
                 title,
                 style: AppTextStyle.bodyMedium.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 3),
@@ -514,12 +558,12 @@ class _PlaylistCard extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: ZhColors.of(context).surface,
-              borderRadius: BorderRadius.circular(18),
+              color: ZhColors.of(context).violet.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(ZhRadius.sheet),
             ),
             child: Icon(
               CupertinoIcons.music_note_list,
-              color: ZhColors.of(context).brand,
+              color: ZhColors.of(context).violet,
             ),
           ),
           const SizedBox(width: 14),
@@ -533,7 +577,7 @@ class _PlaylistCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyle.bodyLarge.copyWith(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 5),

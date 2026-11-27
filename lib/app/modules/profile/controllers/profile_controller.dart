@@ -4,6 +4,7 @@ import 'package:avatar_plus/avatar_plus.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:zhenhe/app/data/user_profile_entity.dart';
 import 'package:zhenhe/app/services/vip_service.dart';
+import 'package:zhenhe/app/services/capability/app_capability.dart';
 import 'package:zhenhe/app/utils/app_constants.dart';
 import 'package:zhenhe/app/design/colors/color_font.dart';
 import 'package:zhenhe/app/utils/toast_util.dart';
@@ -505,8 +506,16 @@ class ProfileController extends GetxController {
     refreshProfileSummary();
   }
 
-  void onTapShare() {
+  bool get invitationSharingEnabled =>
+      app.capabilityAllows(AppCapability.invite);
+
+  Future<void> onTapShare() async {
     HapticFeedback.lightImpact();
+    // 两个入口共用钱包所属的邀请码、复制操作与系统分享，避免漏带邀请。
+    if (invitationSharingEnabled) {
+      await Get.toNamed(Routes.INVITE);
+      return;
+    }
     _showShareDialog();
   }
 

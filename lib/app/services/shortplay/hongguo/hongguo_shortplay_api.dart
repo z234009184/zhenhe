@@ -9,7 +9,7 @@ import 'hongguo_web_api.dart';
 
 /// 红果短剧数据源。
 ///
-/// - 目录、分集、搜索、分享：官网 SSR（无签名）
+/// - 目录、分集、分享：官网 SSR（无签名）；搜索：官网 `/api/search/result` JSON（无签名）
 /// - 播放解析：新版 App 签名 `multi_video_model/v1` + `fallback_api`
 /// - 弹幕：源站评论接口与新版取流不匹配，暂时关闭
 class HongguoShortplayApi
@@ -109,7 +109,7 @@ class HongguoShortplayApi
     required CancelToken cancelToken,
   }) {
     if (offset < 0) throw const ShortplayApiException('搜索：分页无效');
-    return _web.search(keyword, cancelToken: cancelToken);
+    return _web.search(keyword, offset: offset, cancelToken: cancelToken);
   }
 
   // ---- 弹幕 ----

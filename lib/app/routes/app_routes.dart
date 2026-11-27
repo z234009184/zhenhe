@@ -47,7 +47,6 @@ abstract class Routes {
   static const LIVE = _Paths.LIVE;
   static const SETTING = _Paths.SETTING;
   static const HISTORY = _Paths.HISTORY;
-  static const SHORT_VIDEO = _Paths.SHORT_VIDEO;
   // ignore: constant_identifier_names
   static const SHORTPLAY_PLAYER = _Paths.SHORTPLAY_PLAYER;
   // ignore: constant_identifier_names
@@ -79,7 +78,6 @@ abstract class Routes {
   static const PRIVACY_SECURITY = _Paths.PRIVACY_SECURITY;
   static const APP_LOCK = _Paths.APP_LOCK;
   static const ANALYTICS = _Paths.ANALYTICS;
-  static const SHORT_DRAMA_EPISODE = _Paths.SHORT_DRAMA_EPISODE;
   static const ACCOUNT_SECURITY = _Paths.ACCOUNT_SECURITY;
   // 播放器工具（本机视频与链接播放）
   static const LOCAL_PLAYER = _Paths.LOCAL_PLAYER;
@@ -130,7 +128,6 @@ abstract class _Paths {
   static const LIVE = '/live';
   static const SETTING = '/setting';
   static const HISTORY = '/history';
-  static const SHORT_VIDEO = '/short-video';
   // ignore: constant_identifier_names
   static const SHORTPLAY_PLAYER = '/shortplay-player';
   // ignore: constant_identifier_names
@@ -162,7 +159,6 @@ abstract class _Paths {
   static const PRIVACY_SECURITY = '/privacy-security';
   static const APP_LOCK = '/app-lock';
   static const ANALYTICS = '/analytics';
-  static const SHORT_DRAMA_EPISODE = '/short-drama-episode';
   static const ACCOUNT_SECURITY = '/account-security';
   static const LOCAL_PLAYER = '/local-player';
 }

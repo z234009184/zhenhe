@@ -5,11 +5,21 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 要重新构建并发布到 Release 的已有标签
+        required: true
+        type: string
+
+permissions:
+  contents: write
 
 env:
   FLUTTER_VERSION: "3.44.9"
   CMAKE_GENERATOR: "Visual Studio 17 2022"
   CMAKE_GENERATOR_PLATFORM: "x64"
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+  RELEASE_ASSET: zhenhe_windows_x64.exe
 
 jobs:
   build-windows:
@@ -18,6 +28,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -53,9 +65,22 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Windows Artifact
+        # Actions artifact 配额受限时不应阻断发布，产物以 Release 附件为准。
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: windows-installer
           path: installer/Zhenhe_Setup.exe
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish Windows installer to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          files: installer/Zhenhe_Setup.exe
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          draft: false
+          prerelease: false
+          make_latest: false

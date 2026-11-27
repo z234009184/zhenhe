@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'package:canvas_danmaku/canvas_danmaku.dart';
 import 'package:zhenhe/app/data/movie_detail_entity.dart';
 import 'package:zhenhe/app/services/hls_ad_filter/hls_playback_preparer.dart';
+import 'package:zhenhe/app/services/picture_in_picture_service.dart';
 import 'package:zhenhe/app/utils/downloader/m3u8_downloader.dart';
 import 'package:zhenhe/app_session.dart';
 import 'package:dio/dio.dart';
@@ -239,6 +240,160 @@ void main() {
     expect(session.parseCalls, 1);
   });
 
+  test('画中画准备期间先暂停主播放器，失败后恢复原播放状态', () async {
+    await player.playChange(index: 0, position: const Duration(seconds: 20));
+    final entered = Completer<void>();
+    final native = Completer<bool>();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('zhenhe/pip'), (
+          call,
+        ) async {
+          if (call.method == 'startPictureInPicture') {
+            entered.complete();
+            return native.future;
+          }
+          return true;
+        });
+    player.isPictureInPictureSupported.value = true;
+    final start = player.startPictureInPicture();
+    await entered.future;
+    final playingDuringStart = player.playerValue!.isPlaying;
+    native.complete(false);
+    await start;
+    expect(playingDuringStart, isFalse);
+    expect(player.playerValue!.isPlaying, isTrue);
+    expect(player.historyPosition, const Duration(seconds: 20));
+    expect(player.showPictureInPictureOverlay, isFalse);
+  });
+
+  test('暂停状态启动画中画失败后仍保持暂停，并允许重试', () async {
+    await player.playChange(index: 0, position: const Duration(seconds: 20));
+    await player.pause();
+    var starts = 0;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('zhenhe/pip'), (
+          call,
+        ) async {
+          if (call.method == 'startPictureInPicture') {
+            starts++;
+            expect((call.arguments as Map)['isPlaying'], isFalse);
+            return false;
+          }
+          return true;
+        });
+    player.isPictureInPictureSupported.value = true;
+    await player.startPictureInPicture();
+    await player.startPictureInPicture();
+    expect(starts, 2);
+    expect(player.playerValue!.isPlaying, isFalse);
+    expect(player.showPictureInPictureOverlay, isFalse);
+  });
+
+  test('画中画准备期间主动停止，迟到失败不能恢复播放', () async {
+    await player.playChange(index: 0, position: const Duration(seconds: 20));
+    final entered = Completer<void>();
+    final native = Completer<bool>();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('zhenhe/pip'), (
+          call,
+        ) async {
+          if (call.method == 'startPictureInPicture') {
+            entered.complete();
+            return native.future;
+          }
+          return true;
+        });
+    player.isPictureInPictureSupported.value = true;
+    final start = player.startPictureInPicture();
+    await entered.future;
+    await player.stopPictureInPicture();
+    native.complete(false);
+    await start;
+    expect(player.playerValue!.isPlaying, isFalse);
+    expect(player.showPictureInPictureOverlay, isFalse);
+    expect(player.pictureInPictureState.value, PictureInPictureState.none);
+    var retryStarted = false;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('zhenhe/pip'), (
+          call,
+        ) async {
+          if (call.method == 'startPictureInPicture') retryStarted = true;
+          return false;
+        });
+    await player.startPictureInPicture();
+    expect(retryStarted, isTrue);
+  });
+
+  test('画中画等待全屏退出完成，退出流程不停止新画中画', () async {
+    await player.playChange(index: 0, position: const Duration(seconds: 20));
+    player.exitFullScreenGate = Completer<void>();
+    player.isPictureInPictureSupported.value = true;
+    final start = player.startPictureInPicture();
+    await Future<void>.delayed(Duration.zero);
+    final nativeStartedBeforeExit = pipCalls.any(
+      (call) => call.method == 'startPictureInPicture',
+    );
+    player.exitFullScreenGate!.complete();
+    await start;
+    expect(player.stopPipOnExit, isFalse);
+    expect(nativeStartedBeforeExit, isFalse);
+    expect(
+      pipCalls.any((call) => call.method == 'startPictureInPicture'),
+      isTrue,
+    );
+  });
+
+  test('解析画中画地址时取消，迟到解析不能暂停主播放器或阻止重试', () async {
+    final file = File('${directory.path}/pip-cancel-cache.mp4');
+    await file.writeAsBytes([0]);
+    (player.m3u8Downloader as _NoDownloads).localPath = file.path;
+    await player.playChange(index: 0);
+    session.parseHold = Completer<String>();
+    player.isPictureInPictureSupported.value = true;
+    final start = player.startPictureInPicture();
+    await Future<void>.delayed(Duration.zero);
+    expect(session.parseCalls, 1);
+    await player.stopPictureInPicture();
+    session.parseHold!.complete('https://media.example.test/index.m3u8');
+    await start;
+    expect(player.pictureInPictureState.value, PictureInPictureState.none);
+    expect(player.playerValue!.isPlaying, isTrue);
+    expect(
+      pipCalls.any((call) => call.method == 'startPictureInPicture'),
+      isFalse,
+    );
+    await player.startPictureInPicture();
+    expect(
+      pipCalls.any((call) => call.method == 'startPictureInPicture'),
+      isTrue,
+    );
+  });
+
+  test('画中画准备期间点击播放不会重新启动主播放器', () async {
+    await player.playChange(index: 0, position: const Duration(seconds: 20));
+    final entered = Completer<void>();
+    final native = Completer<bool>();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('zhenhe/pip'), (
+          call,
+        ) async {
+          if (call.method == 'startPictureInPicture') {
+            entered.complete();
+            return native.future;
+          }
+          return true;
+        });
+    player.isPictureInPictureSupported.value = true;
+    final start = player.startPictureInPicture();
+    await entered.future;
+    await player.play();
+    final playingDuringStart = player.playerValue!.isPlaying;
+    native.complete(true);
+    await start;
+    expect(playingDuringStart, isFalse);
+    expect(player.playerValue!.isPlaying, isFalse);
+  });
+
   test('广告检查中切集，迟到结果不能创建旧播放器', () async {
     adapter.hold = Completer<void>();
     final first = player.playChange(index: 0);
@@ -365,10 +520,11 @@ void main() {
 
 class _Session extends AppSession {
   int parseCalls = 0;
+  Completer<String>? parseHold;
   @override
   Future<String> jsonParseWithUrl(String originUrl, String? ruleUrl) async {
     parseCalls++;
-    return originUrl;
+    return parseHold?.future ?? originUrl;
   }
 
   @override
@@ -390,6 +546,14 @@ class _HarnessPlayer extends PlayerController {
   Future<void> loadDanmaku() async {}
   @override
   void delayHiddenControlBar() {}
+
+  Completer<void>? exitFullScreenGate;
+  bool? stopPipOnExit;
+  @override
+  Future<void> onExitFullScreen({bool stopPip = true}) async {
+    stopPipOnExit = stopPip;
+    await exitFullScreenGate?.future;
+  }
 }
 
 class _PlayerPlatform extends VideoPlayerPlatform {

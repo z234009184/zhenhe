@@ -12,7 +12,8 @@ import 'package:zhenhe/app/modules/music_player/services/music_download_service.
 import 'package:zhenhe/app/modules/music_player/services/music_storage_service.dart';
 import 'package:zhenhe/app/modules/music_player/views/music_home_view.dart';
 import 'package:zhenhe/app/modules/music_player/views/mini_player_widget.dart';
-import 'package:zhenhe/app/design/components/zh_chip.dart';
+import 'package:zhenhe/app/design/components/zh_segmented.dart';
+import 'package:zhenhe/app/design/tokens/zh_colors.dart';
 import 'package:zhenhe/app/modules/music_player/widgets/music_track_tile.dart';
 import 'package:zhenhe/app/modules/root/controllers/root_controller.dart';
 import 'package:flutter/cupertino.dart';
@@ -41,6 +42,9 @@ void main() {
   Future<void> pumpMusicHomeView(
     WidgetTester tester, {
     required Size size,
+    Brightness brightness = Brightness.light,
+    double textScale = 1,
+    bool embedded = false,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -48,7 +52,22 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      const GetMaterialApp(home: Material(child: MusicHomeView())),
+      GetMaterialApp(
+        theme: ThemeData(
+          brightness: brightness,
+          extensions: [
+            brightness == Brightness.dark ? ZhColors.dark : ZhColors.light,
+          ],
+        ),
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: Material(child: MusicHomeView(embedded: embedded)),
+          ),
+        ),
+      ),
     );
     await tester.pump();
   }
@@ -99,10 +118,16 @@ void main() {
 
     expect(find.byTooltip('返回影视模式'), findsNothing);
     expect(find.byType(MiniPlayerWidget), findsNothing);
-    expect(find.widgetWithText(ZhChip, '发现'), findsOneWidget);
-    expect(find.widgetWithText(ZhChip, '资料库'), findsOneWidget);
+    expect(
+      find.widgetWithText(ZhSegmented<MusicDestination>, '发现'),
+      findsOneWidget,
+    );
+    expect(
+      find.widgetWithText(ZhSegmented<MusicDestination>, '资料库'),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.widgetWithText(ZhChip, '资料库'));
+    await tester.tap(find.text('资料库'));
     await tester.pump();
     expect(find.text('我的资料库'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -118,6 +143,54 @@ void main() {
     await tester.tap(find.text('资料库'));
     await tester.pump();
     expect(find.text('我的资料库'), findsOneWidget);
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('音乐发现和资料库在窄屏大字体下保持可读且操作可达 $brightness', (tester) async {
+      final browse = Get.find<MusicBrowseController>() as _TestBrowseController;
+      browse.showCharts();
+      await pumpMusicHomeView(
+        tester,
+        size: const Size(320, 740),
+        brightness: brightness,
+        textScale: 1.8,
+      );
+      expect(tester.takeException(), isNull, reason: '发现页 $brightness');
+      await tester.tap(find.text('资料库'));
+      await tester.pump();
+      expect(find.text('我的资料库'), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: '资料库 $brightness');
+      await tester.ensureVisible(find.text('最近播放').last);
+      await tester.tap(find.text('最近播放').last);
+      await tester.pump();
+      expect(find.byTooltip('返回'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('文音嵌入音乐在窄屏大字体下仍可切换资料库与打开搜索', (tester) async {
+    await pumpMusicHomeView(
+      tester,
+      size: const Size(320, 740),
+      textScale: 1.8,
+      embedded: true,
+    );
+    await tester.tap(find.text('资料库'));
+    await tester.pump();
+    expect(find.text('我的资料库'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byTooltip('搜索音乐'));
+    await tester.pump();
+    expect(find.text('搜索范围'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('桌面侧栏和资料库按剩余内容宽度适应大字体', (tester) async {
+    await pumpMusicHomeView(tester, size: const Size(740, 740), textScale: 1.8);
+    await tester.tap(find.text('资料库'));
+    await tester.pump();
+    expect(find.text('我的资料库'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('宽屏使用侧边导航并保持双目的地', (tester) async {

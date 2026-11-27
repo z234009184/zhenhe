@@ -8,6 +8,7 @@ import '../tokens/zh_typography.dart';
 class ZhChip extends StatelessWidget {
   const ZhChip({
     super.key,
+    this.accent,
     required this.label,
     this.selected = false,
     this.onTap,
@@ -17,9 +18,12 @@ class ZhChip extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
 
+  final Color? accent;
+
   @override
   Widget build(BuildContext context) {
     final c = ZhColors.of(context);
+    final activeColor = accent ?? c.brand;
     return Semantics(
       button: true,
       label: label,
@@ -27,7 +31,7 @@ class ZhChip extends StatelessWidget {
       enabled: onTap != null,
       onTap: onTap,
       child: Material(
-        color: selected ? c.brand : c.surface,
+        color: selected ? activeColor : c.surface,
         shape: const StadiumBorder(),
         animationDuration: ZhMotion.fast,
         child: InkWell(

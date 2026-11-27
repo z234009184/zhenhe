@@ -141,6 +141,27 @@ void main() {
     );
   });
 
+  testWidgets('320dp 大字体下频道分组可浏览且不触发播放', (tester) async {
+    final controller = _registerControllers();
+    _setChannels(controller, {
+      '央视频道': [_channel('CCTV-1')],
+      '地方卫视频道': [_channel('湖南卫视')],
+    });
+    await _pumpLiveView(
+      tester,
+      presentation: LiveViewPresentation.tab,
+      size: const Size(320, 900),
+      textScale: 1.6,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byKey(const ValueKey('live-group-1')));
+    await tester.pumpAndSettle();
+    expect(controller.selectedGroupIndex.value, 1);
+    expect(controller.currentGroupIndex.value, 0);
+    expect(find.text('湖南卫视'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('播放器上滑切换下一频道，短拖动不切换', (tester) async {
     final controller = _registerControllers();
     _setChannels(controller, {
@@ -289,6 +310,7 @@ Future<void> _pumpLiveView(
   WidgetTester tester, {
   required LiveViewPresentation presentation,
   required Size size,
+  double textScale = 1,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -298,6 +320,12 @@ Future<void> _pumpLiveView(
   await tester.pumpWidget(
     GetMaterialApp(
       theme: ThemeData(brightness: ThemeManager.currentBrightness.value),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
       home: LiveView(presentation: presentation),
     ),
   );

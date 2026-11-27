@@ -243,6 +243,9 @@ class Release:
     LOCAL = ('android', 'mac_arm64', 'mac_intel_x64', 'ios')
     REMOTE = {'windows': ('build-windows.yml', 'windows-installer', 'Zhenhe_Setup.exe'),
               'linux': ('build-linux.yml', 'linux-x64-bundle', 'zhenhe_linux_x64.tar.gz')}
+    # Release 附件名；Actions artifact 配额受限时以 release 作为产物来源。
+    RELEASE_ASSETS = {'windows': 'zhenhe_windows_x64.exe',
+                      'linux': 'zhenhe_linux_x64.tar.gz'}
 
     def __init__(self, root, output_base=None, today=None):
         self.root = Path(root).resolve()
@@ -532,8 +535,29 @@ class Release:
         name = self.REMOTE[kind][1]
         return any(a['name'] == name and not a['expired'] for a in data['artifacts'])
 
+    def release_asset_available(self, kind):
+        """Release 附件已就绪时优先使用，不受 Actions artifact 配额影响。"""
+        asset = self.RELEASE_ASSETS[kind]
+        try:
+            data = self.api(f'repos/{self.github_repo}/releases/tags/{self.tag}')
+        except Exception:
+            return False
+        return any(a.get('name') == asset and a.get('state', 'uploaded') == 'uploaded'
+                   for a in data.get('assets', []))
+
     def download(self, kind, run):
         _, artifact, filename = self.REMOTE[kind]
+        if self.release_asset_available(kind):
+            asset = self.RELEASE_ASSETS[kind]
+            with tempfile.TemporaryDirectory(prefix='.zhenhe-download-', dir=self.output) as temp:
+                self.cmd('gh', 'release', 'download', self.tag, '--repo', self.github_repo,
+                         '--pattern', asset, '--dir', temp, timeout=600)
+                source = Path(temp) / asset
+                if not source.is_file():
+                    raise ReleaseError('Release 附件下载后不存在：' + asset)
+                self.publish_artifact(kind, source)
+            say(f'已下载（Release）：{self.filename(kind)}')
+            return
         with tempfile.TemporaryDirectory(prefix='.zhenhe-download-', dir=self.output) as temp:
             self.cmd('gh', 'run', 'download', str(run['id']), '--repo', self.github_repo,
                      '--name', artifact, '--dir', temp, timeout=300)
@@ -563,7 +587,8 @@ class Release:
                     continue
                 if run['status'] != 'completed':
                     seen_active = True
-                elif run['conclusion'] == 'success' and self.remote_artifact_available('windows', run):
+                elif run['conclusion'] == 'success' and (
+                        self.remote_artifact_available('windows', run) or self.release_asset_available('windows')):
                     self.download('windows', run)
                     return
                 elif not rerun_requested and not seen_active:
@@ -582,7 +607,7 @@ class Release:
         try:
             run = self.find_run('linux')
             if run and run['status'] == 'completed' and run['conclusion'] == 'success':
-                if not self.remote_artifact_available('linux', run):
+                if not (self.remote_artifact_available('linux', run) or self.release_asset_available('linux')):
                     raise ReleaseError('Linux 产物缺失或已过期')
                 self.download('linux', run)
             else:

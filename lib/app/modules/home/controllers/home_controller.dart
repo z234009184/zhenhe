@@ -303,12 +303,8 @@ class HomeController extends GetxController
 
     if (entity.isShortDrama) {
       Get.toNamed(
-        Routes.SHORT_DRAMA_EPISODE,
-        arguments: {
-          'drama': entity,
-          'startEpisodeIndex': entity.historyPlayIndex,
-          'startPosition': entity.historyPosition,
-        },
+        Routes.SHORTPLAY_SEARCH,
+        arguments: entity.vodName?.trim() ?? '',
       );
       return;
     }

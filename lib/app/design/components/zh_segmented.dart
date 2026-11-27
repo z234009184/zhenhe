@@ -8,6 +8,7 @@ import '../tokens/zh_typography.dart';
 class ZhSegmented<T> extends StatelessWidget {
   const ZhSegmented({
     super.key,
+    this.accent,
     required this.segments,
     required this.selected,
     required this.onChanged,
@@ -17,9 +18,12 @@ class ZhSegmented<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onChanged;
 
+  final Color? accent;
+
   @override
   Widget build(BuildContext context) {
     final c = ZhColors.of(context);
+    final activeColor = accent ?? c.brand;
     return Material(
       color: c.surface,
       shape: const StadiumBorder(),
@@ -34,7 +38,7 @@ class ZhSegmented<T> extends StatelessWidget {
               selected: value == selected,
               inMutuallyExclusiveGroup: true,
               child: Material(
-                color: value == selected ? c.brand : c.surface,
+                color: value == selected ? activeColor : c.surface,
                 shape: const StadiumBorder(),
                 animationDuration: ZhMotion.fast,
                 child: InkWell(

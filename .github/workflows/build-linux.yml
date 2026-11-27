@@ -5,10 +5,20 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 要重新构建并发布到 Release 的已有标签
+        required: true
+        type: string
+
+permissions:
+  contents: write
 
 env:
   FLUTTER_VERSION: "3.44.9"
   LINUX_ARTIFACT_NAME: "zhenhe_linux_x64"
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+  RELEASE_ASSET: zhenhe_linux_x64.tar.gz
 
 jobs:
   build-linux:
@@ -24,6 +34,8 @@ jobs:
 
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -45,9 +57,22 @@ jobs:
           tar -czf "${{ env.LINUX_ARTIFACT_NAME }}.tar.gz" -C build/linux/x64/release bundle
 
       - name: Upload Linux Artifact
+        # Actions artifact 配额受限时不应阻断发布，产物以 Release 附件为准。
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: linux-x64-bundle
           path: ${{ env.LINUX_ARTIFACT_NAME }}.tar.gz
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish Linux bundle to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          files: ${{ env.LINUX_ARTIFACT_NAME }}.tar.gz
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          draft: false
+          prerelease: false
+          make_latest: false

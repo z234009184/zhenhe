@@ -25,14 +25,14 @@ void main() {
   group('ZhColors 色值与规范一致', () {
     test('深色', () {
       const c = ZhColors.dark;
-      expect(c.bg, const Color(0xFF191917));
-      expect(c.surface, const Color(0xFF222220));
-      expect(c.elevated, const Color(0xFF2B2B27));
-      expect(c.brand, const Color(0xFFBED66D));
-      expect(c.onBrand, const Color(0xFF191917));
-      expect(c.textPrimary, const Color(0xFFEFEEE8));
-      expect(c.textSecondary, const Color(0xFFBDBDB1));
-      expect(c.textTertiary, const Color(0xFF96968B));
+      expect(c.bg, const Color(0xFF141820));
+      expect(c.surface, const Color(0xFF1E2430));
+      expect(c.elevated, const Color(0xFF293141));
+      expect(c.brand, const Color(0xFFC4DC82));
+      expect(c.onBrand, const Color(0xFF141820));
+      expect(c.textPrimary, const Color(0xFFF3F5FA));
+      expect(c.textSecondary, const Color(0xFFC0C7D4));
+      expect(c.textTertiary, const Color(0xFF9CA7BB));
       expect(c.divider, const Color(0x14FFFFFF));
       expect(c.success, const Color(0xFF3DD68C));
       expect(c.warning, const Color(0xFFF5B544));
@@ -42,14 +42,14 @@ void main() {
 
     test('浅色', () {
       const c = ZhColors.light;
-      expect(c.bg, const Color(0xFFF5F3EE));
+      expect(c.bg, const Color(0xFFF4F6FB));
       expect(c.surface, const Color(0xFFFFFFFF));
-      expect(c.elevated, const Color(0xFFEAE7DF));
-      expect(c.brand, const Color(0xFF526A20));
+      expect(c.elevated, const Color(0xFFE8EDF5));
+      expect(c.brand, const Color(0xFF47651C));
       expect(c.onBrand, const Color(0xFFFFFFFF));
-      expect(c.textPrimary, const Color(0xFF282823));
-      expect(c.textSecondary, const Color(0xFF615F56));
-      expect(c.textTertiary, const Color(0xFF77766C));
+      expect(c.textPrimary, const Color(0xFF1D293B));
+      expect(c.textSecondary, const Color(0xFF526078));
+      expect(c.textTertiary, const Color(0xFF69788E));
       expect(c.divider, const Color(0x14000000));
       expect(c.success, const Color(0xFF0A7F4C));
       expect(c.warning, const Color(0xFF9A600A));
@@ -82,6 +82,11 @@ void main() {
           atLeast('textSecondary', c.textSecondary, 4.5);
           atLeast('textTertiary', c.textTertiary, 3.0);
           atLeast('brand', c.brand, 3.0);
+          atLeast('coin', c.coin, 4.5);
+          for (final accent in [c.coral, c.blue, c.violet, c.teal, c.amber]) {
+            atLeast('内容强调色', accent, 4.5);
+            expect(_contrast(c.onBrand, accent), greaterThanOrEqualTo(4.5));
+          }
           final semanticMin = layer.key == 'surface' ? 4.5 : 3.0;
           atLeast('success', c.success, semanticMin);
           atLeast('warning', c.warning, semanticMin);
@@ -96,6 +101,24 @@ void main() {
     test('lerp 两端', () {
       expect(ZhColors.dark.lerp(ZhColors.light, 0), ZhColors.dark);
       expect(ZhColors.dark.lerp(ZhColors.light, 1), ZhColors.light);
+    });
+
+    test('多彩令牌在主题过渡与副本中保留', () {
+      final dark = ZhColors.dark;
+      final light = ZhColors.light;
+      final blended = dark.lerp(light, 0.5);
+      final copy = dark.copyWith(bg: light.bg);
+      expect(copy.violet, dark.violet);
+      expect(copy.teal, dark.teal);
+      for (final triple in [
+        (blended.coral, dark.coral, light.coral),
+        (blended.blue, dark.blue, light.blue),
+        (blended.violet, dark.violet, light.violet),
+        (blended.teal, dark.teal, light.teal),
+        (blended.amber, dark.amber, light.amber),
+      ]) {
+        expect(triple.$1, Color.lerp(triple.$2, triple.$3, 0.5));
+      }
     });
 
     test('copyWith 只替换指定字段', () {
@@ -142,6 +165,7 @@ void main() {
         addTearDown(() => ThemeManager.currentBrightness.value = original);
         ThemeManager.currentBrightness.value = brightness;
         final scheme = AppTheme.theme().colorScheme;
+        expect(scheme.secondary, isNot(scheme.primary));
         expect(
           _contrast(scheme.onPrimary, scheme.primary),
           greaterThanOrEqualTo(4.5),

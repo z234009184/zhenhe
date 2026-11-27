@@ -21,8 +21,6 @@ void main() {
             balance: balance,
             vipStatusText: vipText,
             onOpen: () => record('open'),
-            onRecharge: () => record('recharge'),
-            onExchange: () => record('exchange'),
           ),
         ),
       ),
@@ -40,10 +38,12 @@ void main() {
     expect(find.text('我的金币'), findsOneWidget);
     expect(find.text('660'), findsOneWidget);
     expect(find.text('会员有效期至 2026-12-31'), findsOneWidget);
-    await tester.tap(find.text('充值'));
-    await tester.tap(find.text('兑换会员'));
+    expect(find.text('充值'), findsNothing);
+    expect(find.text('兑换会员'), findsNothing);
+    expect(find.text('成为 VIP'), findsOneWidget);
+    await tester.tap(find.text('成为 VIP'));
     await tester.tap(find.text('660'));
-    expect(taps, ['recharge', 'exchange', 'open']);
+    expect(taps, ['open', 'open']);
   });
 
   testWidgets('钱包未加载时显示占位', (tester) async {

@@ -1,10 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../common/app_category_tab_bar.dart';
 import '../../../data/shortplay/shortplay_models.dart';
 import '../../../design/colors/app_colors.dart';
-import '../../../design/colors/color_font.dart' show AppTextStyle;
 import '../../../routes/app_pages.dart';
 import '../controllers/shortplay_catalog_controller.dart';
 import 'shortplay_loading_indicator.dart';
@@ -12,6 +10,11 @@ import 'shortplay_series_collection.dart';
 import '../../../services/shortplay/shortplay_platform_policy.dart';
 import 'package:flutter/foundation.dart';
 import '../../../design/components/zh_icon_button.dart';
+import '../../../design/components/zh_ambient_surface.dart';
+import '../../../design/components/zh_chip.dart';
+import '../../../design/tokens/zh_colors.dart';
+import '../../../design/tokens/zh_metrics.dart';
+import '../../../design/tokens/zh_typography.dart';
 
 class ShortplayCatalogView extends StatefulWidget {
   const ShortplayCatalogView({super.key});
@@ -67,64 +70,40 @@ class _ShortplayCatalogViewState extends State<ShortplayCatalogView>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            _buildHeader(context),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 16, 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '短剧',
-                      style: AppTextStyle.xiDisplayLarge.copyWith(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.2,
-                        color: AppColors.textPrimary,
-                      ),
+              padding: const EdgeInsets.symmetric(vertical: ZhSpace.sm),
+              child: TabBar(
+                controller: _tabs,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                padding: const EdgeInsets.symmetric(horizontal: ZhSpace.lg),
+                labelPadding: const EdgeInsets.symmetric(
+                  horizontal: ZhSpace.lg,
+                ),
+                labelColor: ZhColors.of(context).coral,
+                unselectedLabelColor: ZhColors.of(context).textSecondary,
+                labelStyle: ZhTypography.callout(
+                  ZhColors.of(context),
+                ).copyWith(fontWeight: FontWeight.w600),
+                unselectedLabelStyle: ZhTypography.callout(
+                  ZhColors.of(context),
+                ),
+                dividerHeight: 0,
+                indicatorSize: TabBarIndicatorSize.tab,
+                indicator: BoxDecoration(
+                  color: ZhColors.of(context).coral.withValues(alpha: 0.13),
+                  borderRadius: BorderRadius.circular(ZhRadius.hero),
+                ),
+                splashBorderRadius: BorderRadius.circular(ZhRadius.hero),
+                tabs: [
+                  for (final category in ShortplayCategory.values)
+                    Tab(
+                      height: _categoryHeight(context),
+                      child: Text(category.label, maxLines: 1),
                     ),
-                  ),
-                  ZhIconButton(
-                    icon: Icons.search_rounded,
-                    tooltip: '搜索短剧',
-                    onPressed: () => Get.toNamed(Routes.SHORTPLAY_SEARCH),
-                  ),
-                  const SizedBox(width: 8),
-                  if (ShortplayPlatformPolicy.supportsDownloads(
-                    platform: defaultTargetPlatform,
-                    isWeb: kIsWeb,
-                  ))
-                    ZhIconButton(
-                      icon: Icons.download_for_offline_outlined,
-                      tooltip: '短剧缓存',
-                      onPressed: () => Get.toNamed(Routes.SHORTPLAY_CACHE),
-                    ),
-                  const SizedBox(width: 8),
-                  ZhIconButton(
-                    icon: Icons.history_rounded,
-                    tooltip: '短剧播放记录',
-                    onPressed: () => Get.toNamed(Routes.SHORTPLAY_HISTORY),
-                  ),
-                  const SizedBox(width: 8),
-                  ZhIconButton(
-                    icon: Icons.link_rounded,
-                    tooltip: '分享链接识别',
-                    onPressed: () => Get.toNamed(Routes.SHORTPLAY_SHARE),
-                  ),
                 ],
               ),
-            ),
-            AppCategoryTabBar(
-              controller: _tabs,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              tabs: [
-                for (final category in ShortplayCategory.values)
-                  Tab(
-                    height: 48,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Text(category.label),
-                    ),
-                  ),
-              ],
             ),
             Expanded(
               child: TabBarView(
@@ -145,6 +124,114 @@ class _ShortplayCatalogViewState extends State<ShortplayCatalogView>
       ),
     ),
   );
+
+  double _categoryHeight(BuildContext context) {
+    final style = ZhTypography.callout(ZhColors.of(context));
+    final textHeight =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    return (textHeight + ZhSpace.lg).clamp(ZhSize.minTap, double.infinity);
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    final c = ZhColors.of(context);
+    final actions = Wrap(
+      spacing: ZhSpace.xs,
+      children: [
+        ZhIconButton(
+          icon: Icons.search_rounded,
+          tooltip: '搜索短剧',
+          onPressed: () => Get.toNamed(Routes.SHORTPLAY_SEARCH),
+        ),
+        if (ShortplayPlatformPolicy.supportsDownloads(
+          platform: defaultTargetPlatform,
+          isWeb: kIsWeb,
+        ))
+          ZhIconButton(
+            icon: Icons.download_for_offline_outlined,
+            tooltip: '短剧缓存',
+            onPressed: () => Get.toNamed(Routes.SHORTPLAY_CACHE),
+          ),
+        ZhIconButton(
+          icon: Icons.history_rounded,
+          tooltip: '短剧播放记录',
+          onPressed: () => Get.toNamed(Routes.SHORTPLAY_HISTORY),
+        ),
+        ZhIconButton(
+          icon: Icons.link_rounded,
+          tooltip: '分享链接识别',
+          onPressed: () => Get.toNamed(Routes.SHORTPLAY_SHARE),
+        ),
+      ],
+    );
+    final title = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: ZhSize.minTap,
+          height: ZhSize.minTap,
+          decoration: BoxDecoration(
+            color: c.coral.withValues(alpha: 0.13),
+            borderRadius: BorderRadius.circular(ZhRadius.card),
+          ),
+          child: Icon(
+            Icons.play_circle_outline_rounded,
+            color: c.coral,
+            size: ZhSpace.xl,
+          ),
+        ),
+        const SizedBox(width: ZhSpace.md),
+        Flexible(
+          child: Semantics(
+            header: true,
+            child: Text('短剧', style: ZhTypography.title(c)),
+          ),
+        ),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(ZhSpace.lg, ZhSpace.sm, ZhSpace.lg, 0),
+      child: ZhAmbientSurface(
+        accent: c.coral,
+        secondaryAccent: c.amber,
+        padding: const EdgeInsets.all(ZhSpace.md),
+        radius: ZhRadius.sheet,
+        child: LayoutBuilder(
+          builder: (context, bounds) {
+            if (bounds.maxWidth < ZhSize.featureArt * 4 &&
+                MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  title,
+                  const SizedBox(height: ZhSpace.sm),
+                  actions,
+                ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(
+                  child: bounds.maxWidth < ZhSize.featureArt * 4
+                      ? Semantics(
+                          header: true,
+                          child: Text(
+                            '短剧',
+                            style: ZhTypography.title(
+                              c,
+                            ).copyWith(color: c.coral),
+                          ),
+                        )
+                      : title,
+                ),
+                const SizedBox(width: ZhSpace.xs),
+                actions,
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
 }
 
 class _CatalogCategory extends StatelessWidget {
@@ -166,39 +253,22 @@ class _CatalogCategory extends StatelessWidget {
       children: [
         if (category.hasAudience)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: const EdgeInsets.fromLTRB(
+              ZhSpace.lg,
+              ZhSpace.xs,
+              ZhSpace.lg,
+              ZhSpace.sm,
+            ),
             child: Wrap(
-              spacing: 6,
+              spacing: ZhSpace.sm,
+              runSpacing: ZhSpace.sm,
               children: [
                 for (final audience in ShortplayAudience.values)
-                  ChoiceChip(
-                    label: Text(audience.label),
-                    showCheckmark: false,
-                    side: BorderSide.none,
-                    shape: const StadiumBorder(),
-                    visualDensity: const VisualDensity(
-                      horizontal: -2,
-                      vertical: -2,
-                    ),
-                    padding: EdgeInsets.zero,
-                    labelPadding: const EdgeInsets.symmetric(horizontal: 10),
-                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                  ZhChip(
+                    label: audience.label,
                     selected: state.audience == audience,
-                    selectedColor: AppColors.primary.withValues(alpha: .12),
-                    backgroundColor: AppColors.textPrimary.withValues(
-                      alpha: .045,
-                    ),
-                    labelStyle: TextStyle(
-                      fontSize: 12,
-                      height: 1.2,
-                      fontWeight: state.audience == audience
-                          ? FontWeight.w600
-                          : FontWeight.w400,
-                      color: state.audience == audience
-                          ? AppColors.primary
-                          : AppColors.textSecondary,
-                    ),
-                    onSelected: (_) =>
+                    accent: ZhColors.of(context).coral,
+                    onTap: () =>
                         controller.selectAudience(audience, target: category),
                   ),
               ],
@@ -257,6 +327,7 @@ class _CatalogListState extends State<_CatalogList>
   Widget build(BuildContext context) {
     super.build(context);
     return RefreshIndicator(
+      color: ZhColors.of(context).coral,
       onRefresh: () =>
           widget.controller.refreshCatalog(target: widget.category),
       child: ShortplaySeriesCollection(

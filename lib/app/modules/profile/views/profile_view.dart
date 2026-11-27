@@ -3,7 +3,8 @@ import '../widgets/profile_coin_card.dart';
 import 'package:zhenhe/app/design/components/zh_icon_button.dart';
 import 'package:avatar_plus/avatar_plus.dart';
 import 'package:zhenhe/app/common/cached_network_image_widget.dart';
-import 'package:zhenhe/app/design/colors/app_colors.dart';
+import '../../../design/tokens/zh_colors.dart';
+import '../../../design/tokens/zh_metrics.dart';
 import 'package:zhenhe/app/modules/profile/views/profile_update_view.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -24,8 +25,9 @@ class ProfileView extends GetView<ProfileController> {
 
   @override
   Widget build(BuildContext context) {
+    final c = ZhColors.of(context);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: c.bg,
       body: GetBuilder<ProfileController>(
         builder: (_) {
           return Obx(() {
@@ -115,7 +117,12 @@ class ProfileView extends GetView<ProfileController> {
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 840),
                             child: Padding(
-                              padding: const EdgeInsets.fromLTRB(15, 18, 15, 0),
+                              padding: const EdgeInsets.fromLTRB(
+                                ZhSpace.lg,
+                                ZhSpace.lg,
+                                ZhSpace.lg,
+                                0,
+                              ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
@@ -125,8 +132,6 @@ class ProfileView extends GetView<ProfileController> {
                                       balance: wallet?.coinBalance,
                                       vipStatusText: walletVipText,
                                       onOpen: () => Get.toNamed(Routes.VIP),
-                                      onRecharge: () => Get.toNamed(Routes.VIP),
-                                      onExchange: () => Get.toNamed(Routes.VIP),
                                     ),
                                     const SizedBox(height: 16),
                                   ],
@@ -146,16 +151,17 @@ class ProfileView extends GetView<ProfileController> {
                                     ),
                                     const SizedBox(height: 16),
                                   ],
-                                  const SizedBox(height: 24),
+                                  const SizedBox(height: ZhSpace.sm),
                                   ProfileServiceSections(
                                     primaryTitle: isReviewing ? '账户服务' : '常用服务',
                                     primaryItems: [
                                       if (isGuest)
-                                        ..._buildGuestServiceItems()
+                                        ..._buildGuestServiceItems(c)
                                       else if (isReviewing)
-                                        ..._buildReviewServiceItems()
+                                        ..._buildReviewServiceItems(c)
                                       else
                                         ..._buildPrimaryServiceItems(
+                                          c,
                                           showVipProtectedFeatureEntry,
                                         ),
                                       if (!isGuest &&
@@ -166,7 +172,7 @@ class ProfileView extends GetView<ProfileController> {
                                           icon: Icons.person_add_alt_1_rounded,
                                           title: '邀请好友',
                                           subtitle: '查看邀请码与邀请奖励',
-                                          color: AppColors.primary,
+                                          color: c.violet,
                                           onTap: () =>
                                               Get.toNamed(Routes.INVITE),
                                         ),
@@ -177,13 +183,13 @@ class ProfileView extends GetView<ProfileController> {
                                           icon: Icons.grid_view_rounded,
                                           title: '工具',
                                           subtitle: '实用工具与效率助手',
-                                          color: AppColors.primary,
+                                          color: c.violet,
                                           onTap: () => Get.toNamed(Routes.TOOL),
                                         ),
                                     ],
                                     secondaryItems: isReviewing || isGuest
                                         ? const []
-                                        : _buildSecondaryServiceItems(),
+                                        : _buildSecondaryServiceItems(c),
                                   ),
                                   const SizedBox(height: 42),
                                 ],
@@ -258,6 +264,7 @@ class ProfileView extends GetView<ProfileController> {
   }
 
   List<ProfileServiceItem> _buildPrimaryServiceItems(
+    ZhColors c,
     bool showVipProtectedFeatureEntry,
   ) {
     return [
@@ -266,21 +273,21 @@ class ProfileView extends GetView<ProfileController> {
           icon: Icons.handyman_rounded,
           title: '影视工具',
           subtitle: '多功能影视辅助工具箱',
-          color: AppColors.primary,
+          color: c.violet,
           onTap: controller.onJumpTool,
         ),
       ProfileServiceItem(
         icon: Icons.share_rounded,
         title: '分享好友',
         subtitle: '推荐给更多朋友使用',
-        color: AppColors.primary,
+        color: c.coral,
         onTap: controller.onTapShare,
       ),
       ProfileServiceItem(
         icon: Icons.language_rounded,
         title: '官网地址',
         subtitle: '访问帧盒文音官方网站',
-        color: AppColors.primary,
+        color: c.blue,
         onTap: controller.onTapOfficialWeb,
       ),
       if (!GetPlatform.isWeb)
@@ -288,32 +295,32 @@ class ProfileView extends GetView<ProfileController> {
           icon: Icons.system_security_update_rounded,
           title: '检查更新',
           subtitle: '获取最新版本功能',
-          color: AppColors.success,
+          color: c.teal,
           onTap: controller.onTapUpdate,
         ),
     ];
   }
 
-  List<ProfileServiceItem> _buildSecondaryServiceItems() {
+  List<ProfileServiceItem> _buildSecondaryServiceItems(ZhColors c) {
     return [
       ProfileServiceItem(
         icon: Icons.contact_support_rounded,
         title: '联系开发者',
         subtitle: '暂未开放',
-        color: AppColors.success,
+        color: c.teal,
         onTap: controller.onTapContactDeveloper,
       ),
     ];
   }
 
   /// 游客可见项：审核面不强制登录即可使用播放器与工具。
-  List<ProfileServiceItem> _buildGuestServiceItems() {
+  List<ProfileServiceItem> _buildGuestServiceItems(ZhColors c) {
     return [
       ProfileServiceItem(
         icon: Icons.login_rounded,
         title: '登录 / 注册',
         subtitle: '登录后可同步收藏与观看记录',
-        color: AppColors.primary,
+        color: c.violet,
         onTap: () => Get.toNamed(Routes.LOGIN),
       ),
       if (app.capabilityAllows(AppCapability.localPlayer))
@@ -321,14 +328,14 @@ class ProfileView extends GetView<ProfileController> {
           icon: Icons.play_circle_outline,
           title: '播放器',
           subtitle: '本机视频与网络链接播放',
-          color: AppColors.success,
+          color: c.teal,
           onTap: () => Get.toNamed(Routes.ROOT),
         ),
       ProfileServiceItem(
         icon: Icons.settings_rounded,
         title: '设置',
         subtitle: '隐私政策、用户协议与播放选项',
-        color: AppColors.secondary,
+        color: c.blue,
         onTap: () {
           HapticFeedback.lightImpact();
           Get.toNamed(Routes.SETTING);
@@ -337,13 +344,13 @@ class ProfileView extends GetView<ProfileController> {
     ];
   }
 
-  List<ProfileServiceItem> _buildReviewServiceItems() {
+  List<ProfileServiceItem> _buildReviewServiceItems(ZhColors c) {
     return [
       ProfileServiceItem(
         icon: Icons.person_rounded,
         title: '个人资料',
         subtitle: '编辑个人信息',
-        color: AppColors.primary,
+        color: c.violet,
         onTap: () {
           HapticFeedback.lightImpact();
           Get.to(ProfileUpdateView());
@@ -353,7 +360,7 @@ class ProfileView extends GetView<ProfileController> {
         icon: Icons.qr_code_scanner_rounded,
         title: '扫描二维码',
         subtitle: '扫描各种二维码',
-        color: AppColors.success,
+        color: c.teal,
         onTap: () {
           HapticFeedback.lightImpact();
           Get.toNamed(Routes.QRCODE);
@@ -363,7 +370,7 @@ class ProfileView extends GetView<ProfileController> {
         icon: Icons.settings_rounded,
         title: '设置',
         subtitle: '隐私政策、用户协议与播放选项',
-        color: AppColors.secondary,
+        color: c.blue,
         onTap: () {
           HapticFeedback.lightImpact();
           Get.toNamed(Routes.SETTING);
@@ -373,7 +380,7 @@ class ProfileView extends GetView<ProfileController> {
         icon: Icons.logout_rounded,
         title: '退出登录',
         subtitle: '安全退出当前账户',
-        color: AppColors.error,
+        color: c.coral,
         onTap: () {
           HapticFeedback.lightImpact();
           controller.onSighOut();

@@ -3,164 +3,197 @@ import 'package:get/get.dart';
 import 'package:zhenhe/app/design/components/zh_button.dart';
 import 'package:zhenhe/app/design/components/zh_empty_state.dart';
 import 'package:zhenhe/app/design/components/zh_error_retry.dart';
-import 'package:zhenhe/app/design/components/zh_list_tile.dart';
 import 'package:zhenhe/app/design/components/zh_loading.dart';
 import 'package:zhenhe/app/design/components/zh_navigation_bar.dart';
 import 'package:zhenhe/app/design/components/zh_section.dart';
+import 'package:zhenhe/app/design/tokens/zh_coin_center.dart';
 import 'package:zhenhe/app/design/tokens/zh_colors.dart';
 import 'package:zhenhe/app/design/tokens/zh_metrics.dart';
 import 'package:zhenhe/app/design/tokens/zh_typography.dart';
 
 import '../controllers/vip_controller.dart';
+import 'coin_center_cards.dart';
 
 class VipView extends GetView<VipController> {
   const VipView({super.key});
 
   @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: ZhColors.of(context).bg,
+    appBar: const ZhNavigationBar(title: '金币中心'),
+    body: _CoinCenterContent(controller: controller),
+  );
+}
+
+class _CoinCenterContent extends StatefulWidget {
+  const _CoinCenterContent({required this.controller});
+
+  final VipController controller;
+
+  @override
+  State<_CoinCenterContent> createState() => _CoinCenterContentState();
+}
+
+class _CoinCenterContentState extends State<_CoinCenterContent> {
+  final _rechargeKey = GlobalKey();
+
+  Future<void> _showRecharge() async {
+    final target = _rechargeKey.currentContext;
+    if (target == null) return;
+    await Scrollable.ensureVisible(
+      target,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : ZhMotion.normal,
+      curve: ZhMotion.curve,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = ZhColors.of(context);
-    return Scaffold(
-      backgroundColor: c.bg,
-      appBar: const ZhNavigationBar(title: '金币中心'),
-      body: Obx(() {
-        if (!controller.available) {
-          return const ZhEmptyState(title: '会员功能暂未开放');
-        }
-        final wallet = controller.coins.wallet.value;
-        final expiry = wallet?.vipExpireAt;
-        return Align(
+    final controller = widget.controller;
+    return Obx(() {
+      if (!controller.available) {
+        return const ZhEmptyState(title: '会员功能暂未开放');
+      }
+      final wallet = controller.coins.wallet.value;
+      final expiry = wallet?.vipExpireAt;
+      final memberStatus = controller.isMember && expiry != null
+          ? '会员有效期至 ${VipController.dateText(expiry)}'
+          : controller.isMember
+          ? '已开通会员'
+          : '未开通会员';
+      return SafeArea(
+        top: false,
+        child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: ZhSize.formMaxWidth),
-            child: ListView(
+            constraints: const BoxConstraints(maxWidth: ZhCoinCenter.maxWidth),
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(ZhSpace.lg),
-              children: [
-                ZhSection(
-                  title: '我的金币',
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        wallet == null ? '余额暂不可用' : '${wallet.coinBalance}',
-                        style: ZhTypography.display(c),
-                      ),
-                      Text(
-                        controller.isMember && expiry != null
-                            ? '会员有效期至 ${VipController.dateText(expiry)}'
-                            : controller.isMember
-                            ? '已开通会员'
-                            : '未开通会员',
-                        style: ZhTypography.callout(c),
-                      ),
-                      ZhButton(
-                        label: '金币明细',
-                        variant: ZhButtonVariant.text,
-                        onPressed: controller.openLedger,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: ZhSpace.lg),
-                ZhSection(
-                  title: '会员权益',
-                  child: Text(
-                    '智能选源、异常源自动避开、优先播放源、资源刷新优化、音乐模式、观影分析、专属身份标识、影视工具箱与 TV 版支持',
-                    style: ZhTypography.callout(c),
-                  ),
-                ),
-                const SizedBox(height: ZhSpace.lg),
-                if (controller.catalogLoading.value)
-                  const ZhLoading()
-                else if (controller.catalogError.value != null)
-                  ZhErrorRetry(
-                    message: controller.catalogError.value!,
-                    onRetry: controller.loadCatalog,
-                  )
-                else ...[
-                  ZhSection(
-                    title: '兑换会员',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  CoinCenterCard(
+                    accent: c.coin,
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (controller.exchangeMessage.value != null)
-                          Semantics(
-                            liveRegion: true,
-                            child: Text(
-                              controller.exchangeMessage.value!,
-                              style: ZhTypography.body(c),
+                        Wrap(
+                          spacing: ZhSpace.lg,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text('我的金币', style: ZhTypography.body(c)),
+                            ZhButton(
+                              label: '金币明细',
+                              variant: ZhButtonVariant.text,
+                              onPressed: controller.openLedger,
                             ),
-                          ),
-                        if (controller.plans.isEmpty)
-                          const ZhEmptyState(title: '暂无兑换套餐'),
-                        for (final plan in controller.plans)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: ZhSpace.sm),
-                            child: ZhListTile(
-                              title: plan.name,
-                              subtitle: '${plan.days} 天',
-                              trailing: Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    '${plan.coinCost} 金币',
-                                    style: ZhTypography.body(c),
-                                  ),
-                                  ZhButton(
-                                    label: controller.balance >= plan.coinCost
-                                        ? '兑换'
-                                        : '金币不足',
-                                    onPressed:
-                                        wallet != null &&
-                                            controller.balance >=
-                                                plan.coinCost &&
-                                            !controller.exchanging.value
-                                        ? () => controller.exchange(plan)
-                                        : null,
-                                  ),
-                                ],
-                              ),
+                          ],
+                        ),
+                        Text(
+                          wallet == null ? '余额暂不可用' : '${wallet.coinBalance}',
+                          style: ZhTypography.display(
+                            c,
+                          ).copyWith(color: c.coin),
+                        ),
+                        const SizedBox(height: ZhSpace.md),
+                        Text(memberStatus, style: ZhTypography.callout(c)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: ZhSpace.xl),
+                  if (controller.catalogLoading.value)
+                    const ZhLoading()
+                  else if (controller.catalogError.value != null)
+                    ZhErrorRetry(
+                      message: controller.catalogError.value!,
+                      onRetry: controller.loadCatalog,
+                    )
+                  else ...[
+                    ZhSection(
+                      key: _rechargeKey,
+                      title: '充值金币',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text('先充值金币，再兑换会员', style: ZhTypography.callout(c)),
+                          const SizedBox(height: ZhSpace.md),
+                          if (controller.packages.isEmpty)
+                            const ZhEmptyState(title: '暂无充值套餐')
+                          else
+                            CoinRechargeGrid(
+                              packages: controller.packages.toList(),
+                              onRecharge: controller.openRecharge,
                             ),
-                          ),
-                        if (controller.plans.any(
-                          (plan) => controller.balance < plan.coinCost,
-                        ))
+                          const SizedBox(height: ZhSpace.md),
                           Text(
-                            '金币不足，请在下方「充值金币」选择套餐',
-                            style: ZhTypography.callout(c),
+                            '扫码付款后需联系管理员入账，到账后即可兑换会员。',
+                            style: ZhTypography.caption(c),
                           ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: ZhSpace.lg),
-                  ZhSection(
-                    title: '充值金币',
-                    child: Column(
-                      children: [
-                        if (controller.packages.isEmpty)
-                          const ZhEmptyState(title: '暂无充值套餐'),
-                        for (final package in controller.packages)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: ZhSpace.sm),
-                            child: ZhListTile(
-                              title: package.name,
-                              subtitle: package.name == '${package.coins} 金币'
-                                  ? null
-                                  : '${package.coins} 金币',
-                              trailing: Text(
-                                package.priceText,
-                                style: ZhTypography.headline(c),
+                    const SizedBox(height: ZhSpace.xl),
+                    ZhSection(
+                      title: '兑换会员',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text('使用金币兑换所需会员时长', style: ZhTypography.callout(c)),
+                          const SizedBox(height: ZhSpace.md),
+                          if (controller.exchangeMessage.value != null)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: ZhSpace.md,
                               ),
-                              onTap: () => controller.openRecharge(package),
+                              child: Semantics(
+                                liveRegion: true,
+                                child: Text(
+                                  controller.exchangeMessage.value!,
+                                  style: ZhTypography.body(c),
+                                ),
+                              ),
                             ),
-                          ),
-                      ],
+                          if (controller.plans.isEmpty)
+                            const ZhEmptyState(title: '暂无兑换套餐'),
+                          for (final plan in controller.plans)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: ZhSpace.sm,
+                              ),
+                              child: CoinExchangeTile(
+                                key: ValueKey('exchange-${plan.id}'),
+                                plan: plan,
+                                balance: wallet?.coinBalance,
+                                exchanging: controller.exchanging.value,
+                                onExchange: () => controller.exchange(plan),
+                              ),
+                            ),
+                          if (wallet != null &&
+                              controller.packages.isNotEmpty &&
+                              controller.plans.any(
+                                (p) => wallet.coinBalance < p.coinCost,
+                              ))
+                            ZhButton(
+                              label: '金币不足？去充值',
+                              variant: ZhButtonVariant.text,
+                              icon: Icons.arrow_upward_rounded,
+                              onPressed: _showRecharge,
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
+                  const SizedBox(height: ZhSpace.xl),
+                  const ZhSection(title: '会员权益', child: CoinMemberBenefits()),
                 ],
-              ],
+              ),
             ),
           ),
-        );
-      }),
-    );
+        ),
+      );
+    });
   }
 }

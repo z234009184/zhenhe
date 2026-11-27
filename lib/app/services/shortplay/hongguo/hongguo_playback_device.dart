@@ -21,6 +21,14 @@ class HongguoPlaybackIdentity {
   final String cdid;
 }
 
+/// 明确拒绝不能继续用旧身份取流；临时网络失败仍允许有界恢复。
+class HongguoPlaybackRegistrationException extends ShortplayApiException {
+  const HongguoPlaybackRegistrationException({this.rejected = false})
+    : super('匿名播放设备注册失败，请检查网络，10 秒后重试');
+
+  final bool rejected;
+}
+
 class HongguoPlaybackDevice {
   HongguoPlaybackDevice({required Dio dio}) : _dio = dio;
   final Dio _dio;
@@ -63,6 +71,7 @@ class HongguoPlaybackDevice {
   }
 
   DateTime? _registerRetryAfter;
+  HongguoPlaybackRegistrationException? _lastRegistrationFailure;
 
   /// 每次取流注册一个新的匿名身份：源站的播放身份可能只能使用一次。
   ///
@@ -71,18 +80,21 @@ class HongguoPlaybackDevice {
     if (cancelToken?.isCancelled == true) throw cancelToken!.cancelError!;
     final until = _registerRetryAfter;
     if (until != null && DateTime.now().isBefore(until)) {
-      throw const ShortplayApiException('匿名播放设备注册失败，请检查网络，10 秒后重试');
+      throw _lastRegistrationFailure ??
+          const HongguoPlaybackRegistrationException();
     }
     try {
       final identity = await _register(cancelToken: cancelToken);
       _registerRetryAfter = null;
+      _lastRegistrationFailure = null;
       return identity;
     } on DioException catch (error) {
       if (CancelToken.isCancel(error)) rethrow;
       _registerRetryAfter = DateTime.now().add(const Duration(seconds: 10));
       rethrow;
-    } catch (_) {
+    } on HongguoPlaybackRegistrationException catch (error) {
       _registerRetryAfter = DateTime.now().add(const Duration(seconds: 10));
+      _lastRegistrationFailure = error;
       rethrow;
     }
   }
@@ -237,8 +249,11 @@ class HongguoPlaybackDevice {
         ),
       );
       final decoded = jsonDecode(response.data ?? '');
-      if (decoded is! Map || (decoded['code'] ?? decoded['Code'] ?? 0) != 0) {
+      if (decoded is! Map) {
         throw const FormatException();
+      }
+      if ('${decoded['code'] ?? decoded['Code'] ?? 0}' != '0') {
+        throw const HongguoPlaybackRegistrationException(rejected: true);
       }
       String id(String key) {
         final value = decoded['${key}_str'] ?? decoded[key];
@@ -259,9 +274,14 @@ class HongguoPlaybackDevice {
         throw const FormatException();
       }
       return HongguoPlaybackIdentity(device, install, cdid);
-    } catch (_) {
+    } on HongguoPlaybackRegistrationException {
+      rethrow;
+    } catch (error) {
       if (cancelToken?.isCancelled == true) throw cancelToken!.cancelError!;
-      throw const ShortplayApiException('匿名播放设备注册失败，请检查网络，10 秒后重试');
+      final status = error is DioException ? error.response?.statusCode : null;
+      throw HongguoPlaybackRegistrationException(
+        rejected: status == 403 || status == 429,
+      );
     } finally {
       disposed = true;
       timer.cancel();
