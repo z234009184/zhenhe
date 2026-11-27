@@ -17,6 +17,7 @@ import 'package:dio/dio.dart';
 
 import '../../../data/shortplay/shortplay_models.dart';
 import '../shortplay_api.dart';
+import 'hongguo_js_playback_resolver.dart';
 import 'hongguo_media_codec.dart';
 import 'hongguo_playback_device.dart';
 import 'hongguo_playback_signature.dart';
@@ -49,13 +50,17 @@ class HongguoSignedMedia {
       HongguoPlaybackIdentity? rejected,
     })?
     identityProvider,
+    HongguoJsPlaybackResolver? jsResolver,
+    bool fallbackToDartOnJsError = true,
   }) : _dio = dio ?? _defaultClient(),
        _now = now ?? DateTime.now,
        _random = random ?? HongguoMediaRandom(),
        _processStarted =
            processStarted ?? (now ?? DateTime.now)().millisecondsSinceEpoch,
        _processNonce = processNonce ?? _randomNonce(),
-       _identityProvider = identityProvider;
+       _identityProvider = identityProvider,
+       _jsResolver = jsResolver,
+       _fallbackToDartOnJsError = fallbackToDartOnJsError;
 
   static const _apiDomains = ['fqnovel.com', 'snssdk.com'];
   static const _mediaDomains = [
@@ -74,6 +79,8 @@ class HongguoSignedMedia {
     HongguoPlaybackIdentity? rejected,
   })?
   _identityProvider;
+  final HongguoJsPlaybackResolver? _jsResolver;
+  final bool _fallbackToDartOnJsError;
   late final HongguoPlaybackDevice _playbackDevice = HongguoPlaybackDevice(
     dio: _dio,
   );
@@ -279,6 +286,21 @@ class HongguoSignedMedia {
       throw const ShortplayApiException('解析：分集编号无效');
     }
     _checkCancel(cancelToken);
+    if (_jsResolver != null) {
+      try {
+        return await _jsResolver.resolve(
+          vid,
+          definition: definition,
+          cancelToken: cancelToken,
+        );
+      } on DioException catch (error) {
+        if (CancelToken.isCancel(error)) rethrow;
+        if (!_fallbackToDartOnJsError) rethrow;
+      } catch (_) {
+        if (!_fallbackToDartOnJsError) rethrow;
+      }
+      _checkCancel(cancelToken);
+    }
     final payload = jsonEncode({
       'biz_param': {
         'detail_page_version': 0,
@@ -818,7 +840,10 @@ class HongguoSignedMedia {
     return '${1000000000000000 + value}';
   }
 
-  void dispose() => _dio.close(force: true);
+  void dispose() {
+    _jsResolver?.dispose();
+    _dio.close(force: true);
+  }
 }
 
 class _EmptyPlaybackResponse implements Exception {

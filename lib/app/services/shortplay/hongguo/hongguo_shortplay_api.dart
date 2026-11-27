@@ -136,6 +136,7 @@ class HongguoShortplayApi
   void dispose() {
     if (_closed) return;
     _closed = true;
+    _signed.dispose();
     _dio.close(force: true);
   }
 }
