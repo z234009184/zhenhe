@@ -6,20 +6,22 @@
 // 用法：
 //   1. 生成密钥对：
 //      fvm dart run tool/shortplay_bundle/sign_manifest.dart keygen [--key ~/.zhenhe-bundle-signing/ed25519_mvp.key]
-//   2. 签名生成 manifest.json：
+//   2. 签名生成 manifest.json（双入口 v2 示例，仅落本地暂存目录）：
 //      fvm dart run tool/shortplay_bundle/sign_manifest.dart sign \
 //        --key ~/.zhenhe-bundle-signing/ed25519_mvp.key \
-//        --bundle /tmp/zhenhe-bundle-stage/1.0.0.bundle.js \
-//        --version 1.0.0 \
+//        --bundle /tmp/zhenhe-bundle-v2-stage/2.0.0.bundle.js \
+//        --version 2.0.0 \
 //        --min-host 1.0.0 \
-//        --bundle-file 1.0.0.bundle.js \
-//        --bundle-url https://zhenhewenyin.top/shortplay-bundles/hongguo/1.0.0.bundle.js \
-//        --out /tmp/zhenhe-bundle-stage/manifest.json
+//        --contract-version 2 \
+//        --capabilities resolve,fetchEpisodeList \
+//        --bundle-file 2.0.0.bundle.js \
+//        --bundle-url https://zhenhewenyin.top/shortplay-bundles/hongguo/2.0.0.bundle.js \
+//        --out /tmp/zhenhe-bundle-v2-stage/manifest.json
 //   3. 独立校验产物：
 //      fvm dart run tool/shortplay_bundle/sign_manifest.dart verify \
 //        --pubkey <base64_public_key> \
-//        --manifest /tmp/zhenhe-bundle-stage/manifest.json \
-//        --bundle /tmp/zhenhe-bundle-stage/1.0.0.bundle.js
+//        --manifest /tmp/zhenhe-bundle-v2-stage/manifest.json \
+//        --bundle /tmp/zhenhe-bundle-v2-stage/2.0.0.bundle.js
 
 import 'dart:convert';
 import 'dart:io';
@@ -33,6 +35,8 @@ String _defaultKeyPath() {
   return '$home/.zhenhe-bundle-signing/ed25519_mvp.key';
 }
 
+/// Ed25519 规范化签名载荷必须保持 `version|sha256|minHostVersion`，
+/// 确保与存量 `1.0.0+26112701` 客户端 100% 验签兼容。
 String _canonicalPayload({
   required String version,
   required String sha256,
@@ -75,8 +79,15 @@ void _cmdKeygen(Map<String, String> flags) {
 void _cmdSign(Map<String, String> flags) {
   final keyPath = flags['key'] ?? _defaultKeyPath();
   final bundlePath = flags['bundle'] ?? '';
-  final version = flags['version'] ?? '1.0.0';
+  final version = flags['version'] ?? '2.0.0';
   final minHostVersion = flags['min-host'] ?? '1.0.0';
+  final contractVersion = int.tryParse(flags['contract-version'] ?? '2') ?? 2;
+  final capabilitiesRaw = flags['capabilities'] ?? 'resolve,fetchEpisodeList';
+  final capabilities = capabilitiesRaw
+      .split(',')
+      .map((e) => e.trim())
+      .where((e) => e.isNotEmpty)
+      .toList(growable: false);
   final bundleFileName = flags['bundle-file'] ?? '$version.bundle.js';
   final bundleUrl =
       flags['bundle-url'] ??
@@ -121,6 +132,8 @@ void _cmdSign(Map<String, String> flags) {
 
   final manifest = <String, dynamic>{
     'version': version,
+    'contractVersion': contractVersion,
+    'capabilities': capabilities,
     'bundleFile': bundleFileName,
     'bundleUrl': bundleUrl,
     'sha256': sha256Hex,
@@ -135,6 +148,7 @@ void _cmdSign(Map<String, String> flags) {
   );
   stdout.writeln(
     'Manifest 已签名生成: path=${outFile.path} version=$version '
+    'contractVersion=$contractVersion capabilities=${capabilities.join("+")} '
     'bundleBytes=${bundleBytes.length} sha256=$sha256Hex '
     'pubKey=${base64.encode(publicKey.bytes)}',
   );
@@ -157,6 +171,10 @@ void _cmdVerify(Map<String, String> flags) {
   final sha256Hex = (manifest['sha256'] as String).toLowerCase();
   final minHostVersion = manifest['minHostVersion'] as String;
   final signatureBase64 = manifest['signature'] as String;
+  final contractVersion = manifest['contractVersion'] ?? 1;
+  final capabilities = (manifest['capabilities'] is List)
+      ? (manifest['capabilities'] as List).join('+')
+      : 'resolve';
 
   final pubKey = ed.PublicKey(base64.decode(pubKeyBase64.trim()));
   final canonical = _canonicalPayload(
@@ -185,7 +203,8 @@ void _cmdVerify(Map<String, String> flags) {
   }
 
   stdout.writeln(
-    'VERIFY_OK: version=$version minHostVersion=$minHostVersion '
+    'VERIFY_OK: version=$version contractVersion=$contractVersion '
+    'capabilities=$capabilities minHostVersion=$minHostVersion '
     'sha256=$actualSha ed25519=valid',
   );
 }

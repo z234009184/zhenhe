@@ -79,6 +79,8 @@ class HongguoWebApi {
   }
 
   /// 分集页：`/player/{sid}` 的 `vid_list` 下标即集数。
+  ///
+  /// 严格拒绝 `v1_` 等混淆串以及集数少于 `episode_cnt` 的残缺预览列表。
   Future<ShortplayEpisodeDirectory> fetchDirectory(
     String seriesId, {
     required CancelToken cancelToken,
@@ -99,11 +101,21 @@ class HongguoWebApi {
     final seen = <String>{};
     for (final raw in match.group(1)!.split(',')) {
       final videoId = raw.trim().replaceAll(RegExp(r'^"|"$'), '');
-      if (!RegExp(r'^[0-9]{15,20}$').hasMatch(videoId)) continue;
-      if (seen.add(videoId)) vids.add(videoId);
+      if (videoId.isEmpty) continue;
+      if (!RegExp(r'^[0-9]{15,20}$').hasMatch(videoId)) {
+        throw const ShortplayApiException('剧集：官网分集列表为空');
+      }
+      if (!seen.add(videoId)) {
+        throw const ShortplayApiException('剧集：官网分集数据异常');
+      }
+      vids.add(videoId);
     }
     if (vids.isEmpty) {
       throw const ShortplayApiException('剧集：官网分集列表为空');
+    }
+    final expectedCount = _pickJsonPositiveInt(html, 'episode_cnt');
+    if (expectedCount > 0 && vids.length < expectedCount) {
+      throw const ShortplayApiException('剧集：官网仅返回残缺预览分集');
     }
     final title = pickJsonString(html, 'series_name');
     final cover = pickJsonString(html, 'series_cover');
@@ -159,10 +171,15 @@ class HongguoWebApi {
     );
   }
 
-  /// 分享文本 → 有效短剧；逐个候选 GET `/player/{sid}` 校验。
+  /// 分享文本 → 有效短剧；逐个候选通过 [directoryLoader]（或默认官网分集页）校验。
   Future<ShortplayShareInfo> share(
     String text, {
     required CancelToken cancelToken,
+    Future<ShortplayEpisodeDirectory> Function(
+      String seriesId, {
+      required CancelToken cancelToken,
+    })?
+    directoryLoader,
   }) async {
     final candidates = <String>{};
     for (final match in RegExp(r'[0-9]{15,20}').allMatches(text)) {
@@ -172,9 +189,10 @@ class HongguoWebApi {
     if (candidates.isEmpty) {
       throw const ShortplayApiException('请先输入分享链接或口令');
     }
+    final loadDir = directoryLoader ?? fetchDirectory;
     for (final id in candidates) {
       try {
-        final directory = await fetchDirectory(id, cancelToken: cancelToken);
+        final directory = await loadDir(id, cancelToken: cancelToken);
         return ShortplayShareInfo(
           videoId: id,
           title: directory.series?.title ?? '分享短剧',
@@ -307,6 +325,12 @@ class HongguoWebApi {
       }
     }
     return null;
+  }
+
+  static int _pickJsonPositiveInt(String html, String key) {
+    final match = RegExp('"$key"\\s*:\\s*"?(\\d+)"?').firstMatch(html);
+    if (match == null) return 0;
+    return int.tryParse(match.group(1)!) ?? 0;
   }
 
   /// 从 HTML 中安全取出字符串字段（不执行脚本）。

@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Adapted from jackotom/hongguo-drama v8.4.0 (commit 6816bf56f6cc692158a031724e961376a0b9cdc7):
+// Adapted from jackotom/hongguo-drama v8.4.0–v8.5
+// (commits 6816bf56f6cc692158a031724e961376a0b9cdc7, 94423cb3fb31b71c92fc30fa723cf98c01a506f9):
 // src/native/playback-device.js, src/native/playback-v5.js,
 // src/native/playback-signature.js, src/native/app-source.js,
-// with 36-field Medusa v5 envelope from N3urda/hongguoTV commit 69f219ef9c.
-// Pure request-builder & response-parser module for Dart host HTTP bridge.
+// with 36-field Medusa v5 envelope from N3urda/hongguoTV commit 69f219ef9c
+// and episode directory completeness guards from commit 615b0c5b5e3fc5202512da6c279ba4498736bbea.
+// Dual-entry (fetchEpisodeList + resolve) module for Dart host HTTP bridge,
+// 100% backward compatible with 1.0.0+26112701 clients.
 'use strict';
 
 const crypto = require('node:crypto');
@@ -11,6 +14,8 @@ const { gzipSync } = require('node:zlib');
 const { signPlaybackV5Expanded } = require('./playback-v5-expanded');
 const { signPlayer } = require('./playback-signature');
 const codec = require('./app_source_codec');
+const { preserveLargeJsonIntegers, parseJsonSafe } = require('./json_int64');
+const { buildEpisodeListRoutes, parseEpisodeListResponse } = require('./episode_list_resolver');
 
 const REGISTER_URL = 'https://log5-applog-lf.fqnovel.com/service/2/device_register/?tt_data=a&cronet_version=8d40f833_2026-03-03&ttnet_version=4.2.243.31-douyin&use_store_region_cookie=1';
 const KDF_SALT = Buffer.from('4dd4c2e6b83162090e52b3c7a6733ba41cb2462b829ab58a196b39db57177524f49baf7f08e8d68d26a72e37c1a95a2f1f05a51892aef2949732b62a38aadd58', 'hex');
@@ -41,7 +46,7 @@ const DEFINITION_RE = /^[0-9]{3,4}p$/;
 
 function str(v, fallback = '') { return String(v == null ? fallback : v).trim(); }
 function cleanUrl(v) { return str(v).replace(/\\\//g, '/').replace(/\\u0026/g, '&').replace(/&amp;/g, '&'); }
-function jsonBody(v) { try { return JSON.parse(v); } catch (_) { return null; } }
+function jsonBody(v) { return parseJsonSafe(typeof v === 'string' ? v : ''); }
 
 function buildRegisterRequest() {
   const now = Date.now();
@@ -156,13 +161,14 @@ function signedPlayerRoute(base, values, body, { method = 'POST' } = {}) {
 }
 
 function buildPlaybackRoutes(identity, vid, contentType = '1004') {
+  const vidStr = str(vid);
   const playerPayload = gzipSync(Buffer.from(JSON.stringify({
     biz_param: {
       detail_page_version: 0, device_level: 1, disable_digg_stat: false,
       disable_video_relate_book: false, need_all_video_definition: true,
       need_mp4_align: false, use_os_player: false, use_server_dns: false, video_platform: 1024,
     },
-    mixed_video_id_map: { [contentType]: [String(vid)] },
+    mixed_video_id_map: { [contentType]: [vidStr] },
     dr_scene: 'player',
   })));
 
@@ -172,7 +178,7 @@ function buildPlaybackRoutes(identity, vid, contentType = '1004') {
       disable_video_relate_book: false, need_all_video_definition: true,
       need_mp4_align: false, use_os_player: false, use_server_dns: false, video_platform: 1024,
     },
-    mixed_video_id_map: { [contentType]: [String(vid)] },
+    mixed_video_id_map: { [contentType]: [vidStr] },
     dr_scene: 'preload',
   })));
 
@@ -183,7 +189,7 @@ function buildPlaybackRoutes(identity, vid, contentType = '1004') {
       use_server_dns: false, video_platform: 3,
     },
     content_type: Number(contentType),
-    video_id: String(vid),
+    video_id: vidStr,
   })));
 
   const v5VivoValues = {
@@ -210,7 +216,7 @@ function buildPlaybackRoutes(identity, vid, contentType = '1004') {
       auth: 'v5',
       ...signedV5Route(VIDEO_TAB_API, {
         ...v5VivoValues,
-        video_id: String(vid), video_id_type: '0', device_level: '1',
+        video_id: vidStr, video_id_type: '0', device_level: '1',
         need_all_video_definition: '1', need_mp4_align: '0', use_os_player: '0',
         video_platform: '1024', source: '0', from_video_id: '',
       }, null, { method: 'GET' }),
@@ -317,6 +323,7 @@ function parsePlaybackResponse(bodyText, vid, contentType = '1004', requestedDef
   if (!bodyText || !String(bodyText).trim()) {
     return { status: 'empty' };
   }
+  const vidStr = str(vid);
   const parsed = jsonBody(bodyText);
   if (!parsed || typeof parsed !== 'object') {
     return { status: 'error', code: 'INVALID_JSON' };
@@ -326,7 +333,7 @@ function parsePlaybackResponse(bodyText, vid, contentType = '1004', requestedDef
     return { status: 'error', code: 'BUSINESS_REJECTED', businessCode };
   }
   const entries = (parsed.data && (parsed.data[contentType] ?? parsed.data.video_model_data)) ?? parsed.data;
-  const entry = entries && entries[vid];
+  const entry = entries && entries[vidStr];
   const model = entry && typeof entry.video_model === 'string' ? jsonBody(entry.video_model) : (entry && entry.video_model);
   if (!model || typeof model !== 'object') {
     return { status: 'error', code: 'MISSING_MODEL' };
@@ -359,10 +366,125 @@ function parseFallbackResponse(bodyText, requestedDefinition = '') {
   return parsePlayModel(outer.video_info && outer.video_info.data, requestedDefinition);
 }
 
+function resolveTransport(transportOrOptions) {
+  if (typeof transportOrOptions === 'function') return transportOrOptions;
+  if (transportOrOptions && typeof transportOrOptions.transport === 'function') {
+    return transportOrOptions.transport;
+  }
+  if (typeof globalThis.__zhHostHttpRequest === 'function') {
+    return globalThis.__zhHostHttpRequest;
+  }
+  throw new Error('HOST_TRANSPORT_REQUIRED');
+}
+
+function registerAnonymousDevice(send) {
+  const regReq = buildRegisterRequest();
+  const regBody = send({
+    url: regReq.url,
+    method: regReq.method || 'POST',
+    headers: regReq.headers,
+    bodyHex: regReq.bodyHex,
+    stage: 'register',
+  });
+  if (!regBody || !String(regBody).trim()) {
+    throw new Error('EMPTY_REGISTER_RESPONSE');
+  }
+  return parseRegisterResponse(String(regBody), regReq.cdid);
+}
+
+/**
+ * 双入口之入口 1：拉取整部剧完整真实数字分集列表与剧集元数据。
+ */
+function fetchEpisodeList(seriesId, transportOrOptions) {
+  const sid = str(seriesId);
+  if (!/^[0-9]{15,20}$/.test(sid)) {
+    throw new Error('INVALID_SERIES_ID');
+  }
+  const send = resolveTransport(transportOrOptions);
+  const identity = (transportOrOptions && transportOrOptions.identity) || registerAnonymousDevice(send);
+  const routes = buildEpisodeListRoutes(identity, sid);
+  let lastCode = 'EMPTY_EPISODE_LIST';
+
+  for (const route of routes) {
+    const bodyText = send({
+      url: route.url,
+      method: route.method || 'POST',
+      headers: route.headers,
+      bodyHex: route.bodyHex,
+      stage: 'episode_list',
+      routeId: route.id,
+    });
+    if (!bodyText || !String(bodyText).trim()) continue;
+    const parsed = parseEpisodeListResponse(String(bodyText), sid);
+    if (parsed.status === 'ok' && parsed.result) {
+      return parsed.result;
+    }
+    if (parsed.code) {
+      lastCode = parsed.code;
+    }
+  }
+  throw new Error(lastCode);
+}
+
+/**
+ * 双入口之入口 2：解析单集加密/直链播放地址与 32 位 CENC 密钥。
+ */
+function resolve(vid, definition = '', transportOrOptions) {
+  const vidStr = str(vid);
+  if (!/^[0-9]{1,30}$/.test(vidStr)) {
+    throw new Error('INVALID_VIDEO_ID');
+  }
+  const send = resolveTransport(transportOrOptions);
+  const contentType = str(transportOrOptions && transportOrOptions.contentType, '1004') || '1004';
+  const identity = (transportOrOptions && transportOrOptions.identity) || registerAnonymousDevice(send);
+  const routes = buildPlaybackRoutes(identity, vidStr, contentType);
+  let lastCode = 'NO_PLAYABLE_SOURCE';
+
+  for (const route of routes) {
+    const bodyText = send({
+      url: route.url,
+      method: route.method || 'POST',
+      headers: route.headers,
+      bodyHex: route.bodyHex,
+      stage: 'playback',
+      routeId: route.id,
+    });
+    if (!bodyText || !String(bodyText).trim()) continue;
+    const parsed = parsePlaybackResponse(String(bodyText), vidStr, contentType, definition);
+    if (parsed.status === 'ok' && parsed.result) {
+      return parsed.result;
+    }
+    if (parsed.status === 'need_fallback' && parsed.fallbackUrl) {
+      const fbBody = send({
+        url: parsed.fallbackUrl,
+        method: 'GET',
+        headers: parsed.fallbackHeaders || {},
+        bodyHex: null,
+        stage: 'fallback',
+        routeId: route.id,
+      });
+      if (!fbBody || !String(fbBody).trim()) continue;
+      return parseFallbackResponse(String(fbBody), definition);
+    }
+    if (parsed.code) {
+      lastCode = parsed.code;
+    }
+  }
+  throw new Error(lastCode);
+}
+
 module.exports = {
+  // 1.0.0+26112701 向后兼容导出（严禁改动签名或语义）
   buildRegisterRequest,
   parseRegisterResponse,
   buildPlaybackRoutes,
   parsePlaybackResponse,
   parseFallbackResponse,
+  // 2.0.0 双入口与 64 位整数防截断扩展导出
+  preserveLargeJsonIntegers,
+  parseJsonSafe,
+  buildEpisodeListRoutes,
+  parseEpisodeListResponse,
+  fetchEpisodeList,
+  resolve,
 };

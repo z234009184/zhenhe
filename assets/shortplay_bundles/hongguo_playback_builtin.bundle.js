@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
-// zhenhe 红果短剧播放取流单文件 JS Bundle（由 build_bundle.dart 自动生成）
-// Bundle Version: 1.0.0-builtin
+// zhenhe 红果短剧双入口（分集列表 + 播放取流）单文件 JS Bundle（由 build_bundle.dart 自动生成）
+// Bundle Version: 2.0.0
+// Contract Version: 2 (100% 向后兼容 1.0.0+26112701 单入口客户端)
 // 上游溯源：
-//   - jackotom/hongguo-drama v8.4.0 (commit 6816bf56f6cc692158a031724e961376a0b9cdc7):
-//     src/native/{sm3,playback-signature,playback-v5,playback-device,app-source}.js
-//   - N3urda/hongguoTV commit 69f219ef9c (36-field Medusa v5 device envelope),
+//   - jackotom/hongguo-drama v8.4.0–v8.5 (commits 6816bf56f6cc692158a031724e961376a0b9cdc7,
+//     94423cb3fb31b71c92fc30fa723cf98c01a506f9):
+//     src/native/{sm3,playback-signature,playback-v5,playback-device,app-source,hongguo}.js
+//   - N3urda/hongguoTV commits 69f219ef9c (36-field Medusa v5 device envelope),
+//     615b0c5b5e3fc5202512da6c279ba4498736bbea (episode directory completeness & fallback),
 //     7444bb01aec7b0420740103e551c45f1f66101c9, 18c37c2afd0567520135abcae312352542f09083,
 //     eea73e6a45569a2cbbb9440f7cd5290c459b0b70
+//   - beilunyang/openhongguo (Apache-2.0): public anonymous API path conventions
 //   - woshishiq1/drpys commit 22261adfa31435e3b3ef5a730b8a2a75bcaf1715
 //
 (function (global) {
@@ -1086,14 +1090,598 @@ module.exports = {
 
   });
 
+  // ---- module: json_int64.js ----
+  global.__registerModule("json_int64.js", function (require, module, exports) {
+// SPDX-License-Identifier: GPL-3.0-only
+// Adapted from jackotom/hongguo-drama v8.5 (commit 94423cb3fb31b71c92fc30fa723cf98c01a506f9):
+// src/native/app-source.js preserveLargeJsonIntegers, extended with a string-aware
+// JSON lexical scanner so 64-bit integer IDs (19-digit series_id / vid / item_id /
+// video_id / book_id / device_id / install_id) never lose precision in IEEE-754 Number,
+// while string literals containing JSON-like text remain untouched.
+'use strict';
+
+const MAX_SAFE_ABS_BIGINT = 9007199254740991n;
+
+function isUnsafeIntegerLiteral(token) {
+  const digits = token[0] === '-' ? token.slice(1) : token;
+  if (digits.length < 16) return false;
+  if (digits.length > 16) return true;
+  try {
+    return BigInt(digits) > MAX_SAFE_ABS_BIGINT;
+  } catch (_) {
+    return true;
+  }
+}
+
+function unescapeJsonKey(rawQuoted) {
+  try {
+    return JSON.parse(rawQuoted);
+  } catch (_) {
+    return rawQuoted.slice(1, -1);
+  }
+}
+
+/**
+ * 在 JSON.parse 之前将超出 JS Number 安全整数范围（> 2^53 - 1）的整数字面量包裹为字符串。
+ *
+ * - 不传 `fields`（或传空）时，默认保护 JSON 中所有超出安全整数范围的整数字面量（含对象字段与数组元素）；
+ * - 传入非空 `fields` 数组时，仅保护键名命中 `fields` 的对象属性值；
+ * - 完整跳过 JSON 字符串字面量内部字符，绝不误改简介/标题中的数字文本。
+ */
+function preserveLargeJsonIntegers(raw, fields) {
+  if (typeof raw !== 'string' || raw.length === 0) return '';
+  const fieldSet = Array.isArray(fields) && fields.length > 0
+    ? new Set(fields.map(f => String(f)))
+    : null;
+
+  const len = raw.length;
+  let out = '';
+  let cursor = 0;
+  let i = 0;
+  let pendingKey = null;
+
+  while (i < len) {
+    const ch = raw.charCodeAt(i);
+
+    // 1. JSON 字符串字面量：完整扫描到闭合引号
+    if (ch === 0x22 /* " */) {
+      const strStart = i;
+      i++;
+      while (i < len) {
+        const c = raw.charCodeAt(i);
+        if (c === 0x5c /* \ */) {
+          i += 2;
+          continue;
+        }
+        if (c === 0x22 /* " */) {
+          i++;
+          break;
+        }
+        i++;
+      }
+      const strEnd = i;
+      let j = strEnd;
+      while (j < len) {
+        const ws = raw.charCodeAt(j);
+        if (ws === 0x20 || ws === 0x09 || ws === 0x0a || ws === 0x0d) {
+          j++;
+        } else {
+          break;
+        }
+      }
+      if (j < len && raw.charCodeAt(j) === 0x3a /* : */) {
+        if (fieldSet !== null) {
+          pendingKey = unescapeJsonKey(raw.slice(strStart, strEnd));
+        }
+      } else {
+        pendingKey = null;
+      }
+      continue;
+    }
+
+    // 2. 分隔符维护当前键值上下文
+    if (ch === 0x2c /* , */ || ch === 0x7d /* } */ || ch === 0x5d /* ] */ || ch === 0x7b /* { */ || ch === 0x5b /* [ */) {
+      pendingKey = null;
+      i++;
+      continue;
+    }
+
+    // 3. 数字字面量（仅匹配纯十进制整数，排除浮点数与科学计数法）
+    if (ch === 0x2d /* - */ || (ch >= 0x30 && ch <= 0x39)) {
+      const numStart = i;
+      if (ch === 0x2d) i++;
+      const digitStart = i;
+      while (i < len) {
+        const d = raw.charCodeAt(i);
+        if (d >= 0x30 && d <= 0x39) {
+          i++;
+        } else {
+          break;
+        }
+      }
+      let isFloat = false;
+      if (i < len) {
+        const next = raw.charCodeAt(i);
+        if (next === 0x2e /* . */ || next === 0x65 /* e */ || next === 0x45 /* E */) {
+          isFloat = true;
+          i++;
+          while (i < len) {
+            const fc = raw.charCodeAt(i);
+            if (
+              (fc >= 0x30 && fc <= 0x39) ||
+              fc === 0x2b /* + */ ||
+              fc === 0x2d /* - */ ||
+              fc === 0x2e /* . */ ||
+              fc === 0x65 /* e */ ||
+              fc === 0x45 /* E */
+            ) {
+              i++;
+            } else {
+              break;
+            }
+          }
+        }
+      }
+
+      const digitCount = i - digitStart;
+      if (!isFloat && digitCount >= 16) {
+        const token = raw.slice(numStart, i);
+        const keyAllowed = fieldSet === null || (pendingKey !== null && fieldSet.has(pendingKey));
+        if (keyAllowed && isUnsafeIntegerLiteral(token)) {
+          out += raw.slice(cursor, numStart) + '"' + token + '"';
+          cursor = i;
+        }
+      }
+      pendingKey = null;
+      continue;
+    }
+
+    i++;
+  }
+
+  if (cursor === 0) return raw;
+  return out + raw.slice(cursor);
+}
+
+function parseJsonSafe(raw, fields) {
+  if (typeof raw !== 'string' || !raw.trim()) return null;
+  try {
+    return JSON.parse(preserveLargeJsonIntegers(raw, fields));
+  } catch (_) {
+    return null;
+  }
+}
+
+module.exports = {
+  preserveLargeJsonIntegers,
+  parseJsonSafe,
+};
+
+  });
+
+  // ---- module: episode_list_resolver.js ----
+  global.__registerModule("episode_list_resolver.js", function (require, module, exports) {
+// SPDX-License-Identifier: GPL-3.0-only
+// Adapted from:
+//   - jackotom/hongguo-drama v8.5 (commit 94423cb3fb31b71c92fc30fa723cf98c01a506f9):
+//     src/native/app-source.js (videoDetailRequest / fetchAppEpisodeList) & src/native/hongguo.js
+//   - N3urda/hongguoTV v0.16.20 (commit 615b0c5b5e3fc5202512da6c279ba4498736bbea):
+//     EpisodeDirectory.kt & ContentRepository.kt (directory/all_items fallback & completeness guard)
+//   - Protocol path reference from beilunyang/openhongguo (Apache-2.0):
+//     internal/protocol/app.go (PathSeries / PathSeriesBatch)
+// Pure request-builder & response-parser module for Dart host HTTP bridge.
+'use strict';
+
+const { gzipSync } = require('node:zlib');
+const { signPlaybackV5Expanded } = require('./playback-v5-expanded');
+const { parseJsonSafe } = require('./json_int64');
+
+const VIDEO_DETAIL_API_B = 'https://api5-normal-sinfonlineb.fqnovel.com/novel/player/video_detail/v1/';
+const VIDEO_DETAIL_API_A = 'https://api5-normal-sinfonlinea.fqnovel.com/novel/player/video_detail/v1/';
+const MULTI_VIDEO_DETAIL_PLAYER_API = 'https://api5-normal-sinfonlineb.fqnovel.com/novel/player/multi_video_detail/player/v1';
+const DIRECTORY_ALL_ITEMS_API_A = 'https://api5-normal-sinfonlinea.fqnovel.com/reading/bookapi/directory/all_items/v/';
+const DIRECTORY_ALL_ITEMS_API_B = 'https://api5-normal-sinfonlineb.fqnovel.com/reading/bookapi/directory/all_items/v/';
+
+const SERIES_ID_RE = /^[0-9]{15,20}$/;
+const EPISODE_ID_RE = /^[0-9]{15,20}$/;
+
+function str(v, fallback = '') {
+  return String(v == null ? fallback : v).trim();
+}
+
+function positiveInt(v) {
+  const s = str(v);
+  if (!/^[0-9]+$/.test(s)) return 0;
+  const n = Number(s);
+  return Number.isSafeInteger(n) && n > 0 ? n : 0;
+}
+
+function safeHttpCover(v) {
+  const clean = str(v)
+    .replace(/\\\//g, '/')
+    .replace(/\\u0026/g, '&')
+    .replace(/&amp;/g, '&');
+  return /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(clean) ? clean : '';
+}
+
+function signedV5Route(base, values, body, { field21 = 312, method = 'POST' } = {}) {
+  const signed = signPlaybackV5Expanded({
+    base,
+    values,
+    body,
+    now: Date.now(),
+    field21,
+  });
+  return {
+    url: signed.url,
+    method,
+    headers: {
+      ...signed.headers,
+      'User-Agent': 'okhttp/4.12.0',
+      Accept: 'application/json',
+      ...(body
+        ? {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Content-Encoding': 'gzip',
+          }
+        : {}),
+    },
+    bodyHex: body ? body.toString('hex') : null,
+  };
+}
+
+function buildEpisodeListRoutes(identity, seriesId) {
+  const sid = str(seriesId);
+  if (!SERIES_ID_RE.test(sid)) {
+    throw new Error('INVALID_SERIES_ID');
+  }
+  if (!identity || !str(identity.device_id) || !str(identity.iid) || !str(identity.cdid)) {
+    throw new Error('INVALID_DEVICE_IDENTITY');
+  }
+
+  const v5DetailValues = {
+    aid: '8662',
+    app_name: 'novelread',
+    version_code: '74532',
+    version_name: '7.4.5.32',
+    update_version_code: '74532',
+    manifest_version_code: '74532',
+    os: 'android',
+    ssmix: 'a',
+    channel: 'update_64',
+    device_platform: 'android',
+    device_type: '25053RT47C',
+    device_brand: 'Redmi',
+    os_version: '16',
+    os_api: '36',
+    ac: 'wifi',
+    language: 'zh',
+    host_abi: 'arm64-v8a',
+    iid: str(identity.iid),
+    cdid: str(identity.cdid),
+    device_id: str(identity.device_id),
+  };
+
+  const detailPayload = gzipSync(
+    Buffer.from(
+      JSON.stringify({
+        series_id: sid,
+        biz_param: {
+          caller_scene: 'single_col',
+          detail_page_version: 0,
+          from_video_id: '',
+          need_all_video_definition: false,
+          need_mp4_align: false,
+          source: 4,
+          video_id_type: 1,
+        },
+      })
+    )
+  );
+
+  const batchDetailPayload = gzipSync(
+    Buffer.from(
+      JSON.stringify({
+        series_id: sid,
+        biz_param: {
+          detail_page_version: 0,
+          disable_digg_stat: false,
+          need_all_video_definition: false,
+          need_mp4_align: false,
+          source: 7,
+          use_os_player: false,
+          use_server_dns: false,
+        },
+        dr_scene: 'player',
+      })
+    )
+  );
+
+  const directoryQueryValues = {
+    ...v5DetailValues,
+    book_id: sid,
+    need_version: 'true',
+  };
+
+  return [
+    {
+      id: 'video_detail_b',
+      auth: 'v5',
+      ...signedV5Route(VIDEO_DETAIL_API_B, v5DetailValues, detailPayload, { field21: 312 }),
+    },
+    {
+      id: 'video_detail_a',
+      auth: 'v5',
+      ...signedV5Route(VIDEO_DETAIL_API_A, v5DetailValues, detailPayload, { field21: 312 }),
+    },
+    {
+      id: 'multi_video_detail_player',
+      auth: 'v5',
+      ...signedV5Route(MULTI_VIDEO_DETAIL_PLAYER_API, v5DetailValues, batchDetailPayload, { field21: 312 }),
+    },
+    {
+      id: 'directory_all_items_a',
+      auth: 'v5',
+      ...signedV5Route(DIRECTORY_ALL_ITEMS_API_A, directoryQueryValues, null, {
+        field21: 312,
+        method: 'GET',
+      }),
+    },
+    {
+      id: 'directory_all_items_b',
+      auth: 'v5',
+      ...signedV5Route(DIRECTORY_ALL_ITEMS_API_B, directoryQueryValues, null, {
+        field21: 312,
+        method: 'GET',
+      }),
+    },
+  ];
+}
+
+function extractTags(vd, bookInfo) {
+  const out = [];
+  const seen = new Set();
+  const push = raw => {
+    const val = str(raw);
+    if (val && !seen.has(val)) {
+      seen.add(val);
+      out.push(val);
+    }
+  };
+
+  const directTags = vd && vd.tags;
+  if (Array.isArray(directTags)) {
+    for (const item of directTags) push(item);
+  } else if (directTags != null && str(directTags)) {
+    for (const part of str(directTags).split(/[,，/\s]+/)) push(part);
+  }
+
+  if (vd && Array.isArray(vd.category_list)) {
+    for (const item of vd.category_list) {
+      if (item && typeof item === 'object') push(item.name);
+    }
+  }
+
+  const schema = str(vd && vd.category_schema);
+  if (schema.startsWith('[')) {
+    const parsed = parseJsonSafe(schema);
+    if (Array.isArray(parsed)) {
+      for (const item of parsed) {
+        if (item && typeof item === 'object') push(item.name);
+      }
+    }
+  }
+
+  if (bookInfo && Array.isArray(bookInfo.pure_category_tags)) {
+    for (const item of bookInfo.pure_category_tags) {
+      if (typeof item === 'string') push(item);
+      else if (item && typeof item === 'object') push(item.name || item.tag_name);
+    }
+  }
+
+  return out;
+}
+
+function resolveStatusText(vd, bookInfo) {
+  const seriesStatus = str(vd && vd.series_status);
+  if (seriesStatus === '1') return '已完结';
+  if (seriesStatus === '0') return '连载中';
+  const bookStatus = str(bookInfo && bookInfo.status);
+  if (bookStatus === '2') return '已完结';
+  if (bookStatus === '1') return '连载中';
+  return '';
+}
+
+function parseEpisodeListResponse(bodyText, seriesId) {
+  const sid = str(seriesId);
+  if (!SERIES_ID_RE.test(sid)) {
+    return { status: 'error', code: 'INVALID_SERIES_ID' };
+  }
+  if (!bodyText || !String(bodyText).trim()) {
+    return { status: 'empty' };
+  }
+
+  const parsed = parseJsonSafe(String(bodyText));
+  if (!parsed || typeof parsed !== 'object') {
+    return { status: 'error', code: 'INVALID_JSON' };
+  }
+
+  const hasCode = Object.hasOwn(parsed, 'code') || Object.hasOwn(parsed, 'Code');
+  const businessCode = hasCode ? Number(parsed.code ?? parsed.Code ?? -1) : 0;
+  if (businessCode !== 0) {
+    return { status: 'error', code: 'BUSINESS_REJECTED', businessCode };
+  }
+
+  const data = parsed.data;
+  if (!data || typeof data !== 'object') {
+    return { status: 'error', code: 'MISSING_DATA' };
+  }
+
+  let vd = null;
+  let bookInfo = null;
+  let rawRows = null;
+
+  if (data.video_data && typeof data.video_data === 'object' && !Array.isArray(data.video_data)) {
+    vd = data.video_data;
+    rawRows = Array.isArray(vd.video_list) ? vd.video_list : null;
+  } else if (Array.isArray(data.item_data_list) || Array.isArray(data.lists)) {
+    bookInfo = data.book_info && typeof data.book_info === 'object' ? data.book_info : null;
+    rawRows = Array.isArray(data.item_data_list) ? data.item_data_list : data.lists;
+  } else if (Object.hasOwn(data, sid) && data[sid] && typeof data[sid] === 'object') {
+    const slot = data[sid];
+    vd = slot.video_data && typeof slot.video_data === 'object' ? slot.video_data : slot;
+    rawRows = Array.isArray(vd.video_list) ? vd.video_list : null;
+  } else {
+    // 若返回了其他 seriesId 的键，严格失败闭合，禁止取第一个 key
+    const otherKeys = Object.keys(data).filter(k => SERIES_ID_RE.test(k) && k !== sid);
+    if (otherKeys.length > 0) {
+      return { status: 'error', code: 'SERIES_MISMATCH' };
+    }
+    return { status: 'error', code: 'MISSING_EPISODE_LIST' };
+  }
+
+  const returnedSid = str(
+    (vd && (vd.series_id_str ?? vd.series_id)) ??
+    (bookInfo && (bookInfo.book_id_str ?? bookInfo.book_id))
+  );
+  if (returnedSid && returnedSid !== sid) {
+    return { status: 'error', code: 'SERIES_MISMATCH' };
+  }
+
+  if (!Array.isArray(rawRows) || rawRows.length === 0) {
+    return { status: 'error', code: 'EMPTY_EPISODE_LIST' };
+  }
+
+  const normalizedRows = [];
+  let hasExplicitVidIndex = false;
+
+  for (let i = 0; i < rawRows.length; i++) {
+    const item = rawRows[i];
+    if (!item || typeof item !== 'object') {
+      return { status: 'error', code: 'INVALID_EPISODE_ITEM' };
+    }
+    const vid = str(item.vid ?? item.item_id_str ?? item.item_id ?? item.video_id_str ?? item.video_id ?? item.videoId);
+    // 严格拒绝空串、v1_ 混淆串或非 15~20 位纯数字 ID（禁止静默丢弃以免产出残缺集数）
+    if (!EPISODE_ID_RE.test(vid)) {
+      return { status: 'error', code: 'OBFUSCATED_OR_INVALID_VID' };
+    }
+    const itemSeriesId = str(item.series_id_str ?? item.series_id ?? item.book_id);
+    if (itemSeriesId && itemSeriesId !== sid) {
+      return { status: 'error', code: 'SERIES_MISMATCH' };
+    }
+
+    const explicitIndex = positiveInt(item.vid_index ?? item.episode_index ?? item.order);
+    if (explicitIndex > 0) {
+      hasExplicitVidIndex = true;
+    }
+    normalizedRows.push({
+      vid,
+      vidIndex: explicitIndex > 0 ? explicitIndex : i + 1,
+      rawOrder: i,
+      title: str(item.title ?? item.name),
+      cover: safeHttpCover(item.cover_url ?? item.series_cover ?? item.cover),
+    });
+  }
+
+  if (hasExplicitVidIndex) {
+    normalizedRows.sort((a, b) => a.vidIndex - b.vidIndex || a.rawOrder - b.rawOrder);
+  }
+
+  const seenVids = new Set();
+  for (const row of normalizedRows) {
+    if (seenVids.has(row.vid)) {
+      return { status: 'error', code: 'DUPLICATE_EPISODE_ID' };
+    }
+    seenVids.add(row.vid);
+  }
+
+  const expectedCount = Math.max(
+    0,
+    positiveInt(vd && vd.episode_cnt),
+    positiveInt(vd && vd.series_episode_info && vd.series_episode_info.episode_cnt),
+    positiveInt(bookInfo && bookInfo.serial_count)
+  );
+  if (expectedCount > 0 && normalizedRows.length < expectedCount) {
+    return {
+      status: 'error',
+      code: 'INCOMPLETE_EPISODE_LIST',
+      expectedCount,
+      actualCount: normalizedRows.length,
+    };
+  }
+
+  const seriesTitle =
+    str(
+      (vd && (vd.series_title || vd.series_name || vd.title || vd.book_name)) ||
+      (bookInfo && (bookInfo.book_name || bookInfo.title))
+    ) || '未命名短剧';
+
+  const seriesCover =
+    safeHttpCover(
+      (vd && (vd.series_cover || vd.cover_url || vd.cover || vd.thumb_url)) ||
+      (bookInfo && (bookInfo.thumb_url || bookInfo.cover))
+    ) ||
+    (normalizedRows[0] && normalizedRows[0].cover) ||
+    '';
+
+  const intro = str(
+    (vd && (vd.series_intro || vd.video_desc || vd.description)) ||
+    (bookInfo && (bookInfo.abstract || bookInfo.description))
+  );
+
+  const heat = str(
+    (vd && (vd.rec_text || vd.series_play_cnt || vd.play_cnt)) ||
+    (bookInfo && bookInfo.read_cnt_text)
+  );
+
+  const statusText = resolveStatusText(vd, bookInfo);
+  const tags = extractTags(vd, bookInfo);
+
+  const episodes = normalizedRows.map((row, idx) => ({
+    seriesId: sid,
+    videoId: row.vid,
+    itemId: row.vid,
+    index: idx,
+    episodeNumber: idx + 1,
+    vidIndex: row.vidIndex,
+    title: row.title || `第${idx + 1}集`,
+  }));
+
+  return {
+    status: 'ok',
+    result: {
+      seriesId: sid,
+      title: seriesTitle,
+      cover: seriesCover,
+      intro,
+      episodeCount: episodes.length,
+      total: episodes.length,
+      status: statusText,
+      tags,
+      heat,
+      episodes,
+    },
+  };
+}
+
+module.exports = {
+  buildEpisodeListRoutes,
+  parseEpisodeListResponse,
+};
+
+  });
+
   // ---- module: playback_resolver.js ----
   global.__registerModule("playback_resolver.js", function (require, module, exports) {
 // SPDX-License-Identifier: GPL-3.0-only
-// Adapted from jackotom/hongguo-drama v8.4.0 (commit 6816bf56f6cc692158a031724e961376a0b9cdc7):
+// Adapted from jackotom/hongguo-drama v8.4.0–v8.5
+// (commits 6816bf56f6cc692158a031724e961376a0b9cdc7, 94423cb3fb31b71c92fc30fa723cf98c01a506f9):
 // src/native/playback-device.js, src/native/playback-v5.js,
 // src/native/playback-signature.js, src/native/app-source.js,
-// with 36-field Medusa v5 envelope from N3urda/hongguoTV commit 69f219ef9c.
-// Pure request-builder & response-parser module for Dart host HTTP bridge.
+// with 36-field Medusa v5 envelope from N3urda/hongguoTV commit 69f219ef9c
+// and episode directory completeness guards from commit 615b0c5b5e3fc5202512da6c279ba4498736bbea.
+// Dual-entry (fetchEpisodeList + resolve) module for Dart host HTTP bridge,
+// 100% backward compatible with 1.0.0+26112701 clients.
 'use strict';
 
 const crypto = require('node:crypto');
@@ -1101,6 +1689,8 @@ const { gzipSync } = require('node:zlib');
 const { signPlaybackV5Expanded } = require('./playback-v5-expanded');
 const { signPlayer } = require('./playback-signature');
 const codec = require('./app_source_codec');
+const { preserveLargeJsonIntegers, parseJsonSafe } = require('./json_int64');
+const { buildEpisodeListRoutes, parseEpisodeListResponse } = require('./episode_list_resolver');
 
 const REGISTER_URL = 'https://log5-applog-lf.fqnovel.com/service/2/device_register/?tt_data=a&cronet_version=8d40f833_2026-03-03&ttnet_version=4.2.243.31-douyin&use_store_region_cookie=1';
 const KDF_SALT = Buffer.from('4dd4c2e6b83162090e52b3c7a6733ba41cb2462b829ab58a196b39db57177524f49baf7f08e8d68d26a72e37c1a95a2f1f05a51892aef2949732b62a38aadd58', 'hex');
@@ -1131,7 +1721,7 @@ const DEFINITION_RE = /^[0-9]{3,4}p$/;
 
 function str(v, fallback = '') { return String(v == null ? fallback : v).trim(); }
 function cleanUrl(v) { return str(v).replace(/\\\//g, '/').replace(/\\u0026/g, '&').replace(/&amp;/g, '&'); }
-function jsonBody(v) { try { return JSON.parse(v); } catch (_) { return null; } }
+function jsonBody(v) { return parseJsonSafe(typeof v === 'string' ? v : ''); }
 
 function buildRegisterRequest() {
   const now = Date.now();
@@ -1246,13 +1836,14 @@ function signedPlayerRoute(base, values, body, { method = 'POST' } = {}) {
 }
 
 function buildPlaybackRoutes(identity, vid, contentType = '1004') {
+  const vidStr = str(vid);
   const playerPayload = gzipSync(Buffer.from(JSON.stringify({
     biz_param: {
       detail_page_version: 0, device_level: 1, disable_digg_stat: false,
       disable_video_relate_book: false, need_all_video_definition: true,
       need_mp4_align: false, use_os_player: false, use_server_dns: false, video_platform: 1024,
     },
-    mixed_video_id_map: { [contentType]: [String(vid)] },
+    mixed_video_id_map: { [contentType]: [vidStr] },
     dr_scene: 'player',
   })));
 
@@ -1262,7 +1853,7 @@ function buildPlaybackRoutes(identity, vid, contentType = '1004') {
       disable_video_relate_book: false, need_all_video_definition: true,
       need_mp4_align: false, use_os_player: false, use_server_dns: false, video_platform: 1024,
     },
-    mixed_video_id_map: { [contentType]: [String(vid)] },
+    mixed_video_id_map: { [contentType]: [vidStr] },
     dr_scene: 'preload',
   })));
 
@@ -1273,7 +1864,7 @@ function buildPlaybackRoutes(identity, vid, contentType = '1004') {
       use_server_dns: false, video_platform: 3,
     },
     content_type: Number(contentType),
-    video_id: String(vid),
+    video_id: vidStr,
   })));
 
   const v5VivoValues = {
@@ -1300,7 +1891,7 @@ function buildPlaybackRoutes(identity, vid, contentType = '1004') {
       auth: 'v5',
       ...signedV5Route(VIDEO_TAB_API, {
         ...v5VivoValues,
-        video_id: String(vid), video_id_type: '0', device_level: '1',
+        video_id: vidStr, video_id_type: '0', device_level: '1',
         need_all_video_definition: '1', need_mp4_align: '0', use_os_player: '0',
         video_platform: '1024', source: '0', from_video_id: '',
       }, null, { method: 'GET' }),
@@ -1407,6 +1998,7 @@ function parsePlaybackResponse(bodyText, vid, contentType = '1004', requestedDef
   if (!bodyText || !String(bodyText).trim()) {
     return { status: 'empty' };
   }
+  const vidStr = str(vid);
   const parsed = jsonBody(bodyText);
   if (!parsed || typeof parsed !== 'object') {
     return { status: 'error', code: 'INVALID_JSON' };
@@ -1416,7 +2008,7 @@ function parsePlaybackResponse(bodyText, vid, contentType = '1004', requestedDef
     return { status: 'error', code: 'BUSINESS_REJECTED', businessCode };
   }
   const entries = (parsed.data && (parsed.data[contentType] ?? parsed.data.video_model_data)) ?? parsed.data;
-  const entry = entries && entries[vid];
+  const entry = entries && entries[vidStr];
   const model = entry && typeof entry.video_model === 'string' ? jsonBody(entry.video_model) : (entry && entry.video_model);
   if (!model || typeof model !== 'object') {
     return { status: 'error', code: 'MISSING_MODEL' };
@@ -1449,18 +2041,138 @@ function parseFallbackResponse(bodyText, requestedDefinition = '') {
   return parsePlayModel(outer.video_info && outer.video_info.data, requestedDefinition);
 }
 
+function resolveTransport(transportOrOptions) {
+  if (typeof transportOrOptions === 'function') return transportOrOptions;
+  if (transportOrOptions && typeof transportOrOptions.transport === 'function') {
+    return transportOrOptions.transport;
+  }
+  if (typeof globalThis.__zhHostHttpRequest === 'function') {
+    return globalThis.__zhHostHttpRequest;
+  }
+  throw new Error('HOST_TRANSPORT_REQUIRED');
+}
+
+function registerAnonymousDevice(send) {
+  const regReq = buildRegisterRequest();
+  const regBody = send({
+    url: regReq.url,
+    method: regReq.method || 'POST',
+    headers: regReq.headers,
+    bodyHex: regReq.bodyHex,
+    stage: 'register',
+  });
+  if (!regBody || !String(regBody).trim()) {
+    throw new Error('EMPTY_REGISTER_RESPONSE');
+  }
+  return parseRegisterResponse(String(regBody), regReq.cdid);
+}
+
+/**
+ * 双入口之入口 1：拉取整部剧完整真实数字分集列表与剧集元数据。
+ */
+function fetchEpisodeList(seriesId, transportOrOptions) {
+  const sid = str(seriesId);
+  if (!/^[0-9]{15,20}$/.test(sid)) {
+    throw new Error('INVALID_SERIES_ID');
+  }
+  const send = resolveTransport(transportOrOptions);
+  const identity = (transportOrOptions && transportOrOptions.identity) || registerAnonymousDevice(send);
+  const routes = buildEpisodeListRoutes(identity, sid);
+  let lastCode = 'EMPTY_EPISODE_LIST';
+
+  for (const route of routes) {
+    const bodyText = send({
+      url: route.url,
+      method: route.method || 'POST',
+      headers: route.headers,
+      bodyHex: route.bodyHex,
+      stage: 'episode_list',
+      routeId: route.id,
+    });
+    if (!bodyText || !String(bodyText).trim()) continue;
+    const parsed = parseEpisodeListResponse(String(bodyText), sid);
+    if (parsed.status === 'ok' && parsed.result) {
+      return parsed.result;
+    }
+    if (parsed.code) {
+      lastCode = parsed.code;
+    }
+  }
+  throw new Error(lastCode);
+}
+
+/**
+ * 双入口之入口 2：解析单集加密/直链播放地址与 32 位 CENC 密钥。
+ */
+function resolve(vid, definition = '', transportOrOptions) {
+  const vidStr = str(vid);
+  if (!/^[0-9]{1,30}$/.test(vidStr)) {
+    throw new Error('INVALID_VIDEO_ID');
+  }
+  const send = resolveTransport(transportOrOptions);
+  const contentType = str(transportOrOptions && transportOrOptions.contentType, '1004') || '1004';
+  const identity = (transportOrOptions && transportOrOptions.identity) || registerAnonymousDevice(send);
+  const routes = buildPlaybackRoutes(identity, vidStr, contentType);
+  let lastCode = 'NO_PLAYABLE_SOURCE';
+
+  for (const route of routes) {
+    const bodyText = send({
+      url: route.url,
+      method: route.method || 'POST',
+      headers: route.headers,
+      bodyHex: route.bodyHex,
+      stage: 'playback',
+      routeId: route.id,
+    });
+    if (!bodyText || !String(bodyText).trim()) continue;
+    const parsed = parsePlaybackResponse(String(bodyText), vidStr, contentType, definition);
+    if (parsed.status === 'ok' && parsed.result) {
+      return parsed.result;
+    }
+    if (parsed.status === 'need_fallback' && parsed.fallbackUrl) {
+      const fbBody = send({
+        url: parsed.fallbackUrl,
+        method: 'GET',
+        headers: parsed.fallbackHeaders || {},
+        bodyHex: null,
+        stage: 'fallback',
+        routeId: route.id,
+      });
+      if (!fbBody || !String(fbBody).trim()) continue;
+      return parseFallbackResponse(String(fbBody), definition);
+    }
+    if (parsed.code) {
+      lastCode = parsed.code;
+    }
+  }
+  throw new Error(lastCode);
+}
+
 module.exports = {
+  // 1.0.0+26112701 向后兼容导出（严禁改动签名或语义）
   buildRegisterRequest,
   parseRegisterResponse,
   buildPlaybackRoutes,
   parsePlaybackResponse,
   parseFallbackResponse,
+  // 2.0.0 双入口与 64 位整数防截断扩展导出
+  preserveLargeJsonIntegers,
+  parseJsonSafe,
+  buildEpisodeListRoutes,
+  parseEpisodeListResponse,
+  fetchEpisodeList,
+  resolve,
 };
 
   });
 
+  var __resolver = global.require("./playback_resolver");
   global.__shortplayBundle = {
-    version: "1.0.0-builtin",
-    resolver: global.require("./playback_resolver"),
+    version: "2.0.0",
+    contractVersion: 2,
+    capabilities: ["resolve", "fetchEpisodeList"],
+    resolver: __resolver,
+    resolve: __resolver.resolve,
+    fetchEpisodeList: __resolver.fetchEpisodeList,
   };
 })(globalThis);

@@ -10,7 +10,11 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../../app_session.dart';
 
-/// 播放取流热更新包清单（`manifest.json`）。
+/// 短剧热更新脚本包清单（`manifest.json`）。
+///
+/// 保持 Ed25519 `canonicalPayload` 为 `version|sha256|minHostVersion`，
+/// 确保与存量 `1.0.0+26112701` 客户端 100% 互相兼容，同时可选携带
+/// `contractVersion` 与 `capabilities` 供双入口能力探测。
 class ShortplayBundleManifest {
   const ShortplayBundleManifest({
     required this.version,
@@ -19,6 +23,8 @@ class ShortplayBundleManifest {
     required this.sha256,
     required this.minHostVersion,
     required this.signature,
+    this.contractVersion = 1,
+    this.capabilities = const <String>['resolve'],
   });
 
   factory ShortplayBundleManifest.fromJson(Map<String, dynamic> json) {
@@ -30,6 +36,16 @@ class ShortplayBundleManifest {
     final minHostVersion = (json['minHostVersion'] as String? ?? '1.0.0')
         .trim();
     final signature = (json['signature'] as String? ?? '').trim();
+    final rawContract = json['contractVersion'];
+    final contractVersion = rawContract is int
+        ? rawContract
+        : int.tryParse('${rawContract ?? ''}') ?? 1;
+    final capabilities = (json['capabilities'] is List)
+        ? (json['capabilities'] as List)
+              .map((e) => e.toString().trim())
+              .where((e) => e.isNotEmpty)
+              .toList(growable: false)
+        : const <String>['resolve'];
 
     if (version.isEmpty ||
         bundleUrl.isEmpty ||
@@ -45,6 +61,10 @@ class ShortplayBundleManifest {
       sha256: sha256,
       minHostVersion: minHostVersion,
       signature: signature,
+      contractVersion: contractVersion,
+      capabilities: capabilities.isEmpty
+          ? const <String>['resolve']
+          : List.unmodifiable(capabilities),
     );
   }
 
@@ -54,12 +74,19 @@ class ShortplayBundleManifest {
   final String sha256;
   final String minHostVersion;
   final String signature;
+  final int contractVersion;
+  final List<String> capabilities;
+
+  bool hasCapability(String capability) => capabilities.contains(capability);
 
   /// Ed25519 签名覆盖的规范化载荷：`version|sha256|minHostVersion`。
   String get canonicalPayload => '$version|$sha256|$minHostVersion';
 
   Map<String, dynamic> toJson() => {
     'version': version,
+    if (contractVersion > 1) 'contractVersion': contractVersion,
+    if (contractVersion > 1 || capabilities.length > 1)
+      'capabilities': capabilities,
     'bundleFile': bundleFile,
     'bundleUrl': bundleUrl,
     'sha256': sha256,
@@ -99,7 +126,7 @@ class BundleLoadResult {
 typedef RemoteManifestUrlLoader = Future<String?> Function();
 typedef BuiltinSourceLoader = Future<String> Function();
 
-/// 红果播放取流 JS 热更新分发与安全校验管理器。
+/// 红果短剧双入口（分集列表 + 播放取流）JS 热更新分发与安全校验管理器。
 ///
 /// 安全链：
 /// 1. 拉取 `manifest.json`（默认 `zhenhewenyin.top`，支持 Supabase 远程配置覆写）；
@@ -108,7 +135,7 @@ typedef BuiltinSourceLoader = Future<String> Function();
 /// 4. 命中已校验本地缓存或拉取远端 bundle；
 /// 5. **再验 SHA256**；
 /// 6. 临时文件原子 rename 落盘并切换 `active_manifest.json`；
-/// 7. 远端包运行时连续失败达到阈值自动熔断降级回内置包。
+/// 7. 远端包运行时连续失败达到阈值自动熔断降级回内置双入口包。
 class ShortplayBundleManager {
   ShortplayBundleManager({
     Future<Directory> Function()? cacheDirProvider,
@@ -150,11 +177,11 @@ class ShortplayBundleManager {
   static const String defaultManifestUrl =
       'https://zhenhewenyin.top/shortplay-bundles/hongguo/manifest.json';
 
-  /// MVP 内置 Ed25519 公钥（仅公钥，私钥离线存放于仓库外）。
+  /// 内置 Ed25519 公钥（仅公钥，私钥离线存放于仓库外）。
   static const String builtinPublicKeyBase64 =
       'Cj/0+S0+c2h2f+dmm3lOdNykQMU7z7zzQ8lDTDnh3EA=';
 
-  static const String defaultBuiltinVersion = '1.0.0-builtin';
+  static const String defaultBuiltinVersion = '2.0.0-builtin';
   static const String defaultHostVersion = '1.0.0';
   static const String builtinAssetPath =
       'assets/shortplay_bundles/hongguo_playback_builtin.bundle.js';
