@@ -135,12 +135,14 @@ class HomeController extends GetxController
               .map((e) => MovieInfoEntity.fromJson(e as Map<String, dynamic>))
               .toList();
 
-          // 缓存结果
-          PerformanceUtil.setCache(
-            cacheKey,
-            result,
-            expiry: const Duration(minutes: 15),
-          );
+          // 缓存结果；空结果不写内存缓存，避免短时间内反复命中空列表
+          if (result.isNotEmpty) {
+            PerformanceUtil.setCache(
+              cacheKey,
+              result,
+              expiry: const Duration(minutes: 15),
+            );
+          }
 
           return result;
         } catch (e) {
