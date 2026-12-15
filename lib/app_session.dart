@@ -42,6 +42,7 @@ import 'app/services/coin_service.dart';
 import 'app/services/update_service.dart';
 import 'app/services/media_playback_coordinator.dart';
 import 'app/services/screen_awake_service.dart';
+import 'app/services/shortplay/resolver/shortplay_resolver_config.dart';
 import 'app/services/shortplay/shortplay_library_service.dart';
 import 'app/services/shortplay/shortplay_resume_navigation.dart';
 import 'app/services/shortplay/shortplay_cache_service.dart';
@@ -283,6 +284,7 @@ class AppSession extends GetxService with WidgetsBindingObserver {
     HttpOverrides.global = MyHttpOverrides();
 
     await GetStorage.init();
+    ShortplayResolverConfig.shared.restoreCache(storage);
     await GetStorage.init('DownloadBox');
     await GetStorage.init(MusicDownloadService.storageBoxName);
     await GetStorage.init('SearchHistory');
@@ -304,6 +306,7 @@ class AppSession extends GetxService with WidgetsBindingObserver {
       httpClient: DioHttpClient.forSupabase(),
     );
     _hasInitializedSupabase = true;
+    unawaited(refreshShortplayResolverConfig());
 
     // 能力开关必须在首帧前就绪：有缓存时同步生效，无缓存时有界等待一次。
     capability = await CapabilityService.register();
@@ -1333,11 +1336,47 @@ class AppSession extends GetxService with WidgetsBindingObserver {
 
   int _configRetryCount = 3;
 
+  /// 应用远程 `config` 行里的短剧取址配置，并在提供 [storage] 时更新本地快照缓存。
+  ///
+  /// 抽成静态方法以便单元测试直接覆盖 `fetchConfig()` 接线路径。
+  static void applyRemoteShortplayConfig(
+    Map<String, dynamic>? data, {
+    GetStorage? storage,
+  }) {
+    ShortplayResolverConfig.shared.applyRemoteConfig(data);
+    if (storage != null) {
+      unawaited(ShortplayResolverConfig.shared.persistCache(storage));
+    }
+  }
+
+  /// 独立拉取短剧取址配置（游客首启也可执行），失败静默保留缓存或默认关闭。
+  Future<void> refreshShortplayResolverConfig() async {
+    if (!_hasInitializedSupabase) return;
+    try {
+      final data = await supabase.client
+          .from('config')
+          .select()
+          .maybeSingle()
+          .timeout(const Duration(seconds: 3));
+      if (data == null) return;
+      applyRemoteShortplayConfig(
+        Map<String, dynamic>.from(data),
+        storage: storage,
+      );
+    } catch (_) {
+      // 远端不可用时静默保留本地快照或默认关闭，不阻塞启动与播放。
+    }
+  }
+
   /// 拉取配置
   /// type: 0表示所有， 1表示通知 2表示更新
   Future<void> fetchConfig({int type = 0}) async {
     try {
       final data = await supabase.client.from('config').select().single();
+      applyRemoteShortplayConfig(
+        Map<String, dynamic>.from(data),
+        storage: storage,
+      );
       config = AppConfigEntity.fromJson(data);
       _configRetryCount = 3;
       if (config != null) {

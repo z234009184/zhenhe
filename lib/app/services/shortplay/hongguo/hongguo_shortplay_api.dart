@@ -14,15 +14,7 @@ import 'hongguo_web_api.dart';
 /// - 分集列表与播放解析：QuickJS 热更新双入口（`fetchEpisodeList` + `resolve`），共享同一个
 ///   `ShortplayBundleManager` 与 `ShortplayJsRuntime`
 /// - 弹幕：源站评论接口与新版取流不匹配，暂时关闭
-class HongguoShortplayApi
-    implements
-        ShortplayApi,
-        ShortplayCatalogApi,
-        ShortplayDirectoryApi,
-        ShortplaySearchApi,
-        ShortplayQualityApi,
-        ShortplayDanmakuApi,
-        ShortplayShareApi {
+class HongguoShortplayApi implements ShortplaySource {
   HongguoShortplayApi({
     Dio? dio,
     HongguoTransport? transport,

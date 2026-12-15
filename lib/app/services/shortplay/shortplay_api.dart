@@ -70,6 +70,17 @@ abstract interface class ShortplayShareApi {
   void dispose();
 }
 
+/// 聚合短剧数据源契约（一期不含分季、前台取流等未接入能力）。
+abstract interface class ShortplaySource
+    implements
+        ShortplayApi,
+        ShortplayCatalogApi,
+        ShortplayDirectoryApi,
+        ShortplaySearchApi,
+        ShortplayQualityApi,
+        ShortplayDanmakuApi,
+        ShortplayShareApi {}
+
 class ShortplayApiException implements Exception {
   const ShortplayApiException(this.message);
   final String message;
